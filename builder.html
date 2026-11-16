@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Programme builder · Myotrek</title>
+<meta name="description" content="Build an exercise programme and send it to your patient as a link.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="site.css">
+<script src="exercise-data.js"></script>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--accent)"/><path d="M11 6v10a5 5 0 0 0 5 5h9" stroke="var(--accent-fg)" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="11" cy="16" r="2.6" fill="var(--accent-fg)"/></svg><b>Myotrek</b></a>
+  <ul><li><a href="exercises.html">Exercises</a></li><li><a href="builder.html">Programme builder</a></li><li><a href="./#features">Features</a></li><li><a href="./#how">How it works</a></li><li><a href="./#about">About</a></li></ul>
+  <button class="iconbtn" id="themeBtn" aria-label="Switch light or dark theme" title="Light / dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+  <a class="btn primary small" href="body.html">Explore the body</a>
+</div></header>
+<main><div class="wrap">
+  <section class="libhero" style="padding-bottom:8px">
+    <div class="crumbs"><a href="./">Home</a> / <a href="exercises.html">Exercise library</a> / Programme builder</div>
+    <h1>Programme builder</h1>
+    <p>Pick exercises, set the dose, and send your patient a link. The programme lives in the link itself: nothing is stored on a server and no account is needed.</p>
+  </section>
+  <div class="bgrid">
+    <div class="bmain">
+      <section class="panelbox">
+        <h2 class="bh">Programme</h2>
+        <div class="fgrid">
+          <label class="fld wide">Title<input id="fTitle" placeholder="e.g. Elbow strengthening, weeks 1–4"></label>
+          <label class="fld">Patient name <small>(optional)</small><input id="fPatient" placeholder="First name is enough"></label>
+          <label class="fld">Start from<select id="fTemplate"><option value="">Blank programme</option></select></label>
+          <label class="fld">Your name<input id="fPhysio" placeholder="Physiotherapist"></label>
+          <label class="fld">Clinic<input id="fClinic" placeholder="Clinic or practice"></label>
+          <label class="fld wide">Notes for the patient<textarea id="fNotes" rows="2" placeholder="e.g. Warm up for 5 minutes first. Stop if you feel sharp pain."></textarea></label>
+        </div>
+      </section>
+      <section class="panelbox">
+        <div class="bhrow"><h2 class="bh">Exercises</h2><span class="hintx" id="count"></span></div>
+        <ol class="items" id="items"></ol>
+        <p class="empty" id="empty">Add exercises from the list.</p>
+      </section>
+      <section class="panelbox sendbox">
+        <h2 class="bh">Send to your patient</h2>
+        <div class="linkrow"><input id="outLink" readonly aria-label="Programme link"><button class="btn primary small" id="copyBtn">Copy link</button></div>
+        <div class="tplbtns">
+          <button class="btn ghost small" id="shareBtn">Share…</button>
+          <a class="btn ghost small" id="waBtn" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn ghost small" id="mailBtn">Email</a>
+          <a class="btn ghost small" id="previewBtn" target="_blank" rel="noopener">Preview patient page</a>
+          <button class="btn ghost small" id="newBtn">Start a new programme</button>
+        </div>
+        <p class="hintx">The patient opens the link on their phone, ticks off each session, and can send their progress back to you. Your draft is kept on this device.</p>
+      </section>
+    </div>
+    <aside class="bside panelbox">
+      <h2 class="bh">Add exercises</h2>
+      <input id="search" placeholder="Search exercises or muscles" aria-label="Search exercises">
+      <div class="filters" id="pfilters"></div>
+      <ul class="picker" id="picker"></ul>
+    </aside>
+  </div>
+</div></main>
+<script>
+const { EXERCISES, GROUPS, LADDERS, CRITERIA, TEMPLATES, encode, decode, byId, fromTemplate, esc } = window.MYO;
+const $ = id => document.getElementById(id);
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+// the programme being edited: from the link (#p=), else the saved draft, else blank
+let P = (location.hash.match(/p=([^&]+)/) && decode(location.hash.match(/p=([^&]+)/)[1])) || store.get('myotrek-draft') || { v:1, t:'', n:'', x:[] };
+const me = store.get('myotrek-physio') || {};
+P.ph ??= me.ph || ''; P.cl ??= me.cl || '';
+let pf = 'all', q = '';
+addEventListener('hashchange', () => location.reload());
+const DEF = { s:3, r:10, rs:60, f:3 };
+
+function harder(id){ const e = byId(id); if (!e.ladder) return []; const st = LADDERS[e.ladder].steps; return st.slice(e.step + 1).map(byId); }
+function renderItems(){
+  $('empty').hidden = P.x.length > 0; $('count').textContent = P.x.length ? `${P.x.length} exercise${P.x.length > 1 ? 's' : ''}` : '';
+  $('items').innerHTML = P.x.map((it, i) => { const e = byId(it.e), nx = harder(it.e), L = e.ladder && LADDERS[e.ladder];
+    const crit = it.c && !CRITERIA.includes(it.c) ? '__custom' : (it.c || '');
+    return `<li class="item" data-i="${i}">
+      <div class="ihead"><b>${esc(e.name)}</b>${L && L.steps.length > 1 ? `<span class="ladtag">${esc(L.name)} · step ${e.step + 1}/${L.steps.length}</span>` : ''}
+        <span class="iacts"><a href="exercise.html?e=${e.id}" target="_blank" rel="noopener" title="View in 3D">3D</a>
+        <button data-a="up" title="Move up" ${i ? '' : 'disabled'}>↑</button><button data-a="down" title="Move down" ${i < P.x.length - 1 ? '' : 'disabled'}>↓</button><button data-a="del" title="Remove">✕</button></span></div>
+      <div class="dose">
+        <label>Sets<input type="number" min="1" max="10" data-k="s" value="${it.s ?? ''}"></label>
+        <label><select data-k="mode" aria-label="Reps or hold"><option value="r" ${it.h ? '' : 'selected'}>Reps</option><option value="h" ${it.h ? 'selected' : ''}>Hold (s)</option></select>
+          <input type="number" min="1" max="300" data-k="${it.h ? 'h' : 'r'}" value="${it.h ?? it.r ?? ''}"></label>
+        <label>Load<input data-k="l" value="${esc(it.l)}" placeholder="e.g. 2 kg, red band"></label>
+        <label>Tempo<input data-k="tp" value="${esc(it.tp)}" placeholder="3-1-1"></label>
+        <label>Rest (s)<input type="number" min="0" max="600" data-k="rs" value="${it.rs ?? ''}"></label>
+        <label>Times / week<input type="number" min="1" max="14" data-k="f" value="${it.f ?? ''}"></label>
+        <label class="wide">Notes<input data-k="no" value="${esc(it.no)}" placeholder="e.g. Keep the elbow tucked in"></label>
+      </div>
+      <div class="prog">
+        <label>Next step<select data-k="nx"><option value="">No progression</option>${nx.map(n => `<option value="${n.id}" ${it.nx === n.id ? 'selected' : ''}>${esc(n.name)}</option>`).join('')}
+          ${nx.length ? '' : '<option disabled>No harder step in this ladder yet</option>'}</select></label>
+        <label>Move up when<select data-k="c"><option value="">—</option>${CRITERIA.map(c => `<option ${it.c === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}<option value="__custom" ${crit === '__custom' ? 'selected' : ''}>Your own words…</option></select></label>
+        ${crit === '__custom' ? `<label class="wide">Your rule<input data-k="cx" value="${esc(it.c)}"></label>` : ''}
+      </div></li>`; }).join('');
+  $('items').querySelectorAll('.item').forEach(li => {
+    const i = +li.dataset.i, it = P.x[i];
+    li.querySelectorAll('[data-k]').forEach(inp => inp.onchange = inp.oninput = () => {
+      const k = inp.dataset.k, v = inp.value;
+      if (k === 'mode'){ if (v === 'h'){ it.h = it.r || 20; delete it.r; } else { it.r = it.h && it.h < 50 ? it.h : 10; delete it.h; } renderItems(); return save(); }
+      if (k === 'c' && v === '__custom'){ it.c = ''; renderItems(); setTimeout(() => $('items').querySelector(`[data-i="${i}"] [data-k="cx"]`)?.focus()); return save(); }
+      const key = k === 'cx' ? 'c' : k;
+      if (v === '') delete it[key]; else it[key] = inp.type === 'number' ? +v : v;
+      if (k === 'c' || k === 'nx') renderItems();
+      save();
+    });
+    li.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      const a = b.dataset.a;
+      if (a === 'del') P.x.splice(i, 1);
+      else { const j = a === 'up' ? i - 1 : i + 1; [P.x[i], P.x[j]] = [P.x[j], P.x[i]]; }
+      renderItems(); renderPicker(); save();
+    });
+  });
+}
+function renderPicker(){
+  const used = new Set(P.x.map(it => it.e)), qq = q.toLowerCase();
+  const list = EXERCISES.filter(e => (pf === 'all' || e.group === pf) && (!qq || (e.name + ' ' + e.target.join(' ') + ' ' + e.equip).toLowerCase().includes(qq)));
+  $('picker').innerHTML = list.map(e => `<li><div><b>${esc(e.name)}</b><small>${esc(e.target.slice(0, 2).join(', '))} · ${e.level}</small></div>
+    <button class="btn ${used.has(e.id) ? 'ghost' : 'primary'} small" data-add="${e.id}">${used.has(e.id) ? 'Add again' : 'Add'}</button></li>`).join('') || '<li class="hintx">No matches.</li>';
+  $('picker').querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const nx = harder(b.dataset.add)[0];
+    P.x.push({ e:b.dataset.add, ...DEF, ...(nx ? { nx:nx.id, c:CRITERIA[0] } : {}) });          // suggest the next step on the ladder renderItems(); renderPicker(); save();
+    $('items').lastElementChild?.scrollIntoView({ behavior:'smooth', block:'nearest' }); });
+}
+function link(){ return new URL('program.html#p=' + encode(P), location.href).href; }
+function save(){
+  store.set('myotrek-draft', P); store.set('myotrek-physio', { ph:P.ph, cl:P.cl });
+  const url = link(), ok = P.x.length > 0;
+  $('outLink').value = ok ? url : 'Add at least one exercise to get a link';
+  for (const id of ['copyBtn','shareBtn']) $(id).disabled = !ok;
+  const msg = `${P.pt ? 'Hi ' + P.pt + ', here' : 'Here'} is your exercise programme${P.ph ? ' from ' + P.ph : ''}: ${url}`;
+  $('waBtn').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  $('mailBtn').href = `mailto:?subject=${encodeURIComponent(P.t || 'Your exercise programme')}&body=${encodeURIComponent(msg)}`;
+  $('previewBtn').href = url;
+  history.replaceState(null, '', ok ? '#p=' + encode(P) : location.pathname);
+}
+const FIELDS = [['fTitle','t'],['fPatient','pt'],['fPhysio','ph'],['fClinic','cl'],['fNotes','n']];
+function fillForm(){ for (const [id, k] of FIELDS) $(id).value = P[k] || ''; }
+for (const [id, k] of FIELDS) $(id).oninput = () => { P[k] = $(id).value; save(); };
+$('fTemplate').innerHTML += TEMPLATES.map(T => `<option value="${T.id}">${esc(T.title)}</option>`).join('');
+$('fTemplate').onchange = () => {
+  const T = TEMPLATES.find(t => t.id === $('fTemplate').value); if (!T) return;
+  if (P.x.length && !confirm('Replace the exercises in this programme with the template?')){ $('fTemplate').value = ''; return; }
+  const keep = { pt:P.pt, ph:P.ph, cl:P.cl }; P = { ...fromTemplate(T), ...keep }; fillForm(); renderItems(); renderPicker(); save();
+};
+$('newBtn').onclick = () => { if (!confirm('Start a new, empty programme? Your name and clinic are kept.')) return;
+  P = { v:1, t:'', n:'', x:[], ph:P.ph, cl:P.cl }; $('fTemplate').value = ''; fillForm(); renderItems(); renderPicker(); save(); };
+$('copyBtn').onclick = async () => { try { await navigator.clipboard.writeText(link()); } catch { $('outLink').select(); document.execCommand('copy'); }
+  $('copyBtn').textContent = 'Copied'; setTimeout(() => $('copyBtn').textContent = 'Copy link', 1500); };
+$('shareBtn').onclick = () => { if (navigator.share) navigator.share({ title:P.t || 'Exercise programme', url:link() }).catch(() => {}); else $('copyBtn').click(); };
+$('search').oninput = () => { q = $('search').value; renderPicker(); };
+$('pfilters').innerHTML = `<button class="fchip" aria-pressed="true" data-f="all">All</button>` + Object.entries(GROUPS).map(([g, [n]]) => `<button class="fchip" aria-pressed="false" data-f="${g}">${n}</button>`).join('');
+$('pfilters').querySelectorAll('.fchip').forEach(b => b.onclick = () => { pf = b.dataset.f; $('pfilters').querySelectorAll('.fchip').forEach(x => x.setAttribute('aria-pressed', x === b)); renderPicker(); });
+fillForm(); renderItems(); renderPicker(); save();
+</script>
+<footer><div class="wrap">
+  <span>Myotrek</span>
+</div></footer>
+<script>
+// light / dark, shared with the rest of the app
+function applyTheme(t){ document.documentElement.dataset.theme = t; try { localStorage.setItem('myotrek-theme', t); } catch {} }
+document.getElementById('themeBtn').onclick = () => {
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  const f = document.querySelector('.stage3d iframe');
+  if (f) f.contentWindow.postMessage({ theme: document.documentElement.dataset.theme }, location.origin === 'null' ? '*' : location.origin);
+};
+let saved = null; try { saved = localStorage.getItem('myotrek-theme'); } catch {}
+applyTheme(saved || 'light');
+// keep the 3D backdrop in the same theme
+const f = document.querySelector('.stage3d iframe');
+if (f) f.addEventListener('load', () => f.contentWindow.postMessage({ theme: document.documentElement.dataset.theme }, location.origin === 'null' ? '*' : location.origin));
+</script>
+</body></html>

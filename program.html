@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Exercise programme · Myotrek</title>
+<meta name="description" content="Your exercise programme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="site.css">
+<script src="exercise-data.js"></script>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--accent)"/><path d="M11 6v10a5 5 0 0 0 5 5h9" stroke="var(--accent-fg)" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="11" cy="16" r="2.6" fill="var(--accent-fg)"/></svg><b>Myotrek</b></a>
+  <span style="margin-left:auto"></span>
+  <button class="iconbtn" id="themeBtn" aria-label="Switch light or dark theme" title="Light / dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+</div></header>
+<main><div class="wrap narrow">
+  <div id="bad" hidden class="note" style="margin:40px 0">This programme link is incomplete or damaged. Ask your physiotherapist to send it again.</div>
+  <div id="app" hidden>
+    <section class="phead">
+      <span class="kicker" id="who"></span>
+      <h1 id="title"></h1>
+      <p class="pnotes" id="notes"></p>
+      <div class="weekbar"><div><b id="weekTxt"></b><small id="weekSub"></small></div><div class="dots" id="dots"></div></div>
+    </section>
+    <div id="reportBox" hidden></div>
+    <section id="session">
+      <div class="bhrow"><h2 class="bh">Today's session</h2><span class="hintx">Tick each set as you finish it.</span></div>
+      <ol class="pitems" id="pitems"></ol>
+      <label class="fld wide" style="margin-top:14px">How did it go? <small>(optional, sent with your progress)</small><textarea id="sNote" rows="2" placeholder="e.g. Felt easy. A little sore after the push-ups."></textarea></label>
+      <div class="tplbtns" style="margin-top:12px"><button class="btn primary" id="finishBtn">Finish today's session</button><span class="hintx" id="doneTxt"></span></div>
+    </section>
+    <section class="panelbox" id="historyBox">
+      <h2 class="bh">Your progress</h2>
+      <ul class="hist" id="hist"></ul>
+      <h3 class="bh2">Send your progress to your physio</h3>
+      <p class="hintx">This creates a short summary and a link they can open. Nothing is sent until you choose how to send it.</p>
+      <div class="tplbtns">
+        <button class="btn primary small" id="pShare">Share…</button>
+        <a class="btn ghost small" id="pWa" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn ghost small" id="pMail">Email</a>
+        <button class="btn ghost small" id="pCopy">Copy</button>
+        <button class="btn ghost small" id="pPrint">Print</button>
+      </div>
+    </section>
+    <div class="note safety"><b>Stay safe.</b> Stop and contact your physiotherapist if you feel sharp or increasing pain, swelling, numbness or tingling. Your progress is saved only on this device.</div>
+  </div>
+</div></main>
+<script>
+const { decode, encode, byId, esc } = window.MYO;
+addEventListener('hashchange', () => location.reload());          // a different programme or report link
+const $ = id => document.getElementById(id);
+const hp = new URLSearchParams(location.hash.slice(1));
+const P = hp.get('p') && decode(hp.get('p')), R = hp.get('r') && decode(hp.get('r'));
+if (!P || !Array.isArray(P.x)) { $('bad').hidden = false; throw 0; }
+$('app').hidden = false;
+// this programme's saved progress, on this device only
+const KEY = 'myotrek-log-' + [...hp.get('p')].reduce((h, c) => (h*31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
+const store = { get(){ try { return JSON.parse(localStorage.getItem(KEY)) || { log:[], cur:{} }; } catch { return { log:[], cur:{} }; } }, set(v){ try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} } };
+let S = store.get();
+const perWeek = Math.max(1, ...P.x.map(it => it.f || 0));
+const today = () => new Date().toISOString().slice(0, 10);
+const weekStart = d => { const t = new Date(d + 'T12:00:00'); const day = (t.getDay() + 6) % 7; t.setDate(t.getDate() - day); return t.toISOString().slice(0, 10); };
+const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday:'short', day:'numeric', month:'short' });
+const dose = it => it.h ? `${it.s || 1} × hold for ${it.h} seconds` : [it.s ? `${it.s} set${it.s > 1 ? 's' : ''}` : '', it.r ? `${it.r} reps` : ''].filter(Boolean).join(' of ');
+
+$('who').textContent = [P.ph && 'From ' + P.ph, P.cl].filter(Boolean).join(' · ') || 'Your exercise programme';
+$('title').textContent = (P.pt ? P.pt + ': ' : '') + (P.t || 'Your exercise programme');
+$('notes').textContent = P.n || ''; $('notes').hidden = !P.n;
+document.title = (P.t || 'Exercise programme') + ' · Myotrek';
+
+function renderSession(){
+  $('pitems').innerHTML = P.x.map((it, i) => { const e = byId(it.e), nx = it.nx && byId(it.nx), done = S.cur[i] || 0;
+    return `<li class="pitem">
+      <div class="ihead"><b>${i + 1}. ${esc(e.name)}</b><a class="btn ghost small" href="exercise.html?e=${e.id}" target="_blank" rel="noopener">Show me how</a></div>
+      <p class="rx">${esc(dose(it))}${it.l ? ' · ' + esc(it.l) : ''}${it.rs ? ` · rest ${it.rs} s between sets` : ''}${it.f ? ` · ${it.f}× a week` : ''}</p>
+      ${it.tp ? `<p class="rx2">Speed ${esc(it.tp)}: seconds lowering – pause – lifting</p>` : ''}
+      ${it.no ? `<p class="rx2"><b>Note:</b> ${esc(it.no)}</p>` : ''}
+      <div class="sets">${Array.from({ length:it.s || 1 }, (_, k) => `<button class="setbtn" data-i="${i}" data-k="${k + 1}" aria-pressed="${k < done}">Set ${k + 1}</button>`).join('')}</div>
+      <details><summary>How to do it</summary><p>${esc(e.start)}</p><ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><p class="rx2"><b>Remember:</b> ${e.cues.map(esc).join(' · ')}</p></details>
+      ${nx ? `<div class="nextup"><b>Next step:</b> ${it.c ? esc(it.c) + ', move on to' : 'when your physio says so, move on to'} <a href="exercise.html?e=${nx.id}" target="_blank" rel="noopener">${esc(nx.name)}</a>.</div>` : ''}
+    </li>`; }).join('');
+  $('pitems').querySelectorAll('.setbtn').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, k = +b.dataset.k; S.cur[i] = (S.cur[i] || 0) >= k ? k - 1 : k; store.set(S); renderSession(); });
+  const total = P.x.reduce((s, it) => s + (it.s || 1), 0), done = P.x.reduce((s, it, i) => s + Math.min(it.s || 1, S.cur[i] || 0), 0);
+  $('doneTxt').textContent = `${done} of ${total} sets ticked`;
+}
+function renderProgress(){
+  const wk = weekStart(today()), thisWeek = S.log.filter(l => weekStart(l.d) === wk).length;
+  $('weekTxt').textContent = `This week: ${thisWeek} of ${perWeek} session${perWeek > 1 ? 's' : ''}`;
+  $('weekSub').textContent = S.log.length ? ` · ${S.log.length} in total` : ' · none yet';
+  $('dots').innerHTML = Array.from({ length:perWeek }, (_, k) => `<i class="${k < thisWeek ? 'on' : ''}"></i>`).join('');
+  $('hist').innerHTML = S.log.slice().reverse().slice(0, 12).map(l => `<li><b>${fmtDate(l.d)}</b><span>${l.pc}% of sets</span>${l.m ? `<small>${esc(l.m)}</small>` : ''}</li>`).join('') || '<li class="hintx">Finish a session and it will show here.</li>';
+  const s = summary();
+  $('pWa').href = 'https://wa.me/?text=' + encodeURIComponent(s.text);
+  $('pMail').href = `mailto:?subject=${encodeURIComponent('My exercise progress')}&body=${encodeURIComponent(s.text)}`;
+}
+function summary(){
+  const rep = { d:today(), log:S.log.slice(-30) };
+  const url = new URL('program.html#p=' + hp.get('p') + '&r=' + encode(rep), location.href).href;
+  const lines = S.log.slice(-10).map(l => `${fmtDate(l.d)}: ${l.pc}% of sets${l.m ? ' (' + l.m + ')' : ''}`);
+  const text = `${P.pt ? P.pt + "'s" : 'My'} progress on "${P.t || 'my exercise programme'}": ${S.log.length} session${S.log.length === 1 ? '' : 's'} done.\n${lines.join('\n')}\nDetails: ${url}`;
+  return { text, url };
+}
+$('finishBtn').onclick = () => {
+  const total = P.x.reduce((s, it) => s + (it.s || 1), 0), done = P.x.reduce((s, it, i) => s + Math.min(it.s || 1, S.cur[i] || 0), 0);
+  if (!done && !confirm('No sets are ticked. Save this session anyway?')) return;
+  S.log.push({ d:today(), s:P.x.map((it, i) => S.cur[i] || 0), pc:Math.round(done / total * 100), m:$('sNote').value.trim() || undefined });
+  S.cur = {}; $('sNote').value = ''; store.set(S); renderSession(); renderProgress();
+  $('doneTxt').textContent = 'Saved. Well done!';
+};
+$('pShare').onclick = () => { const s = summary(); if (navigator.share) navigator.share({ title:'My exercise progress', text:s.text }).catch(() => {}); else $('pCopy').click(); };
+$('pCopy').onclick = async () => { try { await navigator.clipboard.writeText(summary().text); $('pCopy').textContent = 'Copied'; } catch { $('pCopy').textContent = 'Could not copy'; } setTimeout(() => $('pCopy').textContent = 'Copy', 1500); };
+$('pPrint').onclick = () => print();
+
+if (R && Array.isArray(R.log)){
+  // a progress report sent by the patient: read-only view for the physio
+  $('session').hidden = $('historyBox').hidden = true;
+  const sessions = R.log, last = sessions[sessions.length - 1];
+  $('reportBox').hidden = false;
+  $('reportBox').innerHTML = `<section class="panelbox report"><span class="kicker">Progress report</span>
+    <h2 class="bh">${sessions.length} session${sessions.length === 1 ? '' : 's'} logged${last ? ', last on ' + fmtDate(last.d) : ''}</h2>
+    <p class="hintx">Sent by the patient on ${fmtDate(R.d)}. Sets completed per exercise:</p>
+    <div class="rtable"><table class="kvt"><thead><tr><th>Date</th>${P.x.map(it => `<th>${esc(byId(it.e).name)}<small>${it.s || 1} sets</small></th>`).join('')}<th>Note</th></tr></thead>
+    <tbody>${sessions.slice().reverse().map(l => `<tr><th>${fmtDate(l.d)}</th>${P.x.map((it, i) => `<td>${l.s?.[i] ?? 0}/${it.s || 1}</td>`).join('')}<td>${esc(l.m || '')}</td></tr>`).join('')}</tbody></table></div>
+    <div class="tplbtns"><a class="btn primary small" href="builder.html#p=${hp.get('p')}">Adjust this programme</a></div></section>`;
+  const wk = weekStart(R.d), n = sessions.filter(l => weekStart(l.d) === wk).length;
+  $('weekTxt').textContent = `Week of the report: ${n} of ${perWeek} sessions`; $('weekSub').textContent = '';
+  $('dots').innerHTML = Array.from({ length:perWeek }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('');
+} else { renderSession(); renderProgress(); }
+</script>
+<footer><div class="wrap">
+  <span>Myotrek</span>
+</div></footer>
+<script>
+// light / dark, shared with the rest of the app
+function applyTheme(t){ document.documentElement.dataset.theme = t; try { localStorage.setItem('myotrek-theme', t); } catch {} }
+document.getElementById('themeBtn').onclick = () => {
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  const f = document.querySelector('.stage3d iframe');
+  if (f) f.contentWindow.postMessage({ theme: document.documentElement.dataset.theme }, location.origin === 'null' ? '*' : location.origin);
+};
+let saved = null; try { saved = localStorage.getItem('myotrek-theme'); } catch {}
+applyTheme(saved || 'light');
+// keep the 3D backdrop in the same theme
+const f = document.querySelector('.stage3d iframe');
+if (f) f.addEventListener('load', () => f.contentWindow.postMessage({ theme: document.documentElement.dataset.theme }, location.origin === 'null' ? '*' : location.origin));
+</script>
+</body></html>

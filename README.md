@@ -9,7 +9,10 @@ Pages:
 - `elbow.html`, `knee.html`, `shoulder.html`: in depth (exercises, every muscle working, Simple and Clinical levels)
 - `joint.html?j=…`: first drafts of the wrist, hip, ankle, neck and lower back
 - `exercises.html`: the exercise library (arms: biceps, triceps and compound exercises)
-- `exercise.html?e=…`: one exercise in 3D, with how-to steps and sets and reps
+- `exercise.html?e=…`: one exercise in 3D, with how-to steps, sets and reps, and its progression ladder
+- `builder.html`: programme builder for physios; the programme travels inside the link it makes
+- `program.html#p=…`: the patient's programme, with session tracking on their device and a progress report to send back
+- `exercise-data.js`: exercises, progression ladders and ready-made programmes, shared by these pages
 
 Add `?side=left` to a joint page for the left side.
 
