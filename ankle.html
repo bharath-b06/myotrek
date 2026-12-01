@@ -1,0 +1,1502 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Myotrek Ankle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: full-bleed 3D stage, floating control panel left, info panel right, live caption bottom. Clinical light-box feel. */
+:root{
+  --bg:#E9EEF1; --bg-2:#F7FAFB; --panel:rgba(255,255,255,.82); --panel-solid:#FFFFFF;
+  --line:rgba(22,44,60,.11); --fg:#16222C; --fg-2:#4C5B68; --fg-3:#7C8994;
+  --accent:#0B6B70; --accent-soft:#D6EBEB; --accent-fg:#FFFFFF;
+  --con:#D9472B; --ecc:#4F55D0; --iso:#C88A10; --rest:#C49590;
+  --bone:#ECE5D5; --skin:#E6C2AC; --shadow:0 10px 30px -12px rgba(20,40,60,.25), 0 1px 2px rgba(20,40,60,.06);
+  --font-display:"Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body:"Atkinson Hyperlegible", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1318; --bg-2:#1A222B; --panel:rgba(22,29,37,.84); --panel-solid:#18202A;
+  --line:rgba(255,255,255,.09); --fg:#E6ECF1; --fg-2:#A7B3BE; --fg-3:#76838F;
+  --accent:#4FC2C3; --accent-soft:rgba(79,194,195,.15); --accent-fg:#06272A;
+  --con:#FF6A4D; --ecc:#8C90FF; --iso:#F0B43C; --rest:#A97F7B;
+  --bone:#D6CEBD; --skin:#C9A28C; --shadow:0 14px 34px -14px rgba(0,0,0,.6); color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0E1318; --bg-2:#1A222B; --panel:rgba(22,29,37,.84); --panel-solid:#18202A;
+  --line:rgba(255,255,255,.09); --fg:#E6ECF1; --fg-2:#A7B3BE; --fg-3:#76838F;
+  --accent:#4FC2C3; --accent-soft:rgba(79,194,195,.15); --accent-fg:#06272A;
+  --con:#FF6A4D; --ecc:#8C90FF; --iso:#F0B43C; --rest:#A97F7B;
+  --bone:#D6CEBD; --skin:#C9A28C; --shadow:0 14px 34px -14px rgba(0,0,0,.6); color-scheme:dark }
+
+html,body{height:100%}
+body{background:var(--bg); color:var(--fg); font:15px/1.5 var(--font-body); overflow:hidden}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+.app{position:relative; height:100%; background:radial-gradient(ellipse 60% 70% at 52% 46%, var(--bg-2), var(--bg) 75%)}
+#stage{position:absolute; inset:0}
+#stage canvas{display:block; width:100%; height:100%; touch-action:none}
+.labels{position:absolute; inset:0; pointer-events:none; z-index:1}   /* own stacking layer: the 3D library gives each label its own z-index */
+
+/* header */
+.top{position:absolute; top:16px; left:16px; right:16px; display:flex; align-items:center; justify-content:space-between; gap:12px; pointer-events:none; z-index:5}
+.top > *{pointer-events:auto}
+.brand{display:flex; align-items:center; gap:10px}
+.brand svg{width:30px; height:30px}
+.brand b{font:700 21px/1 var(--font-display); letter-spacing:-.01em}
+.backlink{display:inline-flex; align-items:center; gap:4px; padding:6px 11px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--fg); font-weight:700; font-size:13px; text-decoration:none}
+.backlink:hover{border-color:var(--accent); color:var(--accent)}
+.crumb{color:var(--fg-3); font-size:13px; margin-left:4px}
+.crumb strong{color:var(--fg-2); font-weight:700}
+.top-right{display:flex; gap:8px; align-items:center}
+
+.seg{display:inline-flex; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:3px; backdrop-filter:blur(12px)}
+.seg button{border:0; background:transparent; padding:6px 12px; border-radius:999px; cursor:pointer; font-size:13px; color:var(--fg-2); line-height:1.2}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--accent-fg); font-weight:700}
+.seg.block{display:flex; border-radius:10px}
+.seg.block button{flex:1; border-radius:8px; padding:7px 6px; display:flex; flex-direction:column; align-items:center; gap:1px}
+.seg.block small{font-size:11px; opacity:.8; font-weight:400}
+.iconbtn{width:36px; height:36px; display:grid; place-items:center; border-radius:999px; border:1px solid var(--line); background:var(--panel); cursor:pointer; backdrop-filter:blur(12px)}
+.iconbtn svg{width:18px; height:18px}
+
+/* panels */
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); backdrop-filter:blur(16px) saturate(1.15); -webkit-backdrop-filter:blur(16px) saturate(1.15)}
+.controls{position:absolute; left:16px; top:72px; width:290px; max-height:calc(100% - 88px); overflow:auto; padding:16px; display:flex; flex-direction:column; gap:18px; z-index:4}
+.info{position:absolute; right:16px; top:72px; bottom:16px; width:350px; overflow:auto; padding:0; z-index:4; display:flex; flex-direction:column}
+h3{margin:0 0 8px; font:700 11px/1.2 var(--font-body); letter-spacing:.09em; text-transform:uppercase; color:var(--fg-3)}
+
+.readout{display:flex; align-items:baseline; gap:8px; margin-bottom:6px}
+.readout .num{font:500 40px/1 var(--font-mono); letter-spacing:-.03em; font-variant-numeric:tabular-nums}
+.readout .deg{font:500 22px/1 var(--font-mono); color:var(--fg-3); margin-left:-6px}
+.pill{display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:700; background:var(--accent-soft); color:var(--fg)}
+.pill i{width:8px; height:8px; border-radius:50%; background:var(--fg-3); display:block}
+
+input[type=range]{width:100%; accent-color:var(--accent); margin:6px 0 2px}
+.scale{display:flex; justify-content:space-between; font-size:11.5px; color:var(--fg-3)}
+.btnrow{display:flex; gap:6px; margin-top:10px}
+.btn{flex:1; border:1px solid var(--line); background:var(--panel-solid); padding:8px 6px; border-radius:10px; cursor:pointer; font-size:13.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn[aria-pressed="true"]{background:var(--accent); color:var(--accent-fg); border-color:transparent}
+.btn svg{width:14px; height:14px}
+.hint{margin:8px 0 0; font-size:12.5px; color:var(--fg-3)}
+.toggles{display:flex; flex-wrap:wrap; gap:6px}
+.chk{display:inline-flex; align-items:center; gap:6px; font-size:13px; padding:5px 10px; border:1px solid var(--line); border-radius:999px; cursor:pointer; background:var(--panel-solid)}
+.chk input{accent-color:var(--accent); margin:0}
+.linkbtn{border:0; background:none; color:var(--accent); font-weight:700; cursor:pointer; padding:4px 0; font-size:13px}
+
+/* info panel */
+.tabs{display:flex; gap:4px; padding:12px 12px 0; position:sticky; top:0; background:var(--panel); backdrop-filter:blur(16px); z-index:1; border-bottom:1px solid var(--line)}
+.tabs button{border:0; background:none; padding:8px 10px 10px; cursor:pointer; color:var(--fg-3); font-weight:700; font-size:14px; border-bottom:2px solid transparent; margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--fg); border-color:var(--accent)}
+.pane{padding:14px 16px 18px; display:flex; flex-direction:column; gap:14px}
+.group-h{display:flex; justify-content:space-between; align-items:baseline; margin-top:2px}
+.mlist{display:flex; flex-direction:column; gap:6px}
+.mrow{display:grid; grid-template-columns:12px 1fr auto; gap:4px 10px; align-items:center; text-align:left; padding:9px 10px; border:1px solid var(--line); border-radius:11px; background:var(--panel-solid); cursor:pointer; width:100%}
+.mrow:hover{border-color:var(--accent)}
+.mrow .dot{width:12px; height:12px; border-radius:50%; background:var(--rest); grid-row:span 2; transition:background .2s}
+.mrow .nm{font-weight:700; font-size:14px}
+.mrow .role{font-size:11.5px; color:var(--fg-2); justify-self:end; white-space:nowrap}
+.mrow .st{font-size:12.5px; color:var(--fg-2)}
+.mrow .bar{grid-column:2 / 4; height:4px; border-radius:2px; background:var(--line); overflow:hidden}
+.mrow .bar span{display:block; height:100%; width:0; background:var(--fg-3); border-radius:2px; transition:width .12s linear, background .2s}
+.legend{display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:12.5px; color:var(--fg-2); padding-top:12px; border-top:1px solid var(--line)}
+.legend span{display:flex; align-items:center; gap:7px}
+.legend i{width:10px; height:10px; border-radius:50%; flex:none}
+.note{font-size:12.5px; color:var(--fg-3); margin:0}
+
+.detail h2{font:700 24px/1.15 var(--font-display); margin:0; letter-spacing:-.01em; text-wrap:balance}
+.detail .lede{margin:0; font-size:15.5px}
+.kv{display:grid; gap:10px}
+.kv div{display:grid; gap:2px}
+.kv dt{font:700 11px/1.3 var(--font-body); letter-spacing:.08em; text-transform:uppercase; color:var(--fg-3)}
+.kv dd{margin:0; font-size:14px}
+.kv ul{margin:0; padding-left:18px}
+.kv li{margin:2px 0}
+.kvt{width:100%; border-collapse:collapse; font-size:13px; margin-top:4px}
+.kvt th,.kvt td{text-align:left; vertical-align:top; padding:5px 8px 5px 0; border-bottom:1px solid var(--line)}
+.kvt thead th{font:700 10.5px/1.3 var(--font-body); color:var(--fg-3); padding-top:0}
+.kvt tbody th{font-weight:700}
+.kvt tr:last-child > *{border-bottom:0}
+.special{border:1px solid var(--accent); background:var(--accent-soft); border-radius:12px; padding:12px 14px; display:grid; gap:4px}
+.special b{font-size:13px; color:var(--accent)}
+.special p{margin:0; font-size:13.5px}
+.roots{font-family:var(--font-mono); font-size:12.5px; background:var(--accent-soft); padding:1px 6px; border-radius:6px; margin-left:4px; white-space:nowrap}
+.statusbox{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--accent-soft); font-size:13.5px}
+.statusbox i{width:12px; height:12px; border-radius:50%; flex:none}
+.back{align-self:flex-start}
+
+/* caption */
+.caption{position:absolute; left:322px; right:382px; bottom:16px; display:flex; flex-direction:column; align-items:center; gap:8px; z-index:6; pointer-events:none}
+.caption .panel{pointer-events:auto; padding:10px 14px; display:flex; gap:14px; align-items:center; width:100%; max-width:640px; position:relative}
+.caption p{margin:0; font-size:14px; line-height:1.4; text-wrap:pretty}
+.why{font-size:12.5px!important; color:var(--fg-2)}
+.capB .headline{flex:1; font-weight:700; font-size:15px!important}
+/* caption: one fixed-size line; "More" lists every phase of the exercise and highlights the live one */
+.capB{height:52px}
+.capB .headline{flex:1; min-width:0; font-weight:700; font-size:15px!important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.why{font-size:12.5px!important; color:var(--fg-2)}
+.more-h{display:flex; justify-content:space-between; align-items:center}
+.phases{list-style:none; margin:0; padding:0; display:grid; gap:4px}
+.phases li{padding:6px 10px; border-radius:9px; border:1px solid transparent; font-size:13.5px; line-height:1.4}
+.phases li b{display:flex; align-items:center; gap:6px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--fg-3)}
+.phases li b i{width:8px; height:8px; border-radius:50%}
+.phases li.on{border-color:var(--accent); background:var(--accent-soft)}
+.phases li.on b{color:var(--fg)}
+.morebox{max-height:min(60vh, 460px); overflow:auto; position:absolute; left:0; right:0; bottom:calc(100% + 8px); padding:12px 14px; border-radius:14px; background:var(--panel-solid); border:1px solid var(--line); box-shadow:var(--shadow); display:grid; gap:6px}
+/* view toggles */
+.viewtools{position:absolute; left:322px; top:72px; right:440px; display:flex; flex-direction:column; align-items:flex-start; gap:8px; z-index:4; pointer-events:none}
+.viewtools > *{pointer-events:auto}
+.viewmenu{position:relative; display:flex; align-items:center; gap:6px}
+.viewmenu .iconbtn{width:40px; height:40px; box-shadow:var(--shadow)}
+.viewpop{position:absolute; left:0; top:calc(100% + 6px); padding:8px; display:grid; gap:2px; min-width:150px}
+.vrow{display:flex; align-items:center; gap:8px; font-size:13px; padding:5px 6px; border-radius:6px; cursor:pointer}
+.vrow:hover{background:var(--accent-soft)}
+.vrow input{accent-color:var(--accent); margin:0}
+.effort{flex:none; width:96px; display:grid; gap:4px}
+.effort small{font-size:11px; color:var(--fg-3); letter-spacing:.06em; text-transform:uppercase; font-weight:700}
+.effort .bar{height:6px; border-radius:3px; background:var(--line); overflow:hidden}
+.effort .bar span{display:block; height:100%; width:0; background:var(--accent); transition:width .15s}
+
+/* 3D labels */
+.tag{pointer-events:auto; cursor:pointer; border:1px solid var(--line); background:var(--panel); color:var(--fg); font:700 11.5px/1 var(--font-body); padding:5px 8px; border-radius:999px; white-space:nowrap; box-shadow:var(--shadow); backdrop-filter:blur(8px)}
+.tag:hover,.tag.on{border-color:var(--accent); color:var(--accent)}
+.tag.dim{opacity:.35}
+.tag.clash{opacity:0; pointer-events:none}
+.deglabel{font:500 12px/1 var(--font-mono); color:var(--accent); background:var(--panel); padding:3px 6px; border-radius:6px; border:1px solid var(--line)}
+.ticklabel{font:500 10.5px/1 var(--font-mono); color:var(--fg-3)}
+
+.seg.block.sub{margin-top:6px; background:transparent; border-style:dashed}
+.seg.block.sub button{font-size:12px; padding:5px 4px}
+.seg.block.sub small{font-size:10px}
+.seg.block.sub button[aria-pressed="true"]{background:var(--accent-soft); color:var(--accent)}
+.slider90{position:relative}
+.slider90 input{position:relative; z-index:1}
+/* left is set from the slider range in script (thumb ≈ 16px) */
+.mark90{position:absolute; left:calc(8px + (100% - 16px) * 90 / 135); top:100%; transform:translate(-50%, 2px); z-index:2;
+  border:1px solid var(--accent); background:var(--panel-solid); color:var(--accent); font:700 11px/1 var(--font-mono); padding:3px 6px; border-radius:999px; cursor:pointer}
+.mark90::before{content:""; position:absolute; left:50%; bottom:100%; width:1px; height:9px; background:var(--accent); transform:translateX(-50%)}
+.mark90:hover{background:var(--accent); color:var(--accent-fg)}
+.zoom{position:absolute; right:382px; top:72px; display:flex; flex-direction:column; gap:6px; z-index:4}
+.zoom .iconbtn{width:40px; height:40px; box-shadow:var(--shadow)}
+.readout.sm .num{font-size:28px}
+.readout.sm .deg{font-size:16px; margin-left:-6px}
+.echart{margin:12px 0 0; padding:10px 10px 8px; border:1px solid var(--line); border-radius:12px; background:var(--panel-solid)}
+.echart figcaption{font:700 11px/1.2 var(--font-body); letter-spacing:.08em; text-transform:uppercase; color:var(--fg-3); margin-bottom:4px}
+.echart svg{display:block; width:100%; height:auto; touch-action:none; cursor:crosshair}
+.echart .grid{stroke:var(--line); stroke-width:1}
+.echart .zero{stroke:var(--fg-3); stroke-width:1}
+.echart .tick{font:500 10px var(--font-mono); fill:var(--fg-3)}
+.echart .ser{fill:none; stroke:var(--fg-3); stroke-width:1.5; opacity:.45; stroke-linecap:round; stroke-linejoin:round}
+.echart .ser.on{stroke:var(--accent); stroke-width:2.5; opacity:1}
+.echart .lbl{font:700 10.5px var(--font-body); fill:var(--fg-3)}
+.echart .lbl.on{fill:var(--fg)}
+.echart .dot{fill:var(--accent); stroke:var(--panel-solid); stroke-width:2}
+.echart .guide{stroke:var(--fg-3); stroke-width:1; stroke-dasharray:2 3}
+.echart-key{display:flex; justify-content:space-between; gap:6px; font-size:10.5px; color:var(--fg-3); margin-top:2px}
+.echart-read{font-size:12px; line-height:1.4; color:var(--fg-2); height:2.8em; overflow:hidden; margin-top:4px}   /* always two lines tall, so the chart never resizes */
+.heads{display:grid; gap:6px; padding:8px 10px 2px 32px}
+.hrow{display:grid; grid-template-columns:1fr auto; gap:3px 8px; font-size:12px; color:var(--fg-2); align-items:center}
+.hrow .hl{font-family:var(--font-mono); font-size:11px; color:var(--fg-3)}
+.hrow .bar{grid-column:1 / 3; height:3px; border-radius:2px; background:var(--line); overflow:hidden}
+.hrow .bar span{display:block; height:100%; width:0; border-radius:2px; transition:width .12s linear}
+.rotlbl{font-size:13px; color:var(--fg-2); font-weight:700; white-space:nowrap}
+.readout{flex-wrap:wrap}
+.pill{white-space:nowrap}
+.loading{position:absolute; inset:0; display:grid; place-items:center; color:var(--fg-3); font-size:14px; pointer-events:none}
+
+@media (max-width: 900px){
+  body{overflow:auto}
+  .app{height:auto; min-height:100%}
+  #stage{position:relative; height:58vh; min-height:340px}
+  .top{position:absolute}
+  .crumb{display:none}
+  .controls,.info{position:static; width:auto; max-height:none; margin:0 16px 12px}
+  .info{overflow:visible}
+  .caption{position:static; margin:0 16px 12px}
+  .caption .panel{width:100%}
+  .zoom{right:12px; top:auto; bottom:12px}
+  .viewtools{left:12px; right:12px; top:60px}
+  .caption{gap:12px}
+}
+.backlink{white-space:nowrap}
+@media (max-width: 480px){ .brand b{display:none} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+
+.seg.block.grid2{display:grid; grid-template-columns:repeat(6, 1fr); gap:2px}
+.seg.block.grid2 button{grid-column:span 2; font-size:12.5px; padding:7px 3px; hyphens:manual}
+.seg.block.grid2 button:nth-child(n+4){grid-column:span 3}
+.seg.block button:disabled{opacity:.45; cursor:not-allowed}
+.planelbl{font:700 11px/1.2 var(--font-body); color:var(--fg-3); background:var(--panel); border:1px dashed var(--line); padding:3px 7px; border-radius:7px; white-space:nowrap; pointer-events:none}
+.planelbl.on,.planelbl.deg,.planelbl.blade{color:var(--accent); border:1px solid var(--accent)}
+.planelbl.deg{font-family:var(--font-mono); font-weight:500; padding:2px 5px}
+.tag.bladetag{border:1px dashed var(--accent); color:var(--accent)}
+.tag.bladetag.on{border-style:solid; background:var(--accent); color:var(--accent-fg)}
+.tag.pelvistag{border:1px dashed var(--accent); color:var(--accent)}
+.tag.pelvistag.on{border-style:solid; background:var(--accent); color:var(--accent-fg)}
+.planelbl{font:700 11px/1.2 var(--font-body); color:var(--accent); background:var(--panel); border:1px solid var(--accent); padding:3px 7px; border-radius:7px; white-space:nowrap; pointer-events:none}
+.rhythm{font-size:12px; color:var(--fg-2); margin:-2px 0 4px; min-height:1.4em}
+.rhythm b{font-family:var(--font-mono); font-weight:500; color:var(--fg)}
+.seg.block.grid2{display:grid; grid-template-columns:1fr 1fr; gap:2px}
+.seg.block.grid3 button{padding:7px 3px; font-size:12.5px}
+.seg.block.grid2 button{grid-column:auto!important}
+.seg.block.grid2 button:last-child:nth-child(odd){grid-column:1 / -1!important}
+</style>
+
+<div class="app">
+  <div id="stage"><div class="loading" id="loading">Loading 3D model…</div>
+    <div class="viewtools">
+      <div class="viewmenu">
+        <button class="iconbtn" id="viewMenuBtn" aria-expanded="false" aria-controls="viewMenu" title="Show / hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
+        <div class="panel viewpop" id="viewMenu" hidden>
+          <label class="vrow"><input type="checkbox" data-t="labels" checked> Labels</label>
+          <label class="vrow"><input type="checkbox" data-t="bones" checked> Bones</label>
+          <label class="vrow"><input type="checkbox" data-t="arc" checked> Angle arc</label>
+                    <label class="vrow"><input type="checkbox" data-t="body" checked> Body</label>
+        </div>
+      </div>
+    </div>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button class="iconbtn" id="zoomIn" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="iconbtn" id="zoomOut" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+      <button class="iconbtn" id="resetView" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    </div>
+  </div>
+
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--accent)"/><path d="M11 6v10a5 5 0 0 0 5 5h9" stroke="var(--accent-fg)" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="11" cy="16" r="2.6" fill="var(--accent-fg)"/></svg>
+      <a class="backlink" href="body.html">← Body</a>
+      <b>Myotrek</b>
+      <span class="crumb">Lower limb / <strong>Ankle &amp; foot</strong> <span id="sideTxt"></span></span>
+    </div>
+    <div class="top-right">
+      <div class="seg" role="group" aria-label="Explanation level">
+        <button id="modePatient" aria-pressed="true">Simple</button>
+        <button id="modeLearner" aria-pressed="false">Clinical</button>
+      </div>
+      <button class="iconbtn" id="themeBtn" aria-label="Switch light or dark theme" title="Light / dark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <aside class="controls panel" aria-label="Controls">
+    <section>
+      <h3>Movement</h3>
+      <div class="seg block grid2" role="group" aria-label="Movement">
+        <button id="mvPf" aria-pressed="true"><span data-lt="Dorsi / plantarflexion">Toes up &amp; down</span><small data-l="talocrural joint">ankle joint</small></button>
+        <button id="mvInv" aria-pressed="false"><span data-lt="Inversion / eversion">Sole in &amp; out</span><small data-l="subtalar joint">just below the ankle</small></button>
+      </div>
+    </section>
+    <section id="exSection">
+      <h3>Exercise</h3>
+      <div class="seg block" role="group" aria-label="Muscle group">
+        <button id="grpA" aria-pressed="true"><span id="grpAName"></span><small id="grpASub"></small></button>
+        <button id="grpB" aria-pressed="false"><span id="grpBName"></span><small id="grpBSub"></small></button>
+      </div>
+    </section>
+    <section id="kneeSec">
+      <h3>Knee</h3>
+      <div class="seg block" role="group" aria-label="Knee position">
+        <button id="kneeStraight" aria-pressed="true">Straight<small data-l="Gastrocnemius + soleus">standing</small></button>
+        <button id="kneeBent" aria-pressed="false">Bent<small data-l="Soleus bias">sitting</small></button>
+      </div>
+    </section>
+    <section>
+      <h3 id="angleH">Foot angle</h3>
+      <div class="readout"><span class="num" id="angleVal">0</span><span class="deg">°</span><span class="pill" id="phasePill"><i></i><span>Resting</span></span></div>
+      <div class="rhythm" id="rhythm"></div>
+      <div class="slider90">
+        <input type="range" id="angle" min="-50" max="180" step="1" value="0" aria-label="Ankle angle in degrees">
+        
+      </div>
+      <div class="scale"><span id="scaleL"></span><span id="scaleR"></span></div>
+      <figure class="echart" id="echart" hidden>
+        <figcaption>Load on the ankle by angle</figcaption>
+        <svg id="echartSvg" viewBox="0 0 258 132" role="img" aria-label="Load about the ankle across the range of motion for each exercise"></svg>
+        <div class="echart-key"><span id="keyUp"></span><span id="keyDown"></span></div>
+        <div class="echart-read" id="echartRead" aria-live="polite"></div>
+      </figure>
+      <div class="btnrow">
+        <button class="btn" id="btnPos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l7 9h-5v7h-4v-7H5z"/></svg><span id="posTxt"></span></button>
+        <button class="btn" id="btnNeg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20l-7-9h5V4h4v7h5z"/></svg><span id="negTxt"></span></button>
+        <button class="btn" id="btnLoop" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>Repeat</button>
+      </div>
+      <p class="hint" id="hint">You can also drag the foot in the 3D view.</p>
+    </section>
+  </aside>
+
+  <aside class="info panel" aria-label="Information">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabMuscles" aria-selected="true">Muscles</button>
+      <button role="tab" id="tabJoint" aria-selected="false">Ankle &amp; foot</button>
+    </div>
+    <div class="pane" id="paneMuscles"></div>
+    <div class="pane" id="paneDetail" hidden></div>
+    <div class="pane" id="paneJoint" hidden></div>
+  </aside>
+
+  <div class="caption">
+    <div class="panel capB">
+      <p class="headline" id="headTxt"></p>
+      <button class="linkbtn" id="moreBtn" aria-expanded="false" aria-controls="moreBox">More</button>
+      <div class="effort"><small>Effort</small><div class="bar"><span id="effortBar"></span></div></div>
+      <div class="morebox" id="moreBox" hidden>
+        <div class="more-h"><b id="moreTitle"></b><button class="linkbtn" id="moreClose">Close</button></div>
+        <ol class="phases" id="morePhases"></ol>
+        <p class="why" id="moreWhy"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const V3 = THREE.Vector3, DEG = Math.PI / 180;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// pf: + plantarflexion (toes down), − dorsiflexion; inv: + inversion (sole turns in), − eversion
+const RANGE = { pf:[-20, 50], inv:[-15, 30] };
+
+/* ------------------------------------------------------------------ content
+   Draft clinical content, to be reviewed by a physiotherapist.
+   Ankle frame (units ≈ 10 cm, right side): the ankle (talocrural) joint centre at the origin, +x toward the toes, +y up the shin,
+   +z lateral. The knee is at y = 4.05; the body's midline is at z = −0.85.
+   Point types: K thigh (moves with the knee angle) · S shin (fixed) · T talus (moves at the ankle joint)
+   · C calcaneus and the rest of the foot (ankle plus subtalar joint).
+   Each tube's c gives its leverage: p > 0 plantarflexion, p < 0 dorsiflexion; i > 0 inversion, i < 0 eversion. */
+const MUSCLES = [
+  { id:'gastroc', name:'Gastrocnemius', short:'Gastrocnemius', group:'calf',
+    plain:'The big, two-headed calf muscle. It points your foot and helps bend your knee.',
+    where:'The bulge at the top of the calf. Its two heads start just above the back of the knee and join into the Achilles tendon.',
+    everyday:'Walking, running, jumping, rising onto your toes.',
+    feel:'Stand and rise onto your toes. The bulge at the top of your calf is gastrocnemius.',
+    origin:['Medial head: posterior medial femoral condyle','Lateral head: posterior lateral femoral condyle'], insertion:['Calcaneus via the Achilles tendon'],
+    nerve:'Tibial nerve', roots:'S1–S2', blood:'Sural arteries (from the popliteal artery)',
+    actions:['Ankle plantarflexion','Knee flexion'],
+    position:'Crosses knee and ankle: strongest plantarflexor with the knee straight; with the knee bent it is slack and soleus does most of the work.',
+    posNote:'Works hardest when your knee is straight.',
+    palpation:'Posterior calf during resisted plantarflexion with the knee extended.',
+    clinical:['Ankle reflex: S1.','Medial head tears ("tennis leg").','Tightness limits dorsiflexion with the knee straight (Silfverskiöld test).'],
+    tubes:[
+      { pts:[['K',-.25,4.45,-.24],['S',-.6,3.1,-.24],['S',-.52,1.9,-.1],['S',-.36,.7,-.02],['C',-.58,-.32,0]], r:.27, t0:.04, t1:.55, peak:.32, rt:.05, c:{ p:1, i:.1 }, two:true, head:'Medial head', headId:'med', tag:'Gastrocnemius medial head', lab:.25 },
+      { pts:[['K',-.25,4.45,.24],['S',-.56,3.1,.22],['S',-.48,1.9,.1],['S',-.36,.7,.02],['C',-.58,-.32,0]], r:.23, t0:.04, t1:.5, peak:.32, rt:.05, c:{ p:.9, i:.05 }, two:true, head:'Lateral head', headId:'lat', tag:'Gastrocnemius lateral head', lab:.3 } ],
+    label:.28 },
+  { id:'soleus', name:'Soleus', short:'Soleus', group:'calf',
+    plain:'A broad, flat calf muscle under gastrocnemius. It points your foot whatever your knee is doing.',
+    where:'Deep in the calf, from the back of the upper shin bones, joining gastrocnemius in the Achilles tendon.',
+    everyday:'Standing (it keeps you from tipping forward), walking, running, climbing.',
+    feel:'Sit with your knee bent and press the ball of your foot down. The calf below the bulge goes firm.',
+    origin:['Posterior fibular head and upper fibula','Soleal line and medial border of the tibia'], insertion:['Calcaneus via the Achilles tendon'],
+    nerve:'Tibial nerve', roots:'S1–S2', blood:'Posterior tibial, fibular and sural arteries',
+    actions:['Ankle plantarflexion','Postural control in standing'],
+    position:'Crosses only the ankle, so it works equally with the knee bent or straight; it dominates bent-knee calf raises.',
+    posNote:'The main calf muscle when your knee is bent.',
+    palpation:'Either side of the lower gastrocnemius, during resisted plantarflexion with the knee flexed.',
+    clinical:['The "muscle pump" of the calf returns blood from the legs.','Soleus strains are common in runners and often missed.'],
+    tubes:[ { pts:[['S',-.22,3.35,.12],['S',-.5,2.2,.02],['S',-.46,1.1,0],['S',-.36,.45,0],['C',-.58,-.32,0]], r:.3, t0:.05, t1:.75, peak:.45, rt:.05, c:{ p:.9, i:.1 } } ],
+    label:.4 },
+  { id:'plantaris', name:'Plantaris', short:'Plantaris', group:'calf',
+    plain:'A small muscle with a very long, thin tendon, between gastrocnemius and soleus.',
+    where:'From just above the back of the knee, its thin tendon runs down the calf to the heel.',
+    everyday:'A minor helper of the calf.',
+    feel:'Too small and deep to feel.',
+    origin:['Lateral supracondylar line of the femur'], insertion:['Calcaneus, medial to the Achilles tendon'],
+    nerve:'Tibial nerve', roots:'S1–S2', blood:'Popliteal artery branches',
+    actions:['Weak plantarflexion and knee flexion'],
+    position:'Absent in some people.',
+    posNote:'A small helper.',
+    palpation:'Not palpable.',
+    clinical:['Its tendon can be used as a graft.','Rupture can mimic a calf tear.'],
+    tubes:[ { pts:[['K',-.2,4.5,.18],['S',-.35,3.7,.08],['S',-.4,2.4,-.02],['S',-.34,.6,-.06],['C',-.56,-.3,-.07]], r:.07, t0:.02, t1:.2, peak:.5, rt:.02, c:{ p:.2 }, two:true } ],
+    label:.12 },
+
+  { id:'tibant', name:'Tibialis anterior', short:'Tibialis anterior', group:'front',
+    plain:'The muscle on the front of your shin. It pulls your foot up and turns the sole in.',
+    where:'Front of the shin, just outside the shin bone, with its tendon crossing the front of the ankle to the inner foot.',
+    everyday:'Lifting the toes as you swing the leg in walking, so they do not catch; lowering the foot gently after heel strike.',
+    feel:'Pull your foot up and in; the tendon stands out at the front of the ankle.',
+    origin:['Lateral condyle and upper lateral tibia','Interosseous membrane'], insertion:['Medial cuneiform and base of the first metatarsal'],
+    nerve:'Deep fibular nerve', roots:'L4–L5', blood:'Anterior tibial artery',
+    actions:['Dorsiflexion','Inversion','Supports the medial arch'],
+    position:'Works eccentrically just after heel strike to lower the forefoot.',
+    posNote:'The main muscle for pulling the foot up.',
+    palpation:'Lateral to the tibial crest; tendon at the front of the ankle.',
+    clinical:['Weakness (deep fibular nerve, L4–L5) gives foot drop and a high-stepping gait.','Anterior compartment syndrome.'],
+    tubes:[ { pts:[['S',.12,3.5,.14],['S',.24,2.2,.1],['S',.26,.7,-.05],['T',.3,.12,-.18],['C',.45,-.24,-.33]], r:.17, t0:.04, t1:.62, peak:.35, rt:.04, c:{ p:-1, i:.6 } } ],
+    label:.3 },
+  { id:'ehl', name:'Extensor hallucis longus', short:'EHL', group:'front',
+    plain:'Lifts the big toe and helps pull the foot up.',
+    where:'Deep at the front of the shin, its tendon running to the top of the big toe.',
+    everyday:'Lifting the big toe, clearing the foot when walking.',
+    feel:'Lift your big toe; the tendon shows on the top of the foot.',
+    origin:['Middle anterior fibula and interosseous membrane'], insertion:['Base of the distal phalanx of the big toe'],
+    nerve:'Deep fibular nerve', roots:'L5', blood:'Anterior tibial artery',
+    actions:['Big toe extension','Dorsiflexion'],
+    position:'Weak dorsiflexor; mainly a toe extensor.',
+    posNote:'A helper for pulling the foot up.',
+    palpation:'Tendon on the dorsum of the foot to the big toe.',
+    clinical:['Big toe extension strength tests the L5 root.'],
+    tubes:[ { pts:[['S',.05,2.4,.24],['S',.22,1.1,.08],['T',.3,.1,-.05],['C',.62,-.28,-.18],['C',1.35,-.4,-.23]], r:.1, t0:.04, t1:.45, peak:.5, rt:.03, c:{ p:-.6, i:.1 } } ],
+    label:.3 },
+  { id:'edl', name:'Extensor digitorum longus', short:'EDL', group:'front',
+    plain:'Lifts the four smaller toes and helps pull the foot up and turn the sole out.',
+    where:'Front and outer side of the shin, with four tendons over the top of the foot to the toes.',
+    everyday:'Clearing the toes when walking.',
+    feel:'Lift your toes; the tendons fan out over the top of the foot.',
+    origin:['Lateral tibial condyle, upper anterior fibula, interosseous membrane'], insertion:['Middle and distal phalanges of toes 2–5'],
+    nerve:'Deep fibular nerve', roots:'L5–S1', blood:'Anterior tibial artery',
+    actions:['Toe extension (2–5)','Dorsiflexion','Eversion'],
+    position:'Weak dorsiflexor; mainly a toe extensor.',
+    posNote:'A helper for pulling the foot up.',
+    palpation:'Tendons on the dorsum of the foot, lateral to EHL.',
+    clinical:['Tested with EHL for L5.'],
+    tubes:[ { pts:[['S',.04,3.6,.3],['S',.2,1.6,.24],['T',.28,.1,.15],['C',.65,-.28,.08],['C',1.3,-.42,.06]], r:.11, t0:.04, t1:.5, peak:.45, rt:.03, c:{ p:-.6, i:-.3 } } ],
+    label:.28 },
+  { id:'fibtert', name:'Fibularis tertius', short:'Fibularis tertius', group:'front',
+    plain:'A small muscle at the front and outer side of the lower shin that pulls the foot up and turns the sole out.',
+    where:'Lower front of the fibula to the base of the little toe\'s metatarsal.',
+    everyday:'Helps clear the foot in walking.',
+    feel:'Hard to separate from EDL.',
+    origin:['Lower anterior fibula'], insertion:['Dorsal base of the fifth metatarsal'],
+    nerve:'Deep fibular nerve', roots:'L5–S1', blood:'Anterior tibial artery',
+    actions:['Dorsiflexion','Eversion'],
+    position:'Often absent; part of EDL in some people.',
+    posNote:'A small helper.',
+    palpation:'Lateral to the EDL tendons on the dorsum.',
+    clinical:['May help protect against inversion sprains.'],
+    tubes:[ { pts:[['S',.08,1.5,.3],['S',.22,.5,.3],['T',.25,.05,.3],['C',.78,-.33,.3]], r:.08, t0:.04, t1:.55, peak:.45, rt:.03, c:{ p:-.3, i:-.5 } } ],
+    label:.35 },
+
+  { id:'tibpost', name:'Tibialis posterior', short:'Tibialis posterior', group:'deep',
+    plain:'The deepest calf muscle. It turns the sole in and holds up the inner arch of the foot.',
+    where:'Deep in the calf, its tendon curving behind the inner ankle bone to the inside of the foot.',
+    everyday:'Walking and standing: it supports the arch and controls the foot rolling in.',
+    feel:'Too deep to feel; the tendon is behind the inner ankle bone.',
+    origin:['Posterior tibia, fibula and interosseous membrane'], insertion:['Navicular tuberosity, with slips to the cuneiforms, cuboid and metatarsal bases 2–4'],
+    nerve:'Tibial nerve', roots:'L4–L5', blood:'Posterior tibial artery',
+    actions:['Inversion (the main invertor)','Plantarflexion','Supports the medial longitudinal arch'],
+    position:'Works in standing and walking to control pronation of the foot.',
+    posNote:'The main muscle for turning the sole in.',
+    palpation:'Tendon just behind and below the medial malleolus during resisted inversion.',
+    clinical:['Tibialis posterior tendon dysfunction causes adult-acquired flat foot.','Single-leg heel raise tests it.'],
+    tubes:[ { pts:[['S',-.18,3.3,.08],['S',-.22,1.4,-.02],['S',-.2,.25,-.27],['T',-.05,-.25,-.32],['C',.25,-.3,-.3]], r:.17, t0:.05, t1:.58, peak:.4, rt:.04, c:{ p:.4, i:1 }, stirrup:true } ],
+    label:.35 },
+  { id:'fdl', name:'Flexor digitorum longus', short:'FDL', group:'deep',
+    plain:'Curls the four smaller toes and helps point the foot and turn the sole in.',
+    where:'Deep in the inner calf, its tendon passing behind the inner ankle bone to the underside of the toes.',
+    everyday:'Gripping with the toes, pushing off in walking.',
+    feel:'Too deep to feel.',
+    origin:['Posterior tibia below the soleal line'], insertion:['Bases of the distal phalanges of toes 2–5'],
+    nerve:'Tibial nerve', roots:'S2–S3', blood:'Posterior tibial artery',
+    actions:['Toe flexion (2–5)','Plantarflexion','Inversion'],
+    position:'Helps support the arches.',
+    posNote:'A helper for pointing the foot and turning the sole in.',
+    palpation:'Behind the medial malleolus, posterior to tibialis posterior.',
+    clinical:['Tendon is sometimes transferred to replace tibialis posterior.'],
+    tubes:[ { pts:[['S',-.2,2.7,-.14],['S',-.24,1.2,-.22],['S',-.22,.2,-.33],['T',-.05,-.3,-.3],['C',.4,-.52,-.08],['C',1.2,-.5,.02]], r:.12, t0:.04, t1:.42, peak:.5, rt:.03, c:{ p:.35, i:.4 } } ],
+    label:.3 },
+  { id:'fhl', name:'Flexor hallucis longus', short:'FHL', group:'deep',
+    plain:'Curls the big toe and helps point the foot; important for pushing off.',
+    where:'Deep in the outer calf, its tendon crossing behind the ankle to the underside of the big toe.',
+    everyday:'Pushing off from the big toe in walking and running, rising onto tiptoe.',
+    feel:'Too deep to feel.',
+    origin:['Lower two-thirds of the posterior fibula'], insertion:['Base of the distal phalanx of the big toe'],
+    nerve:'Tibial nerve', roots:'S2–S3', blood:'Fibular artery',
+    actions:['Big toe flexion','Plantarflexion','Inversion'],
+    position:'Supports the medial arch; strong in push-off.',
+    posNote:'Helps you push off through your big toe.',
+    palpation:'Not readily palpable.',
+    clinical:['"Dancer\'s tendinitis" behind the medial malleolus.'],
+    tubes:[ { pts:[['S',-.24,2.4,.24],['S',-.32,1.0,.08],['S',-.3,.2,-.05],['T',-.25,-.28,-.12],['C',.3,-.55,-.2],['C',1.3,-.47,-.24]], r:.14, t0:.04, t1:.4, peak:.5, rt:.03, c:{ p:.35, i:.3 } } ],
+    label:.25 },
+
+  { id:'fiblong', name:'Fibularis longus', short:'Fibularis longus', group:'fib',
+    plain:'A muscle on the outside of the shin. It turns the sole out and helps point the foot; its tendon runs under the foot.',
+    where:'Outer side of the shin, its tendon passing behind the outer ankle bone and under the foot to the base of the big toe.',
+    everyday:'Balancing on one leg, walking on uneven ground, protecting the ankle from rolling over.',
+    feel:'Turn your sole out; the tendon shows behind the outer ankle bone.',
+    origin:['Head and upper two-thirds of the lateral fibula'], insertion:['Medial cuneiform and base of the first metatarsal (plantar side)'],
+    nerve:'Superficial fibular nerve', roots:'L5–S1', blood:'Fibular and anterior tibial arteries',
+    actions:['Eversion','Plantarflexion','Supports the transverse and lateral arches'],
+    position:'With tibialis posterior forms a "stirrup" under the foot.',
+    posNote:'Protects the ankle from rolling outward.',
+    palpation:'Lateral leg; tendon posterior to the lateral malleolus.',
+    clinical:['Weak or slow evertors are linked with repeated ankle sprains.','Common fibular nerve injury at the fibular neck affects it.'],
+    tubes:[ { pts:[['S',-.04,3.75,.4],['S',-.12,1.6,.38],['S',-.24,.2,.4],['T',-.12,-.32,.38],['C',.35,-.58,.18],['C',.45,-.52,-.26]], r:.15, t0:.04, t1:.5, peak:.4, rt:.035, c:{ p:.3, i:-1 }, stirrup:true } ],
+    label:.3 },
+  { id:'fibbrev', name:'Fibularis brevis', short:'Fibularis brevis', group:'fib',
+    plain:'The shorter outer-shin muscle that turns the sole out.',
+    where:'Lower outer side of the shin, its tendon behind the outer ankle bone to the base of the little toe\'s metatarsal.',
+    everyday:'Balancing and stopping the ankle rolling over.',
+    feel:'The tendon is just behind and below the outer ankle bone.',
+    origin:['Lower two-thirds of the lateral fibula'], insertion:['Tuberosity of the fifth metatarsal'],
+    nerve:'Superficial fibular nerve', roots:'L5–S1', blood:'Fibular artery',
+    actions:['Eversion','Plantarflexion'],
+    position:'Strongest evertor with fibularis longus.',
+    posNote:'Turns the sole outward.',
+    palpation:'Tendon to the base of the fifth metatarsal.',
+    clinical:['Avulsion fracture at the base of the fifth metatarsal with inversion injuries.'],
+    tubes:[ { pts:[['S',-.04,1.9,.36],['S',-.18,.8,.38],['S',-.22,.15,.39],['T',-.08,-.3,.36],['C',.78,-.36,.31]], r:.14, t0:.04, t1:.5, peak:.4, rt:.035, c:{ p:.25, i:-.9 } } ],
+    label:.3 },
+];
+const GROUP_DEFS = [
+  { id:'calf', name:'Triceps surae', simple:'Calf muscles', text:{
+    patient:'The calf muscles: gastrocnemius, soleus and the small plantaris. They point your foot and lift your heel.',
+    learner:'Gastrocnemius (two heads), soleus and plantaris insert together through the Achilles tendon on the calcaneus: the main plantarflexors. Gastrocnemius also crosses the knee; soleus does not.' } },
+  { id:'deep', name:'Deep posterior', simple:'Deep calf muscles', text:{
+    patient:'Three deep muscles at the back of the shin. They turn the sole in, curl the toes and support the arch.',
+    learner:'Tibialis posterior, flexor digitorum longus and flexor hallucis longus pass behind the medial malleolus ("Tom, Dick and Harry"): inversion, toe flexion, weak plantarflexion and medial arch support.' } },
+  { id:'fib', name:'Fibularis', simple:'Outer shin muscles', text:{
+    patient:'Two muscles on the outside of the shin that turn the sole out and stop the ankle rolling over.',
+    learner:'Fibularis (peroneus) longus and brevis pass behind the lateral malleolus: the main evertors, with weak plantarflexion. Longus crosses under the foot to the first metatarsal.' } },
+];
+const JOINT = {
+  patient:[
+    ['Two joints working together','Pointing your foot up and down happens mostly at the ankle joint, between the shin bones and the talus. Turning the sole in and out happens mostly just below it, at the subtalar joint.'],
+    ['How far it moves','Most people can pull the foot up about 20°, point it about 50°, turn the sole in about 30° and out about 15°.'],
+    ['What holds it together','Strong ligaments on both sides. The outer ones are thinner and are the ones usually sprained.'],
+    ['Common problems','Sprained ankle, Achilles tendon pain or rupture, heel pain (plantar fasciitis), flat foot from tibialis posterior problems, and stiffness after a fracture or a period in a boot.'],
+  ],
+  learner:[
+    ['Joints','Talocrural (hinge: tibia and fibula on the talus); subtalar (talus on the calcaneus, oblique axis); midtarsal joints adding to inversion/eversion'],
+    ['Normal ROM',{ head:['Movement','Range'], rows:[
+      ['Dorsiflexion','0–20° (knee flexed slightly more than knee extended)'],
+      ['Plantarflexion','0–50°'],
+      ['Inversion','0–30° (subtalar ~20°)'],
+      ['Eversion','0–15° (subtalar ~10°)'] ]}],
+    ['End feel',{ head:['Movement','End feel','Why'], rows:[
+      ['Dorsiflexion','Firm','Achilles/calf tension, posterior capsule; bony with the talus wedged in the mortise'],
+      ['Plantarflexion','Firm or hard','Anterior capsule and ligaments; talus on the posterior tibia'],
+      ['Inversion','Firm','Lateral ligaments, capsule'],
+      ['Eversion','Hard or firm','Calcaneus on the sinus tarsi; deltoid ligament'] ]}],
+    ['Capsular pattern','Talocrural: plantarflexion more limited than dorsiflexion. Subtalar: inversion more limited than eversion'],
+    ['Resting position','Talocrural ~10° plantarflexion, midway between inversion and eversion'],
+    ['Close-packed position','Talocrural: full dorsiflexion. Subtalar: full inversion'],
+    ['Common conditions','Lateral ankle sprain (ATFL, CFL), high ankle sprain (syndesmosis), Achilles tendinopathy and rupture, plantar heel pain, tibialis posterior tendon dysfunction, ankle fractures, post-immobilisation stiffness, osteoarthritis'],
+  ],
+};
+const KNEE_BOX = {
+  title:['Why knee position matters for the calf','Gastrocnemius vs soleus'],
+  text:['Gastrocnemius crosses the knee as well as the ankle. With the knee straight it works hard; with the knee bent it goes slack, so soleus takes over. That is why calf raises are done with the knee both straight and bent.',
+        'Gastrocnemius is biarticular: with the knee flexed it is in active insufficiency and soleus dominates plantarflexion. Dorsiflexion range is greater with the knee flexed (gastrocnemius slack); a difference between the two suggests gastrocnemius tightness (Silfverskiöld test).'],
+};
+const AXIS_BOX = {
+  title:['Up and down vs in and out','Talocrural and subtalar axes'],
+  text:['The ankle joint works like a hinge for pointing the foot up and down. Turning the sole in and out happens around a slanted axis just below it, so the foot also twists a little.',
+        'The talocrural axis runs roughly through the malleoli, slightly oblique. The subtalar axis is inclined about 40° up from horizontal and 20° medial to the foot\'s long axis, so inversion is coupled with adduction and plantarflexion (supination), and eversion with abduction and dorsiflexion (pronation).'],
+};
+
+const WORDS = {
+  patient:{ prime:'Main mover', syn:'Helper', ant:'Opposite side', stab:'Steadying', con:'Shortening', ecc:'Lengthening to control', iso:'Holding', rel:'Resting', coact:'Lightly on, steadying',
+    calf:'Calf', front:'Front of shin', deep:'Deep calf', fib:'Outside of shin', hold:'Holding', rest:'Resting' },
+  learner:{ prime:'Prime mover', syn:'Synergist', ant:'Antagonist', stab:'Stabiliser', con:'Concentric', ecc:'Eccentric', iso:'Isometric', rel:'Relaxed', coact:'Low-level co-activation',
+    calf:'Triceps surae', front:'Anterior compartment', deep:'Deep posterior compartment', fib:'Lateral compartment', hold:'Isometric hold', rest:'At rest' },
+};
+const CAPTIONS = {
+  calfStraight:{
+    rest:['Standing tall with your heels on the floor. Your weight sits over your feet, so the calves are nearly at rest.','Standing, ankle neutral: little plantarflexor demand.'],
+    pos:['Rising onto your toes with your knees straight: the calf muscles shorten and lift your body weight.','Plantarflexion against body weight, knees extended: gastrocnemius and soleus concentric; tibialis posterior and fibularis longus steady the foot.'],
+    neg:['Lowering your heels slowly: the calf muscles lengthen to control your weight.','Eccentric plantarflexors.'],
+    hold:['Holding up on your toes: the calves work without moving.','Isometric plantarflexors.'],
+  },
+  calfBent:{
+    rest:['Sitting with your feet flat and a weight resting on your knees.','Seated, knees 90°, ankle neutral: at rest.'],
+    pos:['Lifting your heels with your knees bent: soleus does most of the work, as gastrocnemius is slack.','Plantarflexion with the knee flexed: soleus concentric; gastrocnemius in active insufficiency contributes less.'],
+    neg:['Lowering your heels slowly: the calf lengthens to control the weight.','Eccentric soleus.'],
+    hold:['Holding your heels up: the calf works without moving.','Isometric soleus.'],
+  },
+  bandDF:{
+    rest:['Sitting with your heel on a rolled towel and a band round the top of your foot, pulling it forward and down.','Seated, band anchored anteriorly at floor level: at rest.'],
+    neg:['Pulling your foot up against the band: the muscle on the front of your shin shortens.','Dorsiflexion against elastic resistance: tibialis anterior concentric, with EHL, EDL and fibularis tertius.'],
+    pos:['Letting the band pull your foot down: the front of your shin lengthens to control it.','Eccentric dorsiflexors.'],
+    hold:['Holding your foot up against the band.','Isometric dorsiflexors.'],
+  },
+  bandInv:{
+    rest:['Sitting with your heel on a rolled towel and a band round your forefoot pulling it outward.','Seated, band anchored laterally: at rest.'],
+    pos:['Turning your sole inward against the band: tibialis posterior and tibialis anterior shorten.','Inversion against elastic resistance: tibialis posterior concentric with tibialis anterior, FDL and FHL.'],
+    neg:['Letting the band turn your foot back out: the same muscles lengthen to control it.','Eccentric invertors.'],
+    hold:['Holding against the band.','Isometric invertors.'],
+  },
+  bandEv:{
+    rest:['Sitting with your heel on a rolled towel and a band round your forefoot pulling it inward.','Seated, band anchored medially: at rest.'],
+    neg:['Turning your sole outward against the band: the muscles on the outside of your shin shorten.','Eversion against elastic resistance: fibularis longus and brevis concentric, with EDL and fibularis tertius.'],
+    pos:['Letting the band turn your foot back in: the same muscles lengthen to control it.','Eccentric evertors.'],
+    hold:['Holding against the band.','Isometric evertors.'],
+  },
+};
+const WHY = {
+  calfStraight:['With your knees straight, gastrocnemius is at a good length to help, so both calf muscles work. Lower slowly: the lowering part builds strength in the Achilles tendon too.','Knee extended: gastrocnemius and soleus share the load. Heel-raise endurance (about 25 single-leg reps) is a common clinical benchmark; slow eccentric lowering is used in Achilles tendinopathy rehab.'],
+  calfBent:['Bending the knee lets gastrocnemius go slack, so soleus does most of the work. This is the version that targets soleus.','Knee flexion puts gastrocnemius in active insufficiency, biasing soleus.'],
+  bandDF:['The band pulls the whole time, so the front of your shin works both ways. Strong dorsiflexors help you clear your toes when walking.','Elastic resistance keeps a dorsiflexion demand throughout; tibialis anterior is the prime mover.'],
+  bandInv:['The band pulls the whole time, so the inward turners work both ways. Keep your knee still so the movement comes from the foot.','Tibialis posterior is the prime invertor; fixing the knee avoids substituting hip rotation.'],
+  bandEv:['Strong outward turners help stop the ankle rolling over, which is why this is used after ankle sprains.','Evertor strength and reaction time are targeted after lateral ankle sprain; fibularis longus and brevis are the prime movers.'],
+};
+const PHASE_NAMES = {
+  calfStraight:{ pos:['Rising','Plantarflexion'], neg:['Lowering','Dorsiflexion'], order:['rest','pos','hold','neg'] },
+  calfBent:    { pos:['Rising','Plantarflexion'], neg:['Lowering','Dorsiflexion'], order:['rest','pos','hold','neg'] },
+  bandDF:      { pos:['Band pulls the foot down','Plantarflexion'], neg:['Pulling up','Dorsiflexion'], order:['rest','neg','hold','pos'] },
+  bandInv:     { pos:['Turning in','Inversion'], neg:['Band turns it out','Eversion'], order:['rest','pos','hold','neg'] },
+  bandEv:      { pos:['Band turns it in','Inversion'], neg:['Turning out','Eversion'], order:['rest','neg','hold','pos'] },
+};
+const EX_TITLE = {
+  calfStraight:['Calf raise, knees straight','Standing heel raise (knee extended)'], calfBent:['Calf raise, knees bent','Seated heel raise (knee flexed)'],
+  bandDF:['Pull the foot up, band','Band dorsiflexion'], bandInv:['Turn the sole in, band','Band inversion'], bandEv:['Turn the sole out, band','Band eversion'],
+};
+const GROUP_BTN = {
+  pf: { A:['Pointing down','Plantarflexors','calf raise','Heel raise'], B:['Pulling up','Dorsiflexors','band, sitting','Band DF'] },
+  inv:{ A:['Turning in','Invertors','band, sitting','Band inversion'], B:['Turning out','Evertors','band, sitting','Band eversion'] },
+};
+const PW = {
+  pf: { grp:[['calf','front of shin'],['plantarflexors','dorsiflexors']], pos:['Down','PF'], neg:['Up','DF'], lo:['20° up','20° dorsiflexion'], hi:['50° down','50° plantarflexion'] },
+  inv:{ grp:[['inward turners','outward turners'],['invertors','evertors']], pos:['In','Invert'], neg:['Out','Evert'], lo:['15° out','15° eversion'], hi:['30° in','30° inversion'] },
+};
+/* ------------------------------------------------------------------ renderer */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+stage.appendChild(renderer.domElement);
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.domElement.className = 'labels';
+stage.appendChild(labelRenderer.domElement);
+document.getElementById('loading').remove();
+const scene = new THREE.Scene();
+const SIDE = new URLSearchParams(location.search).get('side') === 'left' ? 'left' : 'right';
+document.getElementById('sideTxt').textContent = `(${SIDE})`;
+const mirror = new THREE.Group(); mirror.scale.z = SIDE === 'left' ? -1 : 1; scene.add(mirror);
+const zs = mirror.scale.z;
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa8b2, 0.9));
+const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(6, 10, 9 * zs); scene.add(key);
+const rim = new THREE.DirectionalLight(0xdfefff, 0.9); rim.position.set(-6, 3, -6 * zs); scene.add(rim);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 300);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 4; controls.maxDistance = 120;
+const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
+
+/* ------------------------------------------------------------------ materials */
+const boneMat = new THREE.MeshPhysicalMaterial({ roughness:.55, clearcoat:.15, clearcoatRoughness:.6, envMapIntensity:.6, side:THREE.DoubleSide });
+const ghostMat = new THREE.MeshPhysicalMaterial({ roughness:.6, transparent:true, opacity:.28, depthWrite:false, envMapIntensity:.5 });
+const skinMat = new THREE.MeshPhysicalMaterial({ roughness:.55, transparent:true, opacity:.36, depthWrite:false, envMapIntensity:.4, sheen:.5 });
+const silMat = new THREE.MeshPhysicalMaterial({ roughness:.6, transparent:true, opacity:.18, depthWrite:false, envMapIntensity:.4 });
+const benchMat = new THREE.MeshStandardMaterial({ roughness:.8, transparent:true, opacity:.22, depthWrite:false });
+const metalMat = new THREE.MeshStandardMaterial({ color:0x3b434c, metalness:.5, roughness:.4 });
+const bandMat = new THREE.MeshStandardMaterial({ roughness:.6, transparent:true, opacity:.55 });
+const arcMat = new THREE.MeshBasicMaterial({ transparent:true, opacity:.14, side:THREE.DoubleSide, depthWrite:false });
+const arcLineMat = new THREE.LineDashedMaterial({ dashSize:.1, gapSize:.07, transparent:true, opacity:.6 });
+const C = {};
+function readTokens(){
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ['con','ecc','iso','rest','bone','skin','accent','fg-3']) C[k] = new THREE.Color(cs.getPropertyValue('--'+k).trim());
+  boneMat.color.copy(C.bone); ghostMat.color.copy(C.bone); skinMat.color.copy(C.skin); silMat.color.copy(C.skin); benchMat.color.copy(C['fg-3']);
+  arcMat.color.copy(C.accent); arcLineMat.color.copy(C['fg-3']); bandMat.color.copy(C.bone); loadArrow.setColor(C['fg-3']);
+}
+function muscleMaterial(){
+  const m = new THREE.MeshPhysicalMaterial({ roughness:.42, clearcoat:.35, clearcoatRoughness:.35, sheen:.4, envMapIntensity:.55, transparent:true });
+  m.userData.u = { uTime:{value:0}, uFlow:{value:0}, uActive:{value:0}, uStripe:{value:new THREE.Color()} };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, m.userData.u);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', 'attribute float along;\nvarying float vAlong;\n#include <common>')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlong = along;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', 'uniform float uTime; uniform float uFlow; uniform float uActive; uniform vec3 uStripe;\nvarying float vAlong;\n#include <common>')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float dC = abs(vAlong - 0.5);
+        float stripe = smoothstep(0.35, 0.95, 0.5 + 0.5 * sin(dC * 46.0 + uTime * uFlow * 5.0));
+        float pulse = 0.5 + 0.5 * sin(uTime * 3.5);
+        float glow = (abs(uFlow) < 0.5) ? (0.18 + 0.22 * pulse) : (0.12 + 0.5 * stripe);
+        totalEmissiveRadiance += uStripe * uActive * glow;`);
+  };
+  return m;
+}
+
+/* ------------------------------------------------------------------ geometry helpers */
+function capsule(a, b, r, mat){
+  const A = new V3(...a), B = new V3(...b);
+  const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, A.distanceTo(B), 8, 18), mat);
+  m.position.copy(A).add(B).multiplyScalar(.5);
+  m.quaternion.setFromUnitVectors(new V3(0,1,0), B.clone().sub(A).normalize());
+  return m;
+}
+function ellip(c, s, mat, seg=32){ const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg, Math.round(seg*.75)), mat); m.position.set(...c); m.scale.set(...s); return m; }
+function longBone(a, b, prof, mat){
+  const A = new V3(...a), B = new V3(...b), L = A.distanceTo(B);
+  const m = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(.001, 0), ...prof.map(([t, r]) => new THREE.Vector2(r, t*L)), new THREE.Vector2(.001, L)], 28), mat);
+  m.position.copy(A); m.quaternion.setFromUnitVectors(new V3(0,1,0), B.clone().sub(A).normalize());
+  return m;
+}
+function makeTubeGeometry(segs, radial){
+  const g = new THREE.BufferGeometry(), n = (segs+1)*(radial+1);
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n*3), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n*3), 3));
+  const along = new Float32Array(n), idx = [];
+  for (let i=0;i<=segs;i++) for (let j=0;j<=radial;j++) along[i*(radial+1)+j] = i/segs;
+  for (let i=0;i<segs;i++) for (let j=0;j<radial;j++){ const a = i*(radial+1)+j, b = a+radial+1; idx.push(a,a+1,b, a+1,b+1,b); }
+  g.setAttribute('along', new THREE.BufferAttribute(along, 1)); g.setIndex(idx);
+  return g;
+}
+const _T = new V3(), _N = new V3(), _B = new V3(), _ref = new V3(0,0,1), _ref2 = new V3(1,0,0);
+function updateTube(g, curve, segs, radial, rFn){
+  const pos = g.attributes.position.array, nor = g.attributes.normal.array, pts = curve.getSpacedPoints(segs);
+  let k = 0;
+  for (let i=0;i<=segs;i++){
+    curve.getTangentAt(i/segs, _T);
+    _N.crossVectors(Math.abs(_T.z) > .9 ? _ref2 : _ref, _T); if (_N.lengthSq() < 1e-6) _N.set(1,0,0); _N.normalize();
+    _B.crossVectors(_T, _N);
+    const r = rFn(i/segs), P = pts[i];
+    for (let j=0;j<=radial;j++){
+      const a = j/radial*Math.PI*2, c = Math.cos(a), s = Math.sin(a);
+      const nx = c*_N.x+s*_B.x, ny = c*_N.y+s*_B.y, nz = c*_N.z+s*_B.z;
+      pos[k*3] = P.x+r*nx; pos[k*3+1] = P.y+r*ny; pos[k*3+2] = P.z+r*nz; nor[k*3] = nx; nor[k*3+1] = ny; nor[k*3+2] = nz; k++;
+    }
+  }
+  g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;
+  g.computeBoundingSphere();
+}
+function profile(u, t, belly){
+  if (u <= t.t0 || u >= t.t1) return t.rt;
+  let s = (u - t.t0) / (t.t1 - t.t0);
+  s = Math.pow(s, Math.log(.5) / Math.log(t.peak));
+  return t.rt + (belly - t.rt) * Math.pow(Math.sin(Math.PI * s), .75);
+}
+
+
+/* ------------------------------------------------------------------ scene graph
+   mirror → place (keeps the planted forefoot or heel still) → root: the ankle frame, with the shin fixed
+   → thigh (knee angle) and upper body (see-through), talus (ankle joint, matrix mT) → foot (subtalar joint, matrix mC). */
+const MIDZ = -.85, KNEE = new V3(0, 4.05, 0), THIGH = 4.35;
+const place = new THREE.Group(); mirror.add(place);
+const root = new THREE.Group(); place.add(root);
+const thighG = new THREE.Group(); thighG.position.copy(KNEE); root.add(thighG);
+const talusG = new THREE.Group(); talusG.matrixAutoUpdate = false; root.add(talusG);
+const footG = new THREE.Group(); footG.matrixAutoUpdate = false; root.add(footG);
+const boneParts = [], footParts = [];
+function addBone(group, mesh, onFoot){ group.add(mesh); boneParts.push(mesh); if (onFoot) footParts.push(mesh); return mesh; }
+// tibia (with the medial malleolus) and fibula (with the lateral malleolus), knee end, patella; femur on the thigh
+addBone(root, longBone([0, .25, -.06], [.02, 3.8, -.02], [[0,.14],[.05,.12],[.2,.1],[.75,.12],[.92,.17],[1,.2]], boneMat));
+addBone(root, ellip([0, 3.85, .2], [.28,.12,.2], boneMat)); addBone(root, ellip([0, 3.85, -.2], [.3,.12,.22], boneMat));
+addBone(root, ellip([.2, 3.45, 0], [.1,.15,.11], boneMat));                                  // tibial tuberosity
+addBone(root, ellip([-.02, .08, -.27], [.09,.18,.1], boneMat));                              // medial malleolus
+addBone(root, ellip([0, .18, -.04], [.22,.08,.24], boneMat));                                // tibial plafond
+addBone(root, longBone([-.12, .08, .32], [-.12, 3.62, .34], [[0,.08],[.05,.05],[.9,.05],[1,.09]], boneMat));
+addBone(root, ellip([-.12, -.02, .34], [.08,.2,.09], boneMat));                              // lateral malleolus
+addBone(thighG, ellip([0, .35, .22], [.26,.24,.17], boneMat)); addBone(thighG, ellip([0, .35, -.24], [.27,.25,.19], boneMat));
+addBone(thighG, longBone([0, .5, .03], [0, 4.1, .02], [[0,.2],[.08,.15],[.5,.13],[1,.15]], boneMat));
+const patella = addBone(thighG, ellip([.45, .3, 0], [.11,.22,.2], boneMat));
+// talus (moves at the ankle joint only)
+addBone(talusG, ellip([0, -.08, -.03], [.27,.17,.22], boneMat), true);
+addBone(talusG, ellip([.3, -.14, -.1], [.12,.1,.12], boneMat), true);                       // head of talus
+// the rest of the foot (moves with the ankle and the subtalar joint)
+[[-.42,-.36,.02, .32,.2,.17],[.38,-.24,-.12, .09,.12,.13],[.35,-.36,.15, .13,.1,.1]].forEach(([x,y,z,a,b,c]) => addBone(footG, ellip([x,y,z],[a,b,c], boneMat), true));
+addBone(footG, ellip([-.62, -.42, .02], [.1,.12,.12], boneMat), true);                     // calcaneal tuberosity
+[-.24,-.11,.02].forEach(z => addBone(footG, ellip([.55, -.3, z], [.1,.08,.055], boneMat), true));   // cuneiforms
+const MTP = [];
+[-.24,-.12,0,.12,.23].forEach((z, i) => {
+  addBone(footG, capsule([.62, -.36, z*.9], [1.18 - i*.04, -.5, z*1.1], i ? .045 : .065, boneMat), true);
+  addBone(footG, capsule([1.24 - i*.04, -.52, z*1.12], [1.48 - i*.07, -.54, z*1.15], i ? .035 : .05, boneMat), true);
+  MTP.push(new V3(1.2 - i*.04, -.56, z*1.1));
+});
+const footSkin = ellip([.45, -.36, 0], [1.2,.32,.44], skinMat); footG.add(footSkin); footParts.push(footSkin);
+const shinSkin = capsule([.05, .1, .02], [.05, 3.95, 0], .45, silMat); root.add(shinSkin);
+const thighSkin = capsule([0, .2, 0], [0, 4.2, -.1], .6, silMat); thighG.add(thighSkin);
+// the upper body and the other leg (see-through), placed for sitting or standing
+const bodyG = new THREE.Group(); root.add(bodyG);
+const silhouette = new THREE.Group(); bodyG.add(silhouette);
+silhouette.add(ellip([0, 3.4, MIDZ], [1.0, 2.9, 1.55], silMat));
+silhouette.add(ellip([-.1, .55, MIDZ], [.95, .95, 1.5], silMat));
+silhouette.add(capsule([-.1, 6.1, MIDZ], [-.1, 6.8, MIDZ], .4, silMat));
+silhouette.add(ellip([0, 7.65, MIDZ], [.85, 1.0, .75], silMat));
+for (const s of [1, -1]){ const z = MIDZ + s*1.85;
+  silhouette.add(capsule([0, 5.65, z], [0, 2.65, z], .33, silMat)); silhouette.add(capsule([0, 2.6, z], [.1, .05, z], .27, silMat)); silhouette.add(ellip([.1, -.4, z], [.16,.42,.3], silMat)); }
+const oLeg = new THREE.Group(); root.add(oLeg);
+oLeg.add(capsule([.05, .1, 2*MIDZ], [.05, 3.95, 2*MIDZ], .45, silMat));
+const oThigh = new THREE.Group(); oThigh.position.set(0, 4.05, 2*MIDZ); oLeg.add(oThigh); oThigh.add(capsule([0, .2, 0], [0, 4.2, 0], .6, silMat));
+const oFoot = new THREE.Group(); oFoot.matrixAutoUpdate = false; oLeg.add(oFoot); oFoot.add(ellip([.45, -.36, 0], [1.2,.32,.44], silMat));
+for (const m of [ellip([-.42,-.36,0],[.32,.2,.17], ghostMat), capsule([.3,-.32,0],[1.4,-.52,0],.16, ghostMat)]) { oFoot.add(m); boneParts.push(m); }
+// floor, chair, towel roll, band, weight on the knees
+const props = new THREE.Group(); mirror.add(props);
+function slab(cx, cy, cz, sx, sy, sz, parent = props){ const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), benchMat); m.position.set(cx, cy, cz); parent.add(m); return m; }
+const FLOOR = -6;
+slab(0, FLOOR - .1, MIDZ, 30, .2, 20);
+const chair = new THREE.Group(); props.add(chair);
+slab(-2.2, 0, MIDZ, 4.2, .35, 4.6, chair); for (const [x, z] of [[-4,-3],[-4,1.3],[-.4,-3],[-.4,1.3]]) slab(x, -2.6, z, .18, 5.2, .18, chair);
+slab(-4.3, 2.6, MIDZ, .3, 5.2, 4.2, chair);
+const towel = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, 2.4, 20), benchMat); towel.rotation.x = Math.PI/2; props.add(towel);
+const kneeWeight = new THREE.Group(); place.add(kneeWeight);
+{ const bar = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 4.4, 12), metalMat); bar.rotation.x = Math.PI/2; kneeWeight.add(bar);
+  for (const s of [-1, 1]){ const p = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, .16, 28), metalMat); p.rotation.x = Math.PI/2; p.position.z = s*1.9; kneeWeight.add(p); } }
+const band = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1, 10), new THREE.MeshStandardMaterial({ roughness:.6 })); mirror.add(band);
+const bandKnob = new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 12), metalMat); mirror.add(bandKnob);
+const loadArrow = new THREE.ArrowHelper(new V3(0,-1,0), new V3(), 1, 0x888888, .22, .14); scene.add(loadArrow);
+
+/* ------------------------------------------------------------------ state and postures */
+const state = {
+  move:'pf', ex:'calf', last:{ pf:'calf', inv:'bandInv' }, knee:'straight', mode:'patient',
+  theta:0, goal:0, vel:0, other:0, otherPlane:'inv',
+  anim:null, loop:false, hold:0, loopDir:1,
+  phase:'rest', demand:0, workSign:1, workType:'con', selected:null, hovered:null, backTo:null, settle:0,
+  pose:{ knee:0, stand:1 },
+};
+const EX_OF = { pf:['calf','bandDF'], inv:['bandInv','bandEv'] };
+const posture = () => state.ex === 'calf' ? (state.knee === 'straight' ? 'calfStraight' : 'calfBent') : state.ex;
+const plane = () => state.move;
+// stand: 1 standing, 0 sitting. planted: 'fore' (heel lifts, forefoot stays) or 'heel' (heel rests on the towel roll)
+const POSTURES = {
+  calfStraight:{ plane:'pf', group:'pos', knee:0, stand:1, planted:'fore', loop:[0, 40], load:'body', dir:[.25,.15,1], zoom:1 },
+  calfBent:    { plane:'pf', group:'pos', knee:90, stand:0, planted:'fore', loop:[0, 40], load:'knees', dir:[.25,.2,1], zoom:1 },
+  bandDF:      { plane:'pf', group:'neg', knee:90, stand:0, planted:'heel', loop:[25, -15], band:[3.8, -.1, 0], dir:[.25,.25,1], zoom:1 },
+  bandInv:     { plane:'inv', group:'pos', knee:90, stand:0, planted:'heel', loop:[-10, 25], band:[1.6, -.2, 3.6], dir:[.75,.45,.55], zoom:1 },
+  bandEv:      { plane:'inv', group:'neg', knee:90, stand:0, planted:'heel', loop:[15, -12], band:[1.6, -.2, -5], dir:[.75,.45,.55], zoom:1 },
+};
+
+/* ------------------------------------------------------------------ kinematics */
+const _m1 = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _q = new THREE.Quaternion();
+// subtalar axis: through the talus and calcaneus, about 40° up from horizontal and 20° toward the inside of the foot
+const STA_P = new V3(-.15, -.3, 0), STA_D = new V3(Math.cos(40*DEG)*Math.cos(20*DEG), Math.sin(40*DEG), -Math.cos(40*DEG)*Math.sin(20*DEG)).normalize();
+const INV_SIGN = 1;                                                              // set below so that + turns the sole inward
+const angleIn = pl => plane() === pl ? state.theta : state.otherPlane === pl ? state.other : 0;
+function footMatrices(pf, inv){
+  const T = new THREE.Matrix4().makeRotationZ(-pf*DEG);                           // plantarflexion turns the toes down
+  const S = new THREE.Matrix4().makeTranslation(STA_P.x, STA_P.y, STA_P.z).multiply(_m1.makeRotationAxis(STA_D, inv*invSign*DEG)).multiply(_m2.makeTranslation(-STA_P.x, -STA_P.y, -STA_P.z));
+  return { T, C:T.clone().multiply(S) };
+}
+let invSign = INV_SIGN;
+{ // + inversion: the sole faces inward (toward −z)
+  const { C } = footMatrices(0, 15), n = new V3(0, -1, 0).transformDirection(C);
+  if (n.z > 0) invSign = -1;
+}
+let mT = new THREE.Matrix4(), mC = new THREE.Matrix4(), mK = new THREE.Matrix4();
+function legAngles(){ return { pf:angleIn('pf'), inv:angleIn('inv') }; }
+function updateKinematics(){
+  const { pf, inv } = legAngles();
+  ({ T:mT, C:mC } = footMatrices(pf, inv));
+  talusG.matrix.copy(mT); talusG.matrixWorldNeedsUpdate = true;
+  footG.matrix.copy(mC); footG.matrixWorldNeedsUpdate = true;
+  thighG.rotation.z = state.pose.knee*DEG;                                        // thigh turns backward from the knee as the knee bends
+  mK = new THREE.Matrix4().makeTranslation(KNEE.x, KNEE.y, KNEE.z).multiply(_m1.makeRotationZ(state.pose.knee*DEG)).multiply(_m2.makeTranslation(-KNEE.x, -KNEE.y, -KNEE.z));
+  // the upper body sits on the hip, upright, at the end of the thigh
+  const hip = KNEE.clone().add(new V3(-Math.sin(state.pose.knee*DEG), Math.cos(state.pose.knee*DEG), 0).multiplyScalar(THIGH));
+  bodyG.position.set(hip.x, hip.y - .45, 0);
+  oThigh.rotation.z = state.pose.knee*DEG;
+  // the other foot: rises with this one in a standing heel raise, otherwise stays flat
+  const P = POSTURES[posture()];
+  oFoot.matrix.makeTranslation(0, 0, 2*MIDZ).multiply(_m1.makeRotationZ(P.planted === 'fore' ? -pf*DEG : 0)); oFoot.matrixWorldNeedsUpdate = true;
+}
+
+/* ------------------------------------------------------------------ muscles */
+const SEGS = 64, RAD = 20;
+const muscleMeshes = [], TUBES = [];
+function resolve(p, out){
+  out.set(p[1], p[2], p[3]);
+  if (p[0] === 'K') out.applyMatrix4(mK); else if (p[0] === 'T') out.applyMatrix4(mT); else if (p[0] === 'C') out.applyMatrix4(mC);
+  return out;
+}
+for (const m of MUSCLES){
+  m.act = 0; m.contraction = 'rel'; m.role = null; m.peak = 0;
+  m.tubeObjs = m.tubes.map(t => {
+    const mat = muscleMaterial(), geo = makeTubeGeometry(SEGS, RAD), mesh = new THREE.Mesh(geo, mat);
+    mesh.userData.muscle = m; root.add(mesh); muscleMeshes.push(mesh);
+    const o = { t, m, mat, geo, mesh, pts: t.pts.map(() => new V3()), curve:null, L0:1, len:1, act:0, ctype:'rel', role:null };
+    TUBES.push(o); return o;
+  });
+  const el = document.createElement('button'); el.className = 'tag'; el.textContent = m.short;
+  el.addEventListener('click', e => { e.stopPropagation(); select(m); });
+  m.labelEl = el; m.label3d = new CSS2DObject(el); root.add(m.label3d);
+  if (m.tubeObjs.length > 1) for (const o of m.tubeObjs){
+    const h = document.createElement('button'); h.className = 'tag'; h.textContent = o.t.tag || o.t.head;
+    h.addEventListener('click', e => { e.stopPropagation(); select(m); });
+    o.labelEl = h; o.label3d = new CSS2DObject(h); o.label3d.visible = false; root.add(o.label3d);
+  }
+}
+const GROUPS = GROUP_DEFS.map(g => {
+  const G = { ...g, isGroup:true, members:MUSCLES.filter(m => m.group === g.id) };
+  const el = document.createElement('button'); el.className = 'tag'; el.textContent = g.name;
+  el.addEventListener('click', e => { e.stopPropagation(); select(G); });
+  G.labelEl = el; G.label3d = new CSS2DObject(el); root.add(G.label3d);
+  return G;
+});
+const groupOf = m => GROUPS.find(G => G.members.includes(m)) || null;
+const inSel = m => !state.selected || state.selected === m || (state.selected.isGroup && state.selected.members.includes(m));
+const groupOpen = G => state.selected === G || G.members.includes(state.selected);
+function labelPoint(s){
+  if (s.isGroup){ const p = new V3(); s.members.forEach(m => p.add(labelPoint(m))); return p.divideScalar(s.members.length); }
+  return s.tubeObjs[0].curve.getPointAt(s.label);
+}
+function updateMuscleGeometry(){
+  for (const m of MUSCLES){
+    for (const o of m.tubeObjs){
+      o.t.pts.forEach((p,i) => resolve(p, o.pts[i]));
+      o.curve = new THREE.CatmullRomCurve3(o.pts, false, 'centripetal');
+      const L = o.curve.getLength(); o.len = L / o.L0;
+      const belly = o.t.r * clamp(Math.pow(o.L0 / L, .8), .78, 1.45) * (1 + .16 * o.act * (o.ctype === 'rel' ? 0 : 1));
+      updateTube(o.geo, o.curve, SEGS, RAD, u => profile(u, o.t, belly));
+      if (o.label3d) o.label3d.position.copy(o.curve.getPointAt(o.t.lab ?? m.label));
+    }
+    m.label3d.position.copy(m.tubeObjs[0].curve.getPointAt(m.label));
+  }
+  for (const G of GROUPS) G.label3d.position.copy(labelPoint(G));
+}
+// rest lengths: standing, ankle neutral, knee straight
+{ updateKinematics();
+  for (const o of TUBES){ o.t.pts.forEach((p,i) => resolve(p, o.pts[i])); o.L0 = new THREE.CatmullRomCurve3(o.pts,false,'centripetal').getLength(); } }
+
+/* ------------------------------------------------------------------ physiology model (simplified, for teaching)
+   exLoad > 0: the load pulls the foot up / the sole out, so the plantarflexors / invertors must work.            */
+const OPPOSITE = { con:'ecc', ecc:'con', iso:'iso' };
+function exLoad(key, th){
+  switch (key){
+    case 'calfStraight': return .25 + .7*clamp(th/6, 0, 1);                      // body weight on the forefoot once the heels lift
+    case 'calfBent': return .15 + .55*clamp(th/6, 0, 1);                          // the weight on the knees
+    case 'bandDF': return -.8;                                                    // band pulls the foot down
+    case 'bandInv': return .8;                                                    // band pulls the sole out
+    case 'bandEv': return -.8;
+  }
+  return 0;
+}
+const better = (p, q) => !p || (q && q[0] > p[0]) ? q : p;
+function anklePlan(){
+  const key = posture(), th = state.theta, v = state.vel, moving = Math.abs(v) > 4, P = POSTURES[key];
+  let phase = moving ? (v > 0 ? 'pos' : 'neg') : 'hold';
+  const tau = exLoad(key, th), s = tau >= 0 ? 1 : -1;
+  if (phase === 'hold' && (P.planted === 'fore' ? th < 3 : Math.abs(tau) < .1)) phase = 'rest';
+  state.phase = phase; state.workSign = s;
+  const plan = new Map();
+  if (phase === 'rest') return [plan, 0];
+  const type = phase === 'hold' ? 'iso' : (phase === 'pos') === (s > 0) ? 'con' : 'ecc';
+  state.workType = type;
+  let demand = .18 + .82*Math.min(1, Math.abs(tau));
+  if (type === 'ecc') demand *= .72;
+  const coact = .06 + .06*Math.min(1, Math.abs(v)/150) + .04*demand;
+  const ck = P.plane === 'pf' ? 'p' : 'i', kneeBent = state.pose.knee > 45;
+  for (const o of TUBES){
+    const t = o.t; let c = (t.c && t.c[ck]) || 0, p = null;
+    if (t.two && kneeBent && ck === 'p') c *= .4;                                 // gastrocnemius and plantaris slack with the knee bent
+    if (c*s > 0 && Math.abs(c) >= .15) p = [demand*Math.abs(c), type, Math.abs(c) >= .75 ? 'prime' : 'syn'];
+    else if (c*s < 0 && Math.abs(c) >= .5) p = [coact, OPPOSITE[type], 'ant'];
+    // standing on the toes: tibialis posterior and fibularis longus hold the foot like a stirrup
+    if (t.stirrup && P.planted === 'fore') p = better(p, [.25 + .3*demand, 'iso', 'stab']);
+    if (p) plan.set(o, p);
+  }
+  return [plan, demand];
+}
+const ROLE_RANK = { prime:5, syn:3, stab:2, ant:1 };
+function updatePhysiology(dt){
+  const [plan, demand] = anklePlan();
+  state.demand += (demand - state.demand) * (1 - Math.exp(-dt*8));
+  for (const o of TUBES){
+    const [target, type, role] = plan.get(o) || [.02, 'rel', null];
+    o.act += (target - o.act) * (1 - Math.exp(-dt*8)); o.ctype = type; o.role = role;
+  }
+  for (const m of MUSCLES){
+    const top = m.tubeObjs.reduce((a, b) => (b.role && !a.role) || (b.role && b.act > a.act) ? b : a);
+    m.act = top.act; m.contraction = top.ctype; m.role = top.role;
+    for (const o of m.tubeObjs) if (o.role && ROLE_RANK[o.role] > ROLE_RANK[m.role] && o.act > .08) m.role = o.role;
+    const working = m.role === 'prime' ? m.act : 0;                               // only main movers get a label; it fades over ~4 s
+    m.peak = Math.max(working, (m.peak || 0) * Math.exp(-dt/4));
+  }
+}
+
+/* ------------------------------------------------------------------ range-of-motion arc: beside the ankle for up/down, behind the heel for in/out */
+const ARC_R = 1.5;
+const arcGroup = new THREE.Group(); root.add(arcGroup);
+const arcStatic = new THREE.Group(); arcGroup.add(arcStatic);
+const sector = new THREE.Mesh(new THREE.BufferGeometry(), arcMat); arcGroup.add(sector);
+const degEl = document.createElement('div'); degEl.className = 'deglabel';
+const degLabel = new CSS2DObject(degEl); arcGroup.add(degLabel);
+let sectorTheta = null, arcKey = null, showArc = true;
+// up/down: 0° = foot pointing forward, + toes down; in/out: 0° = straight down, + sole turned in
+const dirAt = a => plane() === 'pf' ? new V3(Math.cos(-a*DEG), Math.sin(-a*DEG), 0) : new V3(Math.sin(a*DEG), -Math.cos(a*DEG), 0);
+const rangeOf = () => RANGE[plane()];
+function buildArc(){
+  arcKey = plane(); sectorTheta = null;
+  for (const o of [...arcStatic.children]){ arcStatic.remove(o); if (o.isCSS2DObject) o.element.remove(); else o.geometry.dispose(); }
+  const [lo, hi] = rangeOf(), pts = [];
+  for (let a = lo; a <= hi; a += 2.5) pts.push(dirAt(a).multiplyScalar(ARC_R));
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), arcLineMat); l.computeLineDistances(); arcStatic.add(l);
+  for (const a of [lo, 0, hi]){
+    const d = dirAt(a);
+    arcStatic.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([d.clone().multiplyScalar(ARC_R-.08), d.clone().multiplyScalar(ARC_R+.08)]), arcLineMat));
+    const el = document.createElement('div'); el.className = 'ticklabel'; el.textContent = a + '°';
+    const o = new CSS2DObject(el); o.position.copy(d.multiplyScalar(ARC_R + .3)); o.visible = showArc; arcStatic.add(o);
+  }
+  // in/out: the arc stands behind the heel, facing the viewer, with local +x pointing to the inside of the foot (−z)
+  if (plane() === 'pf'){ arcGroup.position.set(0, 0, .9); arcGroup.rotation.set(0, 0, 0); }
+  else { arcGroup.position.set(-1.25, -.35, 0); arcGroup.rotation.set(0, Math.PI/2, 0); }
+}
+function updateArc(){
+  if (arcKey !== plane()) buildArc();
+  if (sectorTheta !== null && Math.abs(sectorTheta - state.theta) < .2) return;
+  sectorTheta = state.theta; sector.geometry.dispose();
+  const th = state.theta, base = plane() === 'pf' ? 0 : -Math.PI/2;                 // start angle of 0° in the circle's own terms
+  const start = plane() === 'pf' ? (th > 0 ? -th*DEG : 0) : base + Math.min(0, th)*DEG, len = Math.max(.001, Math.abs(th)*DEG);
+  sector.geometry = new THREE.CircleGeometry(ARC_R, 32, start, len);
+  const d = dirAt(th/2).multiplyScalar(ARC_R*.62); degLabel.position.copy(d);
+  degEl.textContent = Math.abs(Math.round(th)) + '°';
+}
+
+/* ------------------------------------------------------------------ appearance */
+const _col = new THREE.Color();
+let showBones = true, showBody = true, showLabels = true;
+function updateAppearance(time){
+  const sel = state.selected;
+  for (const m of MUSCLES){
+    const faded = !inSel(m), G = groupOf(m), split = !G || groupOpen(G);
+    for (const o of m.tubeObjs){
+      const ct = o.ctype, sc = ct === 'rel' ? C.rest : C[ct], u = o.mat.userData.u;
+      o.mat.color.copy(_col.copy(C.rest).lerp(sc, Math.min(1, o.act*1.25) * .9));
+      u.uTime.value = reduceMotion ? 0 : time; u.uFlow.value = ct === 'con' ? 1 : ct === 'ecc' ? -1 : 0;
+      u.uActive.value = ct === 'rel' ? 0 : Math.min(1, o.act*1.2); u.uStripe.value.copy(sc);
+      o.mat.opacity = faded ? .16 : 1; o.mat.depthWrite = !faded;
+      o.mat.emissive.setScalar(state.hovered === m && !faded ? .07 : 0);
+    }
+    const heads = sel === m && m.tubeObjs.some(o => o.label3d), busy = (m.peak || 0) > .18;
+    m.labelEl.classList.toggle('dim', faded); m.labelEl.classList.toggle('on', sel === m);
+    m.label3d.visible = !heads && split && (sel ? (showLabels || !faded) : showLabels && busy);
+    for (const o of m.tubeObjs) if (o.label3d) o.label3d.visible = heads;
+  }
+  for (const G of GROUPS){ const open = groupOpen(G); G.labelEl.classList.toggle('dim', !!sel && !open);
+    G.label3d.visible = !open && showLabels && (!!sel || G.members.some(m => (m.peak || 0) > .18)); }
+  const P = POSTURES[posture()], settled = state.settle <= 0;
+  chair.visible = showBody && settled && !P.stand; towel.visible = settled && P.planted === 'heel';
+  kneeWeight.visible = settled && P.load === 'knees';
+  scene.updateMatrixWorld(true);
+  band.visible = bandKnob.visible = settled && !!P.band;
+  loadArrow.visible = settled && !P.band;
+  if (P.band){
+    const fore = mirror.worldToLocal(root.localToWorld(new V3(.95, -.42, 0).applyMatrix4(mC)));
+    const anchor = new V3(...P.band); anchor.y += place.position.y;
+    bandKnob.position.copy(anchor);
+    band.position.copy(fore).add(anchor).multiplyScalar(.5); band.scale.y = fore.distanceTo(anchor);
+    band.quaternion.setFromUnitVectors(new V3(0,1,0), anchor.clone().sub(fore).normalize());
+    band.material.color.copy(C.iso);
+  } else if (P.load === 'knees'){
+    const k = new V3(); kneeWeight.position.set(.3, KNEE.y + .65, MIDZ);
+    kneeWeight.getWorldPosition(k); loadArrow.position.copy(k).add(new V3(0, .9, 0)); loadArrow.setDirection(new V3(0,-1,0)); loadArrow.setLength(.9 + .5*state.demand, .24, .15);
+  } else {
+    const c = root.localToWorld(new V3(0, 6.6, MIDZ)); loadArrow.position.copy(c); loadArrow.setDirection(new V3(0,-1,0)); loadArrow.setLength(1.2 + .6*state.demand, .28, .18);
+  }
+}
+
+/* ------------------------------------------------------------------ motion: playback + smoothing, and keeping the planted part of the foot still */
+function stopAnim(){ state.anim = null; state.loop = false; syncButtons(); }
+function playTo(to){ state.anim = { to }; state.hold = 0; }
+const TOWEL = new V3(-.6, FLOOR + .42, 0);
+function planted(P){
+  // where the root sits: forefoot on the floor (heel raise), or heel resting on the towel roll
+  if (P.planted === 'fore'){
+    const { C:Cm } = footMatrices(state.theta, 0), m0 = MTP[0].clone().applyMatrix4(footMatrices(0, 0).C), m = MTP[0].clone().applyMatrix4(Cm);
+    return new V3(m0.x - m.x, FLOOR + .06 - m.y, 0);
+  }
+  return new V3(0, TOWEL.y + .42 + .58, 0);
+}
+function stepMotion(dt){
+  if (state.hold > 0){ state.hold -= dt; }
+  else if (state.anim){
+    const d = state.anim.to - state.goal, s = 40 * clamp(.3 + Math.abs(d)/25, .3, 1) * dt;
+    if (Math.abs(d) <= s){
+      state.goal = state.anim.to;
+      if (state.loop){ const [a, b] = POSTURES[posture()].loop; state.loopDir *= -1; state.anim = { to: state.loopDir > 0 ? b : a }; state.hold = .9; }
+      else { state.anim = null; syncButtons(); }
+    } else state.goal += Math.sign(d) * s;
+  }
+  const prev = state.theta;
+  state.theta += (state.goal - state.theta) * (1 - Math.exp(-dt*14));
+  state.vel += ((state.theta - prev) / Math.max(dt, 1e-3) - state.vel) * (1 - Math.exp(-dt*12));
+  state.other += (0 - state.other) * (1 - Math.exp(-dt*5));
+  const P = POSTURES[posture()];
+  state.settle = Math.max(0, state.settle - dt);
+  const kp = 1 - Math.exp(-dt*(state.settle > 0 ? 3.2 : 20));
+  state.pose.knee += (P.knee - state.pose.knee) * kp;
+  const want = planted(P); place.position.lerp(want, kp);
+  chair.position.y = place.position.y + KNEE.y - .62 - .18;                        // seat under the thighs
+  towel.position.set(-.6, TOWEL.y, 0);
+}
+
+/* ------------------------------------------------------------------ picking + dragging the foot */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let dragging = false, down = null;
+function setRay(e){ const r = renderer.domElement.getBoundingClientRect(); ndc.set(((e.clientX - r.left)/r.width)*2 - 1, -((e.clientY - r.top)/r.height)*2 + 1); ray.setFromCamera(ndc, camera); }
+function pick(){
+  const objs = [...muscleMeshes.filter(o => inSel(o.userData.muscle)), ...(showBones ? boneParts : []), ...footParts];
+  return ray.intersectObjects(objs.filter(o => o.visible), false)[0] || null;
+}
+const onFoot = hit => !!hit && footParts.includes(hit.object);
+function dragPlane(){
+  const n = (plane() === 'pf' ? new V3(0,0,1) : new V3(1,0,0)).transformDirection(root.matrixWorld);
+  return new THREE.Plane().setFromNormalAndCoplanarPoint(n, new V3().applyMatrix4(root.matrixWorld));
+}
+function angleFromRay(){
+  const p = new V3(); if (!ray.ray.intersectPlane(dragPlane(), p)) return null;
+  root.worldToLocal(p);
+  const [lo, hi] = rangeOf();
+  const a = plane() === 'pf' ? -Math.atan2(p.y, p.x) / DEG : Math.atan2(-p.z, -p.y) / DEG;
+  return clamp(a, lo, hi);
+}
+stage.addEventListener('pointerdown', e => {
+  if (e.target !== renderer.domElement) return;
+  setRay(e); const hit = pick();
+  down = { x:e.clientX, y:e.clientY, hit };
+  if (onFoot(hit) && POSTURES[posture()].planted !== 'fore'){ dragging = true; controls.enabled = false; stopAnim(); renderer.domElement.setPointerCapture(e.pointerId); renderer.domElement.style.cursor = 'grabbing'; }
+}, true);
+renderer.domElement.addEventListener('pointermove', e => {
+  setRay(e);
+  if (dragging){ const a = angleFromRay(); if (a !== null) state.goal = a; return; }
+  if (e.buttons) return;
+  const hit = pick(), m = hit?.object.userData.muscle || null;
+  state.hovered = m; renderer.domElement.style.cursor = onFoot(hit) && POSTURES[posture()].planted !== 'fore' ? 'grab' : m ? 'pointer' : '';
+});
+renderer.domElement.addEventListener('pointerup', e => {
+  const moved = down ? Math.hypot(e.clientX - down.x, e.clientY - down.y) : 99;
+  if (moved < 5 && down && !dragging){
+    const m = down.hit?.object.userData.muscle, G = m && groupOf(m);
+    if (m) select(G && !groupOpen(G) ? G : m); else if (!down.hit) select(null);
+  }
+  if (dragging){ dragging = false; controls.enabled = true; renderer.domElement.style.cursor = ''; }
+  down = null;
+});
+
+/* ------------------------------------------------------------------ camera: frame the lower leg and foot */
+let tween = null, homeT = new V3(), homeD = 14;
+const homeDir = () => { const d = POSTURES[posture()].dir; return new V3(d[0], d[1], d[2]*zs).normalize(); };
+function computeHome(){
+  const P = POSTURES[posture()], at = planted(P).clone().add(new V3(0, 0, 0));
+  const pts = [new V3(-.8, -.6, 0), new V3(1.6, -.6, 0), new V3(0, 3.2, 0), new V3(0, 1.2, MIDZ*2)].map(v => v.add(at));
+  const box = new THREE.Box3().setFromPoints(pts.map(v => { v.z *= zs; return v; }));
+  box.getCenter(homeT);
+  const size = box.getSize(new V3()), wide = innerWidth > 900;
+  const need = Math.max(size.y, size.x / camera.aspect) / 2;
+  homeD = Math.max(9, need / Math.tan(camera.fov*DEG/2) * (wide ? 2.0 : 2.3)) * P.zoom;
+}
+function flyHome(){ computeHome(); tween = { t:0, t0:controls.target.clone(), t1:homeT.clone(), d0:camera.position.distanceTo(controls.target), d1:homeD, dir:camera.position.clone().sub(controls.target).normalize(), dir1:homeDir() }; }
+function flyTo(target, dist, dur=.9){ tween = { t:0, dur, t0:controls.target.clone(), t1:target.clone(), d0:camera.position.distanceTo(controls.target), d1:dist, dir:camera.position.clone().sub(controls.target).normalize() }; }
+function zoom(f){ const d = clamp((tween ? tween.d1 : camera.position.distanceTo(controls.target)) * f, controls.minDistance, controls.maxDistance); flyTo(tween ? tween.t1 : controls.target, d, .35); }
+function stepTween(dt){
+  if (!tween) return;
+  tween.t = Math.min(1, tween.t + dt/(tween.dur || .9));
+  const e = tween.t < .5 ? 4*tween.t**3 : 1 - Math.pow(-2*tween.t + 2, 3)/2;
+  controls.target.lerpVectors(tween.t0, tween.t1, e);
+  const dir = tween.dir1 ? tween.dir.clone().lerp(tween.dir1, e).normalize() : tween.dir;
+  camera.position.copy(controls.target).addScaledVector(dir, lerp(tween.d0, tween.d1, e));
+  if (tween.t >= 1) tween = null;
+}
+
+/* ------------------------------------------------------------------ UI */
+const $ = id => document.getElementById(id);
+const words = () => WORDS[state.mode];
+const L1 = () => state.mode === 'learner' ? 1 : 0;
+function select(m){
+  const prev = state.selected;
+  state.backTo = prev && prev.isGroup && prev.members.includes(m) ? prev : null;
+  state.selected = m;
+  if (m){ const p = root.localToWorld(labelPoint(m)); flyTo(p.lerp(homeT, .45), Math.min(camera.position.distanceTo(controls.target), 13)); showTab('detail'); }
+  else if (activeTab === 'detail') showTab('muscles');
+  renderDetail();
+}
+let activeTab = 'muscles';
+function showTab(t){
+  activeTab = t;
+  $('paneMuscles').hidden = t !== 'muscles'; $('paneDetail').hidden = t !== 'detail'; $('paneJoint').hidden = t !== 'joint';
+  $('tabMuscles').setAttribute('aria-selected', t !== 'joint'); $('tabJoint').setAttribute('aria-selected', t === 'joint');
+}
+$('tabMuscles').onclick = () => showTab(state.selected ? 'detail' : 'muscles');
+$('tabJoint').onclick = () => showTab('joint');
+function stateColorVar(m, ct, role){ ct = ct || m.contraction; role = role === undefined ? m.role : role; return ct === 'rel' || (role === 'ant' && m.act <= .04) ? 'var(--rest)' : `var(--${ct})`; }
+function statusText(m){ const w = words(); if (!m.role) return w.rel; if (m.role === 'ant') return m.act > .04 ? w.coact : w.rel; return w[m.contraction]; }
+function renderMuscleList(){
+  const w = words(), L = state.mode === 'learner';
+  const grp = g => `<div class="group-h"><h3>${w[g]}</h3></div><div class="mlist">${MUSCLES.filter(m => m.group === g).map(m => `
+      <button class="mrow" data-id="${m.id}"><i class="dot"></i><span class="nm">${m.name}</span><span class="role"></span>
+        <span class="st"></span><span class="bar"><span></span></span>
+        ${L && m.tubes.length > 1 ? `<span class="heads" style="grid-column:1 / 4">${m.tubes.map((t,i) => `
+          <span class="hrow" data-h="${i}"><span>${t.head}</span><span class="hl"></span><span class="bar"><span></span></span></span>`).join('')}</span>` : ''}
+      </button>`).join('')}</div>`;
+  $('paneMuscles').innerHTML = `
+    <div><h3 style="margin-bottom:4px">Working right now</h3><p class="note">${L ? 'Select a muscle for attachments, innervation and clinical notes.' : 'Tap a muscle to learn about it.'}</p></div>
+    ${['calf','front','deep','fib'].map(grp).join('')}
+    <div class="legend" aria-label="Colour key"><span><i style="background:var(--con)"></i>${w.con}</span><span><i style="background:var(--ecc)"></i>${w.ecc}</span>
+      <span><i style="background:var(--iso)"></i>${w.iso}</span><span><i style="background:var(--rest)"></i>${w.rel}</span></div>
+    <p class="note">${L ? 'Stripe flow: inward for concentric, outward for eccentric, pulsing for isometric. Activation levels are illustrative, not EMG data.' : 'Moving stripes show the direction: inward when a muscle shortens, outward when it lengthens.'}</p>`;
+  $('paneMuscles').querySelectorAll('.mrow').forEach(b => b.onclick = () => select(MUSCLES.find(m => m.id === b.dataset.id)));
+}
+function updateMuscleList(){
+  const w = words();
+  for (const m of MUSCLES){
+    const row = document.querySelector(`.mrow[data-id="${m.id}"]`); if (!row) continue;
+    row.querySelector('.dot').style.background = stateColorVar(m);
+    row.querySelector('.role').textContent = m.role ? w[m.role] : '';
+    row.querySelector('.st').textContent = statusText(m);
+    const b = row.querySelector('.bar span'); b.style.width = Math.round(Math.min(1, m.act)*100) + '%'; b.style.background = stateColorVar(m);
+    row.querySelectorAll('.hrow').forEach(h => {
+      const o = m.tubeObjs[+h.dataset.h];
+      h.querySelector('.hl').textContent = `length ${Math.round(o.len * 100)}%`;
+      const bb = h.querySelector('.bar span'); bb.style.width = Math.round(Math.min(1, o.act)*100) + '%'; bb.style.background = stateColorVar(m, o.ctype, o.role);
+    });
+  }
+}
+function renderDetail(){
+  const m = state.selected, pane = $('paneDetail');
+  if (!m){ pane.innerHTML = ''; return; }
+  const L = state.mode === 'learner';
+  if (m.isGroup){
+    pane.innerHTML = `<button class="linkbtn back" id="backBtn">← All muscles</button>
+      <div class="detail" style="display:grid;gap:8px"><h2>${L ? m.name : m.simple}</h2><p class="lede">${m.text[L ? 'learner' : 'patient']}</p></div>
+      <div class="mlist">${m.members.map(x => `<button class="mrow" data-sub="${x.id}"><i class="dot"></i><span class="nm">${x.name}</span><span class="role"></span><span class="st"></span></button>`).join('')}</div>
+      <p class="note">Tap a muscle here or in the 3D view for its details.</p><p class="note">Draft content for physiotherapist review.</p>`;
+    pane.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => select(m.members.find(x => x.id === b.dataset.sub)));
+    $('backBtn').onclick = () => select(null); updateDetailStatus(); return;
+  }
+  const list = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  pane.innerHTML = `<button class="linkbtn back" id="backBtn">${state.backTo ? '← ' + (L ? state.backTo.name : state.backTo.simple) : '← All muscles'}</button>
+    <div class="detail" style="display:grid;gap:8px"><h2>${m.name}</h2><p class="lede">${m.plain}</p></div>
+    <div class="statusbox" id="detailStatus"><i></i><span></span></div>
+    <dl class="kv">${L ? `
+      <div><dt>Origin</dt><dd>${list(m.origin)}</dd></div><div><dt>Insertion</dt><dd>${list(m.insertion)}</dd></div>
+      <div><dt>Innervation</dt><dd>${m.nerve} <span class="roots">${m.roots}</span></dd></div><div><dt>Blood supply</dt><dd>${m.blood}</dd></div>
+      <div><dt>Actions</dt><dd>${list(m.actions)}</dd></div><div><dt>Position effects</dt><dd>${m.position}</dd></div>
+      <div><dt>Palpation</dt><dd>${m.palpation}</dd></div><div><dt>Clinical notes</dt><dd>${list(m.clinical)}</dd></div>` : `
+      <div><dt>Where it is</dt><dd>${m.where}</dd></div><div><dt>You use it for</dt><dd>${m.everyday}</dd></div>
+      <div><dt>Feel it yourself</dt><dd>${m.feel}</dd></div><div><dt>Good to know</dt><dd>${m.posNote}</dd></div>`}</dl>
+    <p class="note">Draft content for physiotherapist review.</p>`;
+  $('backBtn').onclick = () => select(state.backTo); updateDetailStatus();
+}
+function updateDetailStatus(){
+  const m = state.selected, w = words();
+  if (m && m.isGroup){
+    for (const x of m.members){ const row = $('paneDetail').querySelector(`[data-sub="${x.id}"]`); if (!row) continue;
+      row.querySelector('.dot').style.background = stateColorVar(x); row.querySelector('.role').textContent = x.role ? w[x.role] : ''; row.querySelector('.st').textContent = statusText(x); }
+    return;
+  }
+  const box = $('detailStatus'); if (!m || !box) return;
+  box.querySelector('i').style.background = stateColorVar(m);
+  box.querySelector('span').textContent = `Right now: ${m.role ? w[m.role].toLowerCase() + ', ' : ''}${statusText(m).toLowerCase()}`;
+}
+function kvValue(v){
+  if (typeof v === 'string') return v;
+  return `<table class="kvt"><thead><tr>${v.head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+    <tbody>${v.rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function renderJoint(){
+  const L = state.mode === 'learner', i = L ? 1 : 0, box = B => `<div class="special"><b>${B.title[i]}</b><p>${B.text[i]}</p></div>`;
+  $('paneJoint').innerHTML = `
+    <div class="detail" style="display:grid;gap:6px"><h2>The ankle and foot</h2>
+      <p class="lede">${L ? 'The talocrural and subtalar joints, with the midtarsal joints, move the foot on the leg.' : 'Where your shin bones meet the foot, and the joint just below that turns the sole in and out.'}</p></div>
+    <dl class="kv">${JOINT[L ? 'learner' : 'patient'].map(([k,v]) => `<div><dt>${k}</dt><dd>${kvValue(v)}</dd></div>`).join('')}</dl>
+    ${box(KNEE_BOX)}${box(AXIS_BOX)}
+    <p class="note">Draft content for physiotherapist review.</p>`;
+}
+
+/* ------------------------------------------------------------------ effort chart (learner) */
+const CH = { w:258, h:132, l:8, r:8, t:16, b:22 };
+const cx = th => { const [lo, hi] = rangeOf(); return CH.l + (th - lo) / (hi - lo) * (CH.w - CH.l - CH.r); };
+const cy = v => CH.t + (1 - clamp(v, -1, 1)) / 2 * (CH.h - CH.t - CH.b);
+const chartKeys = () => plane() === 'pf' ? [posture() === 'calfBent' ? 'calfBent' : 'calfStraight', 'bandDF'] : ['bandInv','bandEv'];
+const CHART_NAME = { calfStraight:'Calf raise', calfBent:'Bent-knee calf raise', bandDF:'Band dorsiflexion', bandInv:'Band inversion', bandEv:'Band eversion' };
+function drawChart(){
+  const svg = $('echartSvg'); if (!svg || $('echart').hidden) return;
+  const [lo, hi] = rangeOf(), cur = posture();
+  const series = chartKeys().map(k => { let d = ''; for (let th = lo; th <= hi; th += 2.5) d += (th === lo ? 'M' : 'L') + cx(th).toFixed(1) + ' ' + cy(exLoad(k, th)).toFixed(1); return { k, d, on:k === cur }; }).sort((a, b) => a.on - b.on);
+  const la = (lo + hi)/2, v = exLoad(cur, la), side = v >= 0 ? 1 : -1;
+  svg.innerHTML = `<line class="grid" x1="${cx(0)}" x2="${cx(0)}" y1="${CH.t}" y2="${CH.h - CH.b}"/>
+    <line class="zero" x1="${CH.l}" x2="${CH.w - CH.r}" y1="${cy(0)}" y2="${cy(0)}"/>
+    ${[lo, 0, hi].map(t => `<text class="tick" x="${cx(t)}" y="${CH.h - 6}" text-anchor="${t === lo ? 'start' : t === hi ? 'end' : 'middle'}">${t}°</text>`).join('')}
+    ${series.map(sr => `<path class="ser${sr.on ? ' on' : ''}" d="${sr.d}"/>`).join('')}
+    <text class="lbl on" x="${cx(la)}" y="${cy(v) - side*10 + (side < 0 ? 4 : 0)}" text-anchor="middle">${CHART_NAME[cur]}</text>
+    <line class="guide" id="chGuide" y1="${CH.t}" y2="${CH.h - CH.b}" visibility="hidden"/><circle class="dot" id="chDot" r="4.5"/>`;
+  const [up, dn] = PW[plane()].grp[1];
+  $('keyUp').textContent = `Above the line: ${up} working`; $('keyDown').textContent = `Below: ${dn} working`;
+  updateChartDot();
+}
+function updateChartDot(){
+  if ($('echart').hidden) return;
+  const dot = $('chDot'); if (!dot) return;
+  dot.setAttribute('cx', cx(state.theta)); dot.setAttribute('cy', cy(exLoad(posture(), state.theta)));
+  if (!chartHover) $('echartRead').textContent = chartText(state.theta, 'Now');
+}
+function chartText(th, prefix){
+  const v = exLoad(posture(), th), pct = Math.round(Math.min(1, Math.abs(v)) * 100), [up, dn] = PW[plane()].grp[1];
+  if (pct < 4) return `${prefix} at ${Math.round(th)}°: almost no load`;
+  return `${prefix} at ${Math.round(th)}°: ${pct}% of peak load, ${v > 0 ? up : dn} working`;
+}
+let chartHover = false;
+function chartAngle(e){ const r = $('echartSvg').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * CH.w, [lo, hi] = rangeOf(); return clamp(lo + (x - CH.l) / (CH.w - CH.l - CH.r) * (hi - lo), lo, hi); }
+$('echartSvg').addEventListener('pointermove', e => { const th = chartAngle(e), g = $('chGuide'); chartHover = true; g.setAttribute('x1', cx(th)); g.setAttribute('x2', cx(th)); g.setAttribute('visibility', 'visible'); $('echartRead').textContent = chartText(th, 'Hover'); if (e.buttons){ stopAnim(); state.goal = th; } });
+$('echartSvg').addEventListener('pointerdown', e => { stopAnim(); state.goal = chartAngle(e); });
+$('echartSvg').addEventListener('pointerleave', () => { chartHover = false; $('chGuide')?.setAttribute('visibility', 'hidden'); });
+
+/* ------------------------------------------------------------------ caption: short live headline + "More" with every phase */
+function phaseList(){
+  const L = L1(), w = words(), key = posture(), N = PHASE_NAMES[key], grp = POSTURES[key].group;
+  const typeFor = ph => ph === 'hold' ? 'iso' : ph === grp ? 'con' : 'ecc';
+  return N.order.map(k => ({ k, t: k === 'rest' ? w.rest : k === 'hold' ? w.hold : N[k][L], type: k === 'rest' ? 'rel' : typeFor(k), text:CAPTIONS[key][k][L] }));
+}
+const liveKey = () => state.phase;
+function shortWho(p){ const w = words(), pos = POSTURES[posture()].group === 'pos'; return `${PW[plane()].grp[L1()][pos ? 0 : 1]} ${w[p.type].toLowerCase()}`; }
+let moreKey = '';
+function updateCaption(){
+  const list = phaseList(), now = liveKey(), cur = list.find(p => p.k === now);
+  const short = cur && now !== 'rest' ? `${cur.t} · ${shortWho(cur)}` : words().rest;
+  if ($('headTxt').textContent !== short) $('headTxt').textContent = short;
+  if (!$('moreBox').hidden) renderMore(list, now);
+}
+function renderMore(list = phaseList(), now = liveKey()){
+  const why = WHY[posture()][L1()], key = state.mode + '|' + posture() + '|' + why;
+  if (key !== moreKey){
+    moreKey = key; $('moreTitle').textContent = EX_TITLE[posture()][L1()];
+    $('morePhases').innerHTML = list.map(p => `<li data-k="${p.k}"><b><i style="background:var(--${p.type === 'rel' ? 'rest' : p.type})"></i>${p.t}</b>${p.text}</li>`).join('');
+    $('moreWhy').textContent = why;
+  }
+  $('morePhases').querySelectorAll('li').forEach(li => li.classList.toggle('on', li.dataset.k === now));
+}
+function openMore(){ moreKey = ''; $('moreBox').hidden = false; renderMore(); $('moreBtn').setAttribute('aria-expanded', true); }
+function closeMore(){ $('moreBox').hidden = true; $('moreBtn').setAttribute('aria-expanded', false); }
+$('moreBtn').onclick = () => $('moreBox').hidden ? openMore() : closeMore();
+$('moreClose').onclick = closeMore;
+
+// labels: the selection and the main movers always show (nudged aside if they overlap); others hide when they clash
+const NUDGES = [[0,24],[0,-24],[0,48],[0,-48],[70,0],[-70,0],[70,24],[-70,24],[70,-24],[-70,-24],[0,72],[0,-72]];
+function declutterLabels(){
+  const placed = [], sel = state.selected, items = [];
+  for (const m of MUSCLES){
+    const main = !sel && (m.peak || 0) > .18 && m.label3d.visible;
+    items.push({ l:m, must:(!!sel && inSel(m)) || main, p:(main ? 10 : 0) + (inSel(m) ? 2 : 0) + m.act });
+    for (const o of m.tubeObjs) if (o.label3d) items.push({ l:o, must:true, p:3 + o.act });
+  }
+  for (const G of GROUPS) items.push({ l:G, must:!sel && G.members.some(m => (m.peak || 0) > .18), p:(sel ? 0 : 6) + Math.max(...G.members.map(m => m.act)) });
+  items.sort((a, b) => b.must - a.must || b.p - a.p);
+  const clashes = r => placed.some(q => r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 2 && r.bottom > q.top - 2);
+  for (const { l, must } of items){
+    const el = l.labelEl; if (!l.label3d.visible) continue;
+    el.style.marginTop = el.style.marginLeft = '';
+    let r = el.getBoundingClientRect(), hit = clashes(r);
+    if (hit && must) for (const [dx, dy] of NUDGES){ const r2 = new DOMRect(r.x + dx, r.y + dy, r.width, r.height); if (!clashes(r2)){ el.style.marginTop = dy + 'px'; el.style.marginLeft = dx + 'px'; r = r2; hit = false; break; } }
+    el.classList.toggle('clash', hit); if (!hit) placed.push(r);
+  }
+}
+function updateHUD(){
+  const w = words(), L = state.mode === 'learner', r = Math.round(state.theta);
+  $('angleVal').textContent = Math.abs(r);
+  if (document.activeElement !== $('angle')) $('angle').value = Math.round(state.goal);
+  const pill = $('phasePill');
+  pill.querySelector('i').style.background = state.phase === 'rest' ? 'var(--rest)' : `var(--${state.workType})`;
+  const N = PHASE_NAMES[posture()];
+  pill.querySelector('span').textContent = state.phase === 'pos' || state.phase === 'neg' ? N[state.phase][L1()] : w[state.phase] || w.rest;
+  $('rhythm').innerHTML = plane() === 'pf'
+    ? (Math.abs(r) < 2 ? (L ? 'Neutral (0°)' : 'Foot at a right angle') : L ? `${r > 0 ? 'Plantarflexion' : 'Dorsiflexion'} <b>${Math.abs(r)}°</b> · talocrural joint` : `Foot pointed ${r > 0 ? 'down' : 'up'} <b>${Math.abs(r)}°</b>`)
+    : (Math.abs(r) < 2 ? (L ? 'Subtalar neutral' : 'Sole flat') : L ? `${r > 0 ? 'Inversion' : 'Eversion'} <b>${Math.abs(r)}°</b> · subtalar joint` : `Sole turned ${r > 0 ? 'in' : 'out'} <b>${Math.abs(r)}°</b>`);
+  syncExPickers(); updateCaption();
+  $('effortBar').style.width = Math.round(Math.min(1, state.demand) * 100) + '%';
+  updateMuscleList(); updateDetailStatus(); declutterLabels(); updateChartDot();
+}
+function syncButtons(){ $('btnLoop').setAttribute('aria-pressed', state.loop); }
+function setPressed(ids, on){ ids.forEach(id => $(id).setAttribute('aria-pressed', id === on)); }
+$('angle').addEventListener('input', e => { stopAnim(); state.goal = +e.target.value; });
+$('btnPos').onclick = () => { state.loop = false; syncButtons(); playTo(POSTURES[posture()].planted === 'fore' ? 40 : rangeOf()[1] - 3); };
+$('btnNeg').onclick = () => { state.loop = false; syncButtons(); playTo(POSTURES[posture()].planted === 'fore' ? 0 : rangeOf()[0] + 3); };
+$('btnLoop').onclick = () => {
+  if (state.loop) return stopAnim();
+  const [a, b] = POSTURES[posture()].loop, cur = state.goal;
+  state.loop = true; state.loopDir = Math.abs(cur - b) < Math.abs(cur - a) ? -1 : 1; playTo(state.loopDir > 0 ? b : a); syncButtons();
+};
+function setMove(mv){
+  if (mv === state.move) return;
+  state.otherPlane = state.move; state.other = state.theta;
+  state.move = mv; state.theta = state.goal = 0; state.vel = 0;
+  setPressed(['mvPf','mvInv'], mv === 'pf' ? 'mvPf' : 'mvInv');
+  setExercise(state.last[mv]);
+}
+function syncSections(){
+  const [lo, hi] = rangeOf(), L = state.mode === 'learner', i = L ? 1 : 0, W = PW[plane()], fore = POSTURES[posture()].planted === 'fore';
+  $('angle').min = fore ? 0 : lo; $('angle').max = hi;
+  $('scaleL').textContent = fore ? (L ? '0° heels down' : 'heels down') : W.lo[i]; $('scaleR').textContent = W.hi[i];
+  $('posTxt').textContent = W.pos[i]; $('negTxt').textContent = W.neg[i];
+  $('angleH').textContent = plane() === 'pf' ? (L ? 'Talocrural angle' : 'Foot angle') : (L ? 'Subtalar angle' : 'Sole angle');
+  const G = GROUP_BTN[plane()];
+  $('grpAName').textContent = G.A[i]; $('grpASub').textContent = G.A[2 + i];
+  $('grpBName').textContent = G.B[i]; $('grpBSub').textContent = G.B[2 + i];
+  $('kneeSec').hidden = state.ex !== 'calf';
+  $('hint').textContent = fore ? 'Use the slider or buttons: the forefoot stays on the floor.' : 'You can also drag the foot in the 3D view.';
+  $('echart').hidden = state.mode !== 'learner';
+  drawChart();
+}
+function syncExPickers(){ setPressed(['grpA','grpB'], EX_OF[plane()][0] === state.ex ? 'grpA' : 'grpB'); }
+function startExercise(){ const P = POSTURES[posture()]; state.loop = true; state.loopDir = 1; playTo(P.loop[1]); syncButtons(); }
+function setExercise(ex){
+  state.ex = ex; state.last[plane()] = ex; state.settle = 1.4;
+  for (const m of MUSCLES) m.peak = 0;
+  if (POSTURES[posture()].planted === 'fore') state.theta = state.goal = Math.max(0, state.goal);
+  select(null); syncSections(); startExercise(); flyHome(); syncExPickers();
+}
+$('grpA').onclick = () => { const ex = EX_OF[plane()][0]; if (state.ex !== ex) setExercise(ex); };
+$('grpB').onclick = () => { const ex = EX_OF[plane()][1]; if (state.ex !== ex) setExercise(ex); };
+$('mvPf').onclick = () => setMove('pf');
+$('mvInv').onclick = () => setMove('inv');
+function setKnee(k){ if (state.knee === k) return; state.knee = k; setPressed(['kneeStraight','kneeBent'], k === 'straight' ? 'kneeStraight' : 'kneeBent'); setExercise('calf'); }
+$('kneeStraight').onclick = () => setKnee('straight');
+$('kneeBent').onclick = () => setKnee('bent');
+$('zoomIn').onclick = () => zoom(.8); $('zoomOut').onclick = () => zoom(1.25);
+addEventListener('keydown', e => { if (e.target.closest('input')) return; if (e.key === '+' || e.key === '=') zoom(.8); else if (e.key === '-' || e.key === '_') zoom(1.25); });
+const TOGGLES = {
+  labels: on => { showLabels = on; },
+  bones:  on => { showBones = on; boneParts.forEach(b => b.visible = on); },
+  arc:    on => { showArc = on; arcGroup.traverse(o => { if (o === arcGroup || o.isCSS2DObject) o.visible = on; }); },
+  body:   on => { showBody = on; bodyG.visible = on; oLeg.visible = on; shinSkin.visible = on; thighSkin.visible = on; footSkin.visible = on; },
+};
+document.querySelectorAll('input[data-t]').forEach(inp => inp.onchange = () => TOGGLES[inp.dataset.t](inp.checked));
+function setViewMenu(open){ $('viewMenu').hidden = !open; $('viewMenuBtn').setAttribute('aria-expanded', open); }
+$('viewMenuBtn').onclick = e => { e.stopPropagation(); setViewMenu($('viewMenu').hidden); };
+addEventListener('pointerdown', e => { if (!e.target.closest('.viewmenu')) setViewMenu(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape'){ setViewMenu(false); closeMore(); } });
+$('resetView').onclick = () => { select(null); flyHome(); };
+function setMode(mode){
+  state.mode = mode;
+  setPressed(['modePatient','modeLearner'], mode === 'patient' ? 'modePatient' : 'modeLearner');
+  const L = mode === 'learner';
+  document.querySelectorAll('small[data-l]').forEach(s => { s.dataset.p ??= s.textContent; s.textContent = L ? s.dataset.l : s.dataset.p; s.style.display = s.textContent ? '' : 'none'; });
+  document.querySelectorAll('[data-lt]').forEach(s => { s.dataset.p ??= s.textContent; s.textContent = L ? s.dataset.lt : s.dataset.p; });
+  for (const G of GROUPS) G.labelEl.textContent = L ? G.name : G.simple;
+  renderMuscleList(); renderDetail(); renderJoint(); syncSections();
+}
+$('modePatient').onclick = () => setMode('patient');
+$('modeLearner').onclick = () => setMode('learner');
+function applyTheme(t){ document.documentElement.dataset.theme = t; try { localStorage.setItem('myotrek-theme', t); } catch {} readTokens(); }
+$('themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+let savedTheme = null; try { savedTheme = localStorage.getItem('myotrek-theme'); } catch {}
+applyTheme(savedTheme || 'light');
+
+/* ------------------------------------------------------------------ resize + loop */
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); labelRenderer.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(() => { resize(); flyHome(); }).observe(stage);
+resize();
+state.pose.knee = POSTURES[posture()].knee; place.position.copy(planted(POSTURES[posture()]));
+computeHome(); camera.position.copy(homeT).addScaledVector(homeDir(), homeD); controls.target.copy(homeT);
+setMode('patient'); syncExPickers();
+if (reduceMotion){ state.goal = state.theta = 20; } else startExercise();
+window.myotrek = { state, MUSCLES, TUBES, camera, controls, root };
+const clock = new THREE.Clock();
+let hudT = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  stepMotion(dt); updateKinematics(); updatePhysiology(dt); updateMuscleGeometry(); updateAppearance(t); updateArc();
+  stepTween(dt); controls.update();
+  renderer.render(scene, camera); labelRenderer.render(scene, camera);
+  if ((hudT += dt) > .08){ hudT = 0; updateHUD(); }
+});
+</script>
+</body></html>
