@@ -1391,7 +1391,7 @@ function updatePhysiology(dt){
     const real = m.tubeObjs.filter(o => !o.t.band);
     const top = real.reduce((a, b) => (b.role && !a.role) || (b.role && b.act > a.act) ? b : a);
     m.act = top.act; m.contraction = top.ctype; m.role = top.role;
-    const working = m.role === 'prime' || m.role === 'syn' ? m.act : 0;          // label hold: rises at once, fades over ~4 s
+    const working = m.role === 'prime' ? m.act : 0;                               // only main movers get a label; it rises at once and fades over ~4 s
     m.peak = Math.max(working, (m.peak || 0) * Math.exp(-dt/4));
     for (const o of real) if (o.role && ROLE_RANK[o.role] > ROLE_RANK[m.role] && o.act > .08) m.role = o.role;
     for (const o of m.tubeObjs) if (o.t.band){ o.act = top.act*.6; o.ctype = top.ctype; }
