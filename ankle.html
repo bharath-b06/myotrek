@@ -632,11 +632,11 @@ const CAPTIONS = {
     neg:['Lowering your heels slowly: the calf lengthens to control the weight.','Eccentric soleus.'],
     hold:['Holding your heels up: the calf works without moving.','Isometric soleus.'],
   },
-  bandDF:{
-    rest:['Sitting with your heel on a rolled towel and a band round the top of your foot, pulling it forward and down.','Seated, band anchored anteriorly at floor level: at rest.'],
-    neg:['Pulling your foot up against the band: the muscle on the front of your shin shortens.','Dorsiflexion against elastic resistance: tibialis anterior concentric, with EHL, EDL and fibularis tertius.'],
-    pos:['Letting the band pull your foot down: the front of your shin lengthens to control it.','Eccentric dorsiflexors.'],
-    hold:['Holding your foot up against the band.','Isometric dorsiflexors.'],
+  sitDF:{
+    rest:['Sitting with your feet flat on the floor.','Seated, knees at 90°, foot flat: at rest.'],
+    neg:['Lifting the front of your foot, keeping your heel down: the muscle on the front of your shin shortens.','Active dorsiflexion: tibialis anterior concentric, with EHL, EDL and fibularis tertius.'],
+    pos:['Lowering your foot slowly to the floor: the front of your shin lengthens to control it.','Eccentric dorsiflexors controlling the weight of the foot.'],
+    hold:['Holding the front of your foot up.','Isometric dorsiflexors.'],
   },
   bandInv:{
     rest:['Sitting with your heel on a rolled towel and a band round your forefoot pulling it outward.','Seated, band anchored laterally: at rest.'],
@@ -656,7 +656,7 @@ const WHY = {
   supDF:['A gentle start for the front of your shin, with your body weight off. The band sets how hard it is.','Non-weight-bearing dorsiflexion against elastic resistance; tibialis anterior is the prime mover.'],
   calfStraight:['With your knees straight, gastrocnemius is at a good length to help, so both calf muscles work. Lower slowly: the lowering part builds strength in the Achilles tendon too.','Knee extended: gastrocnemius and soleus share the load. Heel-raise endurance (about 25 single-leg reps) is a common clinical benchmark; slow eccentric lowering is used in Achilles tendinopathy rehab.'],
   calfBent:['Bending the knee lets gastrocnemius go slack, so soleus does most of the work. This is the version that targets soleus.','Knee flexion puts gastrocnemius in active insufficiency, biasing soleus.'],
-  bandDF:['The band pulls the whole time, so the front of your shin works both ways. Strong dorsiflexors help you clear your toes when walking.','Elastic resistance keeps a dorsiflexion demand throughout; tibialis anterior is the prime mover.'],
+  sitDF:['A simple way to wake up the front of your shin with no equipment: lift the front of your foot, then lower it slowly. Strong dorsiflexors help you clear your toes when walking.','Active dorsiflexion against the weight of the foot only: low load, useful early on and for motor control. Slow lowering trains the eccentric control needed after heel strike.'],
   bandInv:['The band pulls the whole time, so the inward turners work both ways. Keep your knee still so the movement comes from the foot.','Tibialis posterior is the prime invertor; fixing the knee avoids substituting hip rotation.'],
   bandEv:['Strong outward turners help stop the ankle rolling over, which is why this is used after ankle sprains.','Evertor strength and reaction time are targeted after lateral ankle sprain; fibularis longus and brevis are the prime movers.'],
 };
@@ -665,14 +665,14 @@ const PHASE_NAMES = {
   supDF:       { pos:['Band pulls the foot away','Plantarflexion'], neg:['Pulling up','Dorsiflexion'], order:['rest','neg','hold','pos'] },
   calfStraight:{ pos:['Rising','Plantarflexion'], neg:['Lowering','Dorsiflexion'], order:['rest','pos','hold','neg'] },
   calfBent:    { pos:['Rising','Plantarflexion'], neg:['Lowering','Dorsiflexion'], order:['rest','pos','hold','neg'] },
-  bandDF:      { pos:['Band pulls the foot down','Plantarflexion'], neg:['Pulling up','Dorsiflexion'], order:['rest','neg','hold','pos'] },
+  sitDF:       { pos:['Lowering','Plantarflexion'], neg:['Lifting','Dorsiflexion'], order:['rest','neg','hold','pos'] },
   bandInv:     { pos:['Turning in','Inversion'], neg:['Band turns it out','Eversion'], order:['rest','pos','hold','neg'] },
   bandEv:      { pos:['Band turns it in','Inversion'], neg:['Turning out','Eversion'], order:['rest','neg','hold','pos'] },
 };
 const EX_TITLE = {
   supPF:['Point the foot, band, lying','Supine band plantarflexion'], supDF:['Pull the foot up, band, lying','Supine band dorsiflexion'],
   calfStraight:['Calf raise, knees straight','Standing heel raise (knee extended)'], calfBent:['Calf raise, knees bent','Seated heel raise (knee flexed)'],
-  bandDF:['Pull the foot up, band','Band dorsiflexion'], bandInv:['Turn the sole in, band','Band inversion'], bandEv:['Turn the sole out, band','Band eversion'],
+  sitDF:['Toe lifts, sitting','Seated active dorsiflexion'], bandInv:['Turn the sole in, band','Band inversion'], bandEv:['Turn the sole out, band','Band eversion'],
 };
 const GROUP_BTN = {
   pf: { A:['Pointing down','Plantarflexors','calf muscles','Plantarflexion'], B:['Pulling up','Dorsiflexors','front of shin','Dorsiflexion'] },
@@ -681,7 +681,7 @@ const GROUP_BTN = {
 // position choices: [plain name, plain note, clinical name, clinical note]
 const POS_BTN = {
   calf:  { lie:['Lying','band, on your back','Supine','band, knee extended'], stand:['Standing','heel raise','Standing','heel raise, knee extended'], sit:['Sitting','heel raise, knee bent','Seated','heel raise, soleus bias'] },
-  bandDF:{ lie:['Lying','band, on your back','Supine','band'], sit:['Sitting','band','Seated','band'] },
+  bandDF:{ lie:['Lying','band, on your back','Supine','band'], sit:['Sitting','toe lifts, no band','Seated','active, no load'] },
 };
 const PW = {
   pf: { grp:[['calf','front of shin'],['plantarflexors','dorsiflexors']], pos:['Down','PF'], neg:['Up','DF'], lo:['20° up','20° dorsiflexion'], hi:['50° down','50° plantarflexion'] },
@@ -922,7 +922,7 @@ const state = {
   pose:{ knee:0, stand:1 },
 };
 const EX_OF = { pf:['calf','bandDF'], inv:['bandInv','bandEv'] };
-const POSTURE_OF = { calf:{ lie:'supPF', stand:'calfStraight', sit:'calfBent' }, bandDF:{ lie:'supDF', sit:'bandDF' } };
+const POSTURE_OF = { calf:{ lie:'supPF', stand:'calfStraight', sit:'calfBent' }, bandDF:{ lie:'supDF', sit:'sitDF' } };
 const posture = () => POSTURE_OF[state.ex]?.[state.pos[state.ex]] || state.ex;
 const plane = () => state.move;
 // stand: 1 standing, 0 sitting. planted: 'fore' (heel lifts, forefoot stays) or 'heel' (heel rests on the towel roll)
@@ -932,7 +932,7 @@ const POSTURES = {
   supDF:       { plane:'pf', group:'neg', knee:0, stand:1, rot:90, planted:'bed', loop:[20, -15], bandRoot:[1.1, -3.6, 0], bandAt:[.95, -.3, 0], dir:[.55,.5,1], zoom:1.35 },
   calfStraight:{ plane:'pf', group:'pos', knee:0, stand:1, planted:'fore', loop:[0, 40], load:'body', dir:[.25,.15,1], zoom:1 },
   calfBent:    { plane:'pf', group:'pos', knee:90, stand:0, planted:'fore', loop:[0, 40], load:'knees', dir:[.25,.2,1], zoom:1 },
-  bandDF:      { plane:'pf', group:'neg', knee:90, stand:0, planted:'heel', loop:[25, -15], band:[3.8, -.1, 0], dir:[.25,.25,1], zoom:1 },
+  sitDF:       { plane:'pf', group:'neg', knee:90, stand:0, planted:'floor', loop:[0, -20], load:'foot', dir:[.25,.25,1], zoom:1 },
   bandInv:     { plane:'inv', group:'pos', knee:90, stand:0, planted:'heel', loop:[-10, 25], band:[1.6, -.2, 3.6], dir:[.75,.45,.55], zoom:1 },
   bandEv:      { plane:'inv', group:'neg', knee:90, stand:0, planted:'heel', loop:[15, -12], band:[1.6, -.2, -5], dir:[.75,.45,.55], zoom:1 },
 };
@@ -1037,7 +1037,7 @@ function exLoad(key, th){
     case 'supDF': return -.7;                                                     // band pulls the foot away
     case 'calfStraight': return .25 + .7*clamp(th/6, 0, 1);                      // body weight on the forefoot once the heels lift
     case 'calfBent': return .15 + .55*clamp(th/6, 0, 1);                          // the weight on the knees
-    case 'bandDF': return -.8;                                                    // band pulls the foot down
+    case 'sitDF': return -.3;                                                     // only the weight of the foot
     case 'bandInv': return .8;                                                    // band pulls the sole out
     case 'bandEv': return -.8;
   }
@@ -1048,7 +1048,7 @@ function anklePlan(){
   const key = posture(), th = state.theta, v = state.vel, moving = Math.abs(v) > 4, P = POSTURES[key];
   let phase = moving ? (v > 0 ? 'pos' : 'neg') : 'hold';
   const tau = exLoad(key, th), s = tau >= 0 ? 1 : -1;
-  if (phase === 'hold' && (P.planted === 'fore' ? th < 3 : Math.abs(tau) < .1)) phase = 'rest';
+  if (phase === 'hold' && (P.planted === 'fore' ? th < 3 : P.planted === 'floor' ? th > -2 : Math.abs(tau) < .1)) phase = 'rest';
   state.phase = phase; state.workSign = s;
   const plan = new Map();
   if (phase === 'rest') return [plan, 0];
@@ -1163,6 +1163,8 @@ function updateAppearance(time){
   } else if (P.load === 'knees'){
     const k = new V3(); kneeWeight.position.set(.3, KNEE.y + .65, MIDZ);
     kneeWeight.getWorldPosition(k); loadArrow.position.copy(k).add(new V3(0, .9, 0)); loadArrow.setDirection(new V3(0,-1,0)); loadArrow.setLength(.9 + .5*state.demand, .24, .15);
+  } else if (P.load === 'foot'){
+    const c = root.localToWorld(new V3(1.15, -.25, 0).applyMatrix4(mC)); loadArrow.position.copy(c).add(new V3(0, 1, 0)); loadArrow.setDirection(new V3(0,-1,0)); loadArrow.setLength(.75, .2, .13);
   } else {
     const c = root.localToWorld(new V3(0, 6.6, MIDZ)); loadArrow.position.copy(c); loadArrow.setDirection(new V3(0,-1,0)); loadArrow.setLength(1.2 + .6*state.demand, .28, .18);
   }
@@ -1178,10 +1180,12 @@ function planted(P){
     const { C:Cm } = footMatrices(state.theta, 0), m0 = MTP[0].clone().applyMatrix4(footMatrices(0, 0).C), m = MTP[0].clone().applyMatrix4(Cm);
     return new V3(m0.x - m.x, FLOOR + .06 - m.y, 0);
   }
+  if (P.planted === 'floor'){ const h = new V3(-.5, -.58, 0).applyMatrix4(footMatrices(Math.min(0, state.theta), 0).C); return new V3(0, FLOOR + .02 - h.y, 0); }
   if (P.planted === 'bed') return new V3(0, BED + .9, 0);                         // lying: the back of the calf rests on the bed
   return new V3(0, TOWEL.y + .42 + .58, 0);
 }
 function stepMotion(dt){
+  const P0 = POSTURES[posture()];
   if (state.hold > 0){ state.hold -= dt; }
   else if (state.anim){
     const d = state.anim.to - state.goal, s = 40 * clamp(.3 + Math.abs(d)/25, .3, 1) * dt;
@@ -1191,6 +1195,7 @@ function stepMotion(dt){
       else { state.anim = null; syncButtons(); }
     } else state.goal += Math.sign(d) * s;
   }
+  if (P0.planted === 'floor') state.goal = Math.min(0, state.goal);
   const prev = state.theta;
   state.theta += (state.goal - state.theta) * (1 - Math.exp(-dt*14));
   state.vel += ((state.theta - prev) / Math.max(dt, 1e-3) - state.vel) * (1 - Math.exp(-dt*12));
@@ -1383,7 +1388,7 @@ const CH = { w:258, h:132, l:8, r:8, t:16, b:22 };
 const cx = th => { const [lo, hi] = rangeOf(); return CH.l + (th - lo) / (hi - lo) * (CH.w - CH.l - CH.r); };
 const cy = v => CH.t + (1 - clamp(v, -1, 1)) / 2 * (CH.h - CH.t - CH.b);
 const chartKeys = () => plane() === 'pf' ? [POSTURE_OF.calf[state.pos.calf], POSTURE_OF.bandDF[state.pos.bandDF]] : ['bandInv','bandEv'];
-const CHART_NAME = { supPF:'Lying band plantarflexion', supDF:'Lying band dorsiflexion', calfStraight:'Calf raise', calfBent:'Bent-knee calf raise', bandDF:'Band dorsiflexion', bandInv:'Band inversion', bandEv:'Band eversion' };
+const CHART_NAME = { supPF:'Lying band plantarflexion', supDF:'Lying band dorsiflexion', calfStraight:'Calf raise', calfBent:'Bent-knee calf raise', sitDF:'Seated toe lifts', bandInv:'Band inversion', bandEv:'Band eversion' };
 function drawChart(){
   const svg = $('echartSvg'); if (!svg || $('echart').hidden) return;
   const [lo, hi] = rangeOf(), cur = posture();
@@ -1499,8 +1504,9 @@ function setMove(mv){
 }
 function syncSections(){
   const [lo, hi] = rangeOf(), L = state.mode === 'learner', i = L ? 1 : 0, W = PW[plane()], fore = POSTURES[posture()].planted === 'fore';
-  $('angle').min = fore ? 0 : lo; $('angle').max = hi;
-  $('scaleL').textContent = fore ? (L ? '0° heels down' : 'heels down') : W.lo[i]; $('scaleR').textContent = W.hi[i];
+  const floor = POSTURES[posture()].planted === 'floor';
+  $('angle').min = fore ? 0 : lo; $('angle').max = floor ? 0 : hi;
+  $('scaleL').textContent = fore ? (L ? '0° heels down' : 'heels down') : W.lo[i]; $('scaleR').textContent = floor ? (L ? '0° foot flat' : 'foot flat') : W.hi[i];
   $('posTxt').textContent = W.pos[i]; $('negTxt').textContent = W.neg[i];
   $('angleH').textContent = plane() === 'pf' ? (L ? 'Talocrural angle' : 'Foot angle') : (L ? 'Subtalar angle' : 'Sole angle');
   const G = GROUP_BTN[plane()];
@@ -1509,7 +1515,7 @@ function syncSections(){
   const PB = POS_BTN[state.ex]; $('posSec').hidden = !PB;
   if (PB) for (const k of ['lie','stand','sit']){ const id = 'pos' + k[0].toUpperCase() + k.slice(1), b = PB[k];
     $(id).hidden = !b; if (b){ $(id + 'N').textContent = b[L ? 2 : 0]; $(id + 'S').textContent = b[L ? 3 : 1]; } $(id).setAttribute('aria-pressed', state.pos[state.ex] === k); }
-  $('hint').textContent = POSTURES[posture()].rot ? 'Lying on your back. You can also drag the foot in the 3D view.' : fore ? 'Use the slider or buttons: the forefoot stays on the floor.' : 'You can also drag the foot in the 3D view.';
+  $('hint').textContent = floor ? 'Your heel stays on the floor. You can also drag the foot in the 3D view.' : POSTURES[posture()].rot ? 'Lying on your back. You can also drag the foot in the 3D view.' : fore ? 'Use the slider or buttons: the forefoot stays on the floor.' : 'You can also drag the foot in the 3D view.';
   $('echart').hidden = state.mode !== 'learner';
   drawChart();
 }
@@ -1519,6 +1525,7 @@ function setExercise(ex){
   state.ex = ex; state.last[plane()] = ex; state.settle = 1.4;
   for (const m of MUSCLES) m.peak = 0;
   if (POSTURES[posture()].planted === 'fore') state.theta = state.goal = Math.max(0, state.goal);
+  if (POSTURES[posture()].planted === 'floor') state.theta = state.goal = Math.min(0, state.goal);
   select(null); syncSections(); startExercise(); flyHome(); syncExPickers();
 }
 $('grpA').onclick = () => { const ex = EX_OF[plane()][0]; if (state.ex !== ex) setExercise(ex); };
