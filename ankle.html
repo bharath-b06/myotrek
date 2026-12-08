@@ -58,6 +58,7 @@ button,input{font:inherit;color:inherit}
 .seg.block{display:flex; border-radius:10px}
 .seg.block button{flex:1; border-radius:8px; padding:7px 6px; display:flex; flex-direction:column; align-items:center; gap:1px}
 .seg.block small{font-size:11px; opacity:.8; font-weight:400}
+.seg.block button[hidden]{display:none}
 .iconbtn{width:36px; height:36px; display:grid; place-items:center; border-radius:999px; border:1px solid var(--line); background:var(--panel); cursor:pointer; backdrop-filter:blur(12px)}
 .iconbtn svg{width:18px; height:18px}
 
@@ -297,11 +298,12 @@ input[type=range]{width:100%; accent-color:var(--accent); margin:6px 0 2px}
         <button id="grpB" aria-pressed="false"><span id="grpBName"></span><small id="grpBSub"></small></button>
       </div>
     </section>
-    <section id="kneeSec">
-      <h3>Knee</h3>
-      <div class="seg block" role="group" aria-label="Knee position">
-        <button id="kneeStraight" aria-pressed="true">Straight<small data-l="Gastrocnemius + soleus">standing</small></button>
-        <button id="kneeBent" aria-pressed="false">Bent<small data-l="Soleus bias">sitting</small></button>
+    <section id="posSec">
+      <h3>Position</h3>
+      <div class="seg block" role="group" aria-label="Position">
+        <button id="posLie" aria-pressed="true"><span id="posLieN"></span><small id="posLieS"></small></button>
+        <button id="posStand" aria-pressed="false"><span id="posStandN"></span><small id="posStandS"></small></button>
+        <button id="posSit" aria-pressed="false"><span id="posSitN"></span><small id="posSitS"></small></button>
       </div>
     </section>
     <section>
@@ -606,6 +608,18 @@ const WORDS = {
     calf:'Triceps surae', front:'Anterior compartment', deep:'Deep posterior compartment', fib:'Lateral compartment', hold:'Isometric hold', rest:'At rest' },
 };
 const CAPTIONS = {
+  supPF:{
+    rest:['Lying on your back, leg straight, with a band round the ball of your foot and the ends in your hands.','Supine, knee extended, band looped round the forefoot and held proximally: at rest.'],
+    pos:['Pushing your foot down against the band, like pressing a pedal: the calf muscles shorten.','Plantarflexion against elastic resistance, knee extended: gastrocnemius and soleus concentric.'],
+    neg:['Letting the band bring your foot back up slowly: the calf lengthens to control it.','Eccentric plantarflexors.'],
+    hold:['Holding your foot pointed against the band.','Isometric plantarflexors.'],
+  },
+  supDF:{
+    rest:['Lying on your back, leg straight, with a band round the top of your foot, tied to something past your foot.','Supine, knee extended, band anchored distally round the dorsum of the foot: at rest.'],
+    neg:['Pulling your toes up toward you against the band: the muscle on the front of your shin shortens.','Dorsiflexion against elastic resistance: tibialis anterior concentric, with EHL, EDL and fibularis tertius.'],
+    pos:['Letting the band pull your foot away slowly: the front of your shin lengthens to control it.','Eccentric dorsiflexors.'],
+    hold:['Holding your foot up against the band.','Isometric dorsiflexors.'],
+  },
   calfStraight:{
     rest:['Standing tall with your heels on the floor. Your weight sits over your feet, so the calves are nearly at rest.','Standing, ankle neutral: little plantarflexor demand.'],
     pos:['Rising onto your toes with your knees straight: the calf muscles shorten and lift your body weight.','Plantarflexion against body weight, knees extended: gastrocnemius and soleus concentric; tibialis posterior and fibularis longus steady the foot.'],
@@ -638,6 +652,8 @@ const CAPTIONS = {
   },
 };
 const WHY = {
+  supPF:['A gentle start: lying down takes your body weight off, and the band sets how hard it is. Good early on or when standing is not yet comfortable.','Non-weight-bearing plantarflexion; load is graded by band tension. Knee extended, so gastrocnemius contributes. Often used early after injury before progressing to heel raises.'],
+  supDF:['A gentle start for the front of your shin, with your body weight off. The band sets how hard it is.','Non-weight-bearing dorsiflexion against elastic resistance; tibialis anterior is the prime mover.'],
   calfStraight:['With your knees straight, gastrocnemius is at a good length to help, so both calf muscles work. Lower slowly: the lowering part builds strength in the Achilles tendon too.','Knee extended: gastrocnemius and soleus share the load. Heel-raise endurance (about 25 single-leg reps) is a common clinical benchmark; slow eccentric lowering is used in Achilles tendinopathy rehab.'],
   calfBent:['Bending the knee lets gastrocnemius go slack, so soleus does most of the work. This is the version that targets soleus.','Knee flexion puts gastrocnemius in active insufficiency, biasing soleus.'],
   bandDF:['The band pulls the whole time, so the front of your shin works both ways. Strong dorsiflexors help you clear your toes when walking.','Elastic resistance keeps a dorsiflexion demand throughout; tibialis anterior is the prime mover.'],
@@ -645,6 +661,8 @@ const WHY = {
   bandEv:['Strong outward turners help stop the ankle rolling over, which is why this is used after ankle sprains.','Evertor strength and reaction time are targeted after lateral ankle sprain; fibularis longus and brevis are the prime movers.'],
 };
 const PHASE_NAMES = {
+  supPF:       { pos:['Pushing down','Plantarflexion'], neg:['Band brings it back','Dorsiflexion'], order:['rest','pos','hold','neg'] },
+  supDF:       { pos:['Band pulls the foot away','Plantarflexion'], neg:['Pulling up','Dorsiflexion'], order:['rest','neg','hold','pos'] },
   calfStraight:{ pos:['Rising','Plantarflexion'], neg:['Lowering','Dorsiflexion'], order:['rest','pos','hold','neg'] },
   calfBent:    { pos:['Rising','Plantarflexion'], neg:['Lowering','Dorsiflexion'], order:['rest','pos','hold','neg'] },
   bandDF:      { pos:['Band pulls the foot down','Plantarflexion'], neg:['Pulling up','Dorsiflexion'], order:['rest','neg','hold','pos'] },
@@ -652,12 +670,18 @@ const PHASE_NAMES = {
   bandEv:      { pos:['Band turns it in','Inversion'], neg:['Turning out','Eversion'], order:['rest','neg','hold','pos'] },
 };
 const EX_TITLE = {
+  supPF:['Point the foot, band, lying','Supine band plantarflexion'], supDF:['Pull the foot up, band, lying','Supine band dorsiflexion'],
   calfStraight:['Calf raise, knees straight','Standing heel raise (knee extended)'], calfBent:['Calf raise, knees bent','Seated heel raise (knee flexed)'],
   bandDF:['Pull the foot up, band','Band dorsiflexion'], bandInv:['Turn the sole in, band','Band inversion'], bandEv:['Turn the sole out, band','Band eversion'],
 };
 const GROUP_BTN = {
-  pf: { A:['Pointing down','Plantarflexors','calf raise','Heel raise'], B:['Pulling up','Dorsiflexors','band, sitting','Band DF'] },
+  pf: { A:['Pointing down','Plantarflexors','calf muscles','Plantarflexion'], B:['Pulling up','Dorsiflexors','front of shin','Dorsiflexion'] },
   inv:{ A:['Turning in','Invertors','band, sitting','Band inversion'], B:['Turning out','Evertors','band, sitting','Band eversion'] },
+};
+// position choices: [plain name, plain note, clinical name, clinical note]
+const POS_BTN = {
+  calf:  { lie:['Lying','band, on your back','Supine','band, knee extended'], stand:['Standing','heel raise','Standing','heel raise, knee extended'], sit:['Sitting','heel raise, knee bent','Seated','heel raise, soleus bias'] },
+  bandDF:{ lie:['Lying','band, on your back','Supine','band'], sit:['Sitting','band','Seated','band'] },
 };
 const PW = {
   pf: { grp:[['calf','front of shin'],['plantarflexors','dorsiflexors']], pos:['Down','PF'], neg:['Up','DF'], lo:['20° up','20° dorsiflexion'], hi:['50° down','50° plantarflexion'] },
@@ -878,6 +902,9 @@ slab(0, FLOOR - .1, MIDZ, 30, .2, 20);
 const chair = new THREE.Group(); props.add(chair);
 slab(-2.2, 0, MIDZ, 4.2, .35, 4.6, chair); for (const [x, z] of [[-4,-3],[-4,1.3],[-.4,-3],[-.4,1.3]]) slab(x, -2.6, z, .18, 5.2, .18, chair);
 slab(-4.3, 2.6, MIDZ, .3, 5.2, 4.2, chair);
+// treatment bed for lying exercises (top at BED)
+const BED = .5, plinth = new THREE.Group(); props.add(plinth);
+slab(-8, BED - .2, MIDZ, 20, .4, 6.4, plinth); for (const [x, z] of [[1.2, MIDZ - 2.8],[1.2, MIDZ + 2.8],[-17.2, MIDZ - 2.8],[-17.2, MIDZ + 2.8]]) slab(x, (BED - .4 + FLOOR)/2, z, .25, BED - .4 - FLOOR, .25, plinth);
 const towel = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, 2.4, 20), benchMat); towel.rotation.x = Math.PI/2; props.add(towel);
 const kneeWeight = new THREE.Group(); place.add(kneeWeight);
 { const bar = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 4.4, 12), metalMat); bar.rotation.x = Math.PI/2; kneeWeight.add(bar);
@@ -888,17 +915,21 @@ const loadArrow = new THREE.ArrowHelper(new V3(0,-1,0), new V3(), 1, 0x888888, .
 
 /* ------------------------------------------------------------------ state and postures */
 const state = {
-  move:'pf', ex:'calf', last:{ pf:'calf', inv:'bandInv' }, knee:'straight', mode:'patient',
+  move:'pf', ex:'calf', last:{ pf:'calf', inv:'bandInv' }, pos:{ calf:'lie', bandDF:'lie' }, mode:'patient',
   theta:0, goal:0, vel:0, other:0, otherPlane:'inv',
   anim:null, loop:false, hold:0, loopDir:1,
   phase:'rest', demand:0, workSign:1, workType:'con', selected:null, hovered:null, backTo:null, settle:0,
   pose:{ knee:0, stand:1 },
 };
 const EX_OF = { pf:['calf','bandDF'], inv:['bandInv','bandEv'] };
-const posture = () => state.ex === 'calf' ? (state.knee === 'straight' ? 'calfStraight' : 'calfBent') : state.ex;
+const POSTURE_OF = { calf:{ lie:'supPF', stand:'calfStraight', sit:'calfBent' }, bandDF:{ lie:'supDF', sit:'bandDF' } };
+const posture = () => POSTURE_OF[state.ex]?.[state.pos[state.ex]] || state.ex;
 const plane = () => state.move;
 // stand: 1 standing, 0 sitting. planted: 'fore' (heel lifts, forefoot stays) or 'heel' (heel rests on the towel roll)
 const POSTURES = {
+  // lying on the back: the whole leg turns 90° (rot) so the toes point to the ceiling; bandRoot is the band's anchor in the leg's own frame
+  supPF:       { plane:'pf', group:'pos', knee:0, stand:1, rot:90, planted:'bed', loop:[0, 40], bandRoot:[2.6, 7.2, .62], bandAt:[.95, -.5, .46], dir:[.55,.5,1], zoom:1.35 },
+  supDF:       { plane:'pf', group:'neg', knee:0, stand:1, rot:90, planted:'bed', loop:[20, -15], bandRoot:[1.1, -3.6, 0], bandAt:[.95, -.3, 0], dir:[.55,.5,1], zoom:1.35 },
   calfStraight:{ plane:'pf', group:'pos', knee:0, stand:1, planted:'fore', loop:[0, 40], load:'body', dir:[.25,.15,1], zoom:1 },
   calfBent:    { plane:'pf', group:'pos', knee:90, stand:0, planted:'fore', loop:[0, 40], load:'knees', dir:[.25,.2,1], zoom:1 },
   bandDF:      { plane:'pf', group:'neg', knee:90, stand:0, planted:'heel', loop:[25, -15], band:[3.8, -.1, 0], dir:[.25,.25,1], zoom:1 },
@@ -1002,6 +1033,8 @@ function updateMuscleGeometry(){
 const OPPOSITE = { con:'ecc', ecc:'con', iso:'iso' };
 function exLoad(key, th){
   switch (key){
+    case 'supPF': return .7;                                                      // band pulls the forefoot toward you
+    case 'supDF': return -.7;                                                     // band pulls the foot away
     case 'calfStraight': return .25 + .7*clamp(th/6, 0, 1);                      // body weight on the forefoot once the heels lift
     case 'calfBent': return .15 + .55*clamp(th/6, 0, 1);                          // the weight on the knees
     case 'bandDF': return -.8;                                                    // band pulls the foot down
@@ -1115,13 +1148,14 @@ function updateAppearance(time){
     G.label3d.visible = !open && showLabels && (!!sel || G.members.some(m => (m.peak || 0) > .18)); }
   const P = POSTURES[posture()], settled = state.settle <= 0;
   chair.visible = showBody && settled && !P.stand; towel.visible = settled && P.planted === 'heel';
-  kneeWeight.visible = settled && P.load === 'knees';
+  kneeWeight.visible = settled && P.load === 'knees'; plinth.visible = !!P.rot;
   scene.updateMatrixWorld(true);
-  band.visible = bandKnob.visible = settled && !!P.band;
-  loadArrow.visible = settled && !P.band;
-  if (P.band){
-    const fore = mirror.worldToLocal(root.localToWorld(new V3(.95, -.42, 0).applyMatrix4(mC)));
-    const anchor = new V3(...P.band); anchor.y += place.position.y;
+  const hasBand = !!(P.band || P.bandRoot);
+  band.visible = bandKnob.visible = settled && hasBand;
+  loadArrow.visible = settled && !hasBand;
+  if (hasBand){
+    const fore = mirror.worldToLocal(root.localToWorld(new V3(...(P.bandAt || [.95, -.42, 0])).applyMatrix4(mC)));
+    const anchor = P.bandRoot ? mirror.worldToLocal(root.localToWorld(new V3(...P.bandRoot))) : new V3(...P.band); if (!P.bandRoot) anchor.y += place.position.y;
     bandKnob.position.copy(anchor);
     band.position.copy(fore).add(anchor).multiplyScalar(.5); band.scale.y = fore.distanceTo(anchor);
     band.quaternion.setFromUnitVectors(new V3(0,1,0), anchor.clone().sub(fore).normalize());
@@ -1144,6 +1178,7 @@ function planted(P){
     const { C:Cm } = footMatrices(state.theta, 0), m0 = MTP[0].clone().applyMatrix4(footMatrices(0, 0).C), m = MTP[0].clone().applyMatrix4(Cm);
     return new V3(m0.x - m.x, FLOOR + .06 - m.y, 0);
   }
+  if (P.planted === 'bed') return new V3(0, BED + .9, 0);                         // lying: the back of the calf rests on the bed
   return new V3(0, TOWEL.y + .42 + .58, 0);
 }
 function stepMotion(dt){
@@ -1165,6 +1200,7 @@ function stepMotion(dt){
   const kp = 1 - Math.exp(-dt*(state.settle > 0 ? 3.2 : 20));
   state.pose.knee += (P.knee - state.pose.knee) * kp;
   const want = planted(P); place.position.lerp(want, kp);
+  place.rotation.z += ((P.rot || 0)*DEG - place.rotation.z) * kp;
   chair.position.y = place.position.y + KNEE.y - .62 - .18;                        // seat under the thighs
   towel.position.set(-.6, TOWEL.y, 0);
 }
@@ -1216,13 +1252,13 @@ renderer.domElement.addEventListener('pointerup', e => {
 let tween = null, homeT = new V3(), homeD = 14;
 const homeDir = () => { const d = POSTURES[posture()].dir; return new V3(d[0], d[1], d[2]*zs).normalize(); };
 function computeHome(){
-  const P = POSTURES[posture()], at = planted(P).clone().add(new V3(0, 0, 0));
-  const pts = [new V3(-.8, -.6, 0), new V3(1.6, -.6, 0), new V3(0, 3.2, 0), new V3(0, 1.2, MIDZ*2)].map(v => v.add(at));
+  const P = POSTURES[posture()], at = planted(P), r = (P.rot || 0)*DEG;
+  const pts = [new V3(-.8, -.6, 0), new V3(2.0, -.6, 0), new V3(0, r ? 4.4 : 3.2, 0), new V3(0, 1.2, MIDZ*2)].map(v => v.applyAxisAngle(new V3(0,0,1), r).add(at));
   const box = new THREE.Box3().setFromPoints(pts.map(v => { v.z *= zs; return v; }));
   box.getCenter(homeT);
   const size = box.getSize(new V3()), wide = innerWidth > 900;
   const need = Math.max(size.y, size.x / camera.aspect) / 2;
-  homeD = Math.max(9, need / Math.tan(camera.fov*DEG/2) * (wide ? 2.0 : 2.3)) * P.zoom;
+  homeD = Math.max(9, need / Math.tan(camera.fov*DEG/2) * (wide ? 2.0 : 2.3)) * (wide || !P.rot ? P.zoom : .7);
 }
 function flyHome(){ computeHome(); tween = { t:0, t0:controls.target.clone(), t1:homeT.clone(), d0:camera.position.distanceTo(controls.target), d1:homeD, dir:camera.position.clone().sub(controls.target).normalize(), dir1:homeDir() }; }
 function flyTo(target, dist, dur=.9){ tween = { t:0, dur, t0:controls.target.clone(), t1:target.clone(), d0:camera.position.distanceTo(controls.target), d1:dist, dir:camera.position.clone().sub(controls.target).normalize() }; }
@@ -1346,8 +1382,8 @@ function renderJoint(){
 const CH = { w:258, h:132, l:8, r:8, t:16, b:22 };
 const cx = th => { const [lo, hi] = rangeOf(); return CH.l + (th - lo) / (hi - lo) * (CH.w - CH.l - CH.r); };
 const cy = v => CH.t + (1 - clamp(v, -1, 1)) / 2 * (CH.h - CH.t - CH.b);
-const chartKeys = () => plane() === 'pf' ? [posture() === 'calfBent' ? 'calfBent' : 'calfStraight', 'bandDF'] : ['bandInv','bandEv'];
-const CHART_NAME = { calfStraight:'Calf raise', calfBent:'Bent-knee calf raise', bandDF:'Band dorsiflexion', bandInv:'Band inversion', bandEv:'Band eversion' };
+const chartKeys = () => plane() === 'pf' ? [POSTURE_OF.calf[state.pos.calf], POSTURE_OF.bandDF[state.pos.bandDF]] : ['bandInv','bandEv'];
+const CHART_NAME = { supPF:'Lying band plantarflexion', supDF:'Lying band dorsiflexion', calfStraight:'Calf raise', calfBent:'Bent-knee calf raise', bandDF:'Band dorsiflexion', bandInv:'Band inversion', bandEv:'Band eversion' };
 function drawChart(){
   const svg = $('echartSvg'); if (!svg || $('echart').hidden) return;
   const [lo, hi] = rangeOf(), cur = posture();
@@ -1470,8 +1506,10 @@ function syncSections(){
   const G = GROUP_BTN[plane()];
   $('grpAName').textContent = G.A[i]; $('grpASub').textContent = G.A[2 + i];
   $('grpBName').textContent = G.B[i]; $('grpBSub').textContent = G.B[2 + i];
-  $('kneeSec').hidden = state.ex !== 'calf';
-  $('hint').textContent = fore ? 'Use the slider or buttons: the forefoot stays on the floor.' : 'You can also drag the foot in the 3D view.';
+  const PB = POS_BTN[state.ex]; $('posSec').hidden = !PB;
+  if (PB) for (const k of ['lie','stand','sit']){ const id = 'pos' + k[0].toUpperCase() + k.slice(1), b = PB[k];
+    $(id).hidden = !b; if (b){ $(id + 'N').textContent = b[L ? 2 : 0]; $(id + 'S').textContent = b[L ? 3 : 1]; } $(id).setAttribute('aria-pressed', state.pos[state.ex] === k); }
+  $('hint').textContent = POSTURES[posture()].rot ? 'Lying on your back. You can also drag the foot in the 3D view.' : fore ? 'Use the slider or buttons: the forefoot stays on the floor.' : 'You can also drag the foot in the 3D view.';
   $('echart').hidden = state.mode !== 'learner';
   drawChart();
 }
@@ -1487,9 +1525,8 @@ $('grpA').onclick = () => { const ex = EX_OF[plane()][0]; if (state.ex !== ex) s
 $('grpB').onclick = () => { const ex = EX_OF[plane()][1]; if (state.ex !== ex) setExercise(ex); };
 $('mvPf').onclick = () => setMove('pf');
 $('mvInv').onclick = () => setMove('inv');
-function setKnee(k){ if (state.knee === k) return; state.knee = k; setPressed(['kneeStraight','kneeBent'], k === 'straight' ? 'kneeStraight' : 'kneeBent'); setExercise('calf'); }
-$('kneeStraight').onclick = () => setKnee('straight');
-$('kneeBent').onclick = () => setKnee('bent');
+function setPos(k){ if (state.pos[state.ex] === k) return; state.pos[state.ex] = k; setExercise(state.ex); }
+$('posLie').onclick = () => setPos('lie'); $('posStand').onclick = () => setPos('stand'); $('posSit').onclick = () => setPos('sit');
 $('zoomIn').onclick = () => zoom(.8); $('zoomOut').onclick = () => zoom(1.25);
 addEventListener('keydown', e => { if (e.target.closest('input')) return; if (e.key === '+' || e.key === '=') zoom(.8); else if (e.key === '-' || e.key === '_') zoom(1.25); });
 const TOGGLES = {
@@ -1528,7 +1565,7 @@ function resize(){
 }
 new ResizeObserver(() => { resize(); flyHome(); }).observe(stage);
 resize();
-state.pose.knee = POSTURES[posture()].knee; place.position.copy(planted(POSTURES[posture()]));
+state.pose.knee = POSTURES[posture()].knee; place.position.copy(planted(POSTURES[posture()])); place.rotation.z = (POSTURES[posture()].rot || 0)*DEG;
 computeHome(); camera.position.copy(homeT).addScaledVector(homeDir(), homeD); controls.target.copy(homeT);
 setMode('patient'); syncExPickers();
 if (reduceMotion){ state.goal = state.theta = 20; } else startExercise();
