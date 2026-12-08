@@ -597,8 +597,8 @@ const KNEE_BOX = {
 };
 const AXIS_BOX = {
   title:['Up and down vs in and out','Talocrural and subtalar axes'],
-  text:['The ankle joint works like a hinge for pointing the foot up and down. Turning the sole in and out happens around a slanted axis just below it, so the foot also twists a little.',
-        'The talocrural axis runs roughly through the malleoli, slightly oblique. The subtalar axis is inclined about 40° up from horizontal and 20° medial to the foot\'s long axis, so inversion is coupled with adduction and plantarflexion (supination), and eversion with abduction and dorsiflexion (pronation).'],
+  text:['The ankle joint works like a hinge for pointing the foot up and down. Turning the sole in and out happens around a slanted axis just below it, so the foot also twists a little. In the model, the heel tilts about half the angle shown and the front of the foot adds the rest.',
+        'The talocrural axis runs roughly through the malleoli, slightly oblique. The subtalar axis is inclined about 40° up from horizontal and 20° medial to the foot\'s long axis, so inversion is coupled with adduction and plantarflexion (supination), and eversion with abduction and dorsiflexion (pronation). The model simplifies this to show the frontal-plane tilt clearly: the angle shown is the sole\'s tilt, shared about half at the subtalar joint (heel) and half at the midtarsal joints, with a small amount of adduction/abduction.'],
 };
 
 const WORDS = {
@@ -809,6 +809,7 @@ const root = new THREE.Group(); place.add(root);
 const thighG = new THREE.Group(); thighG.position.copy(KNEE); root.add(thighG);
 const talusG = new THREE.Group(); talusG.matrixAutoUpdate = false; root.add(talusG);
 const footG = new THREE.Group(); footG.matrixAutoUpdate = false; root.add(footG);
+const foreG = new THREE.Group(); foreG.matrixAutoUpdate = false; root.add(foreG);    // navicular, cuboid and everything in front: adds the midtarsal joints
 const boneParts = [], footParts = [];
 function addBone(group, mesh, onFoot){ group.add(mesh); boneParts.push(mesh); if (onFoot) footParts.push(mesh); return mesh; }
 // lofted shapes: a smooth body along a curved path with oval cross-sections (a = the radius across the path's bend, b = sideways, along z)
@@ -851,12 +852,12 @@ addBone(talusG, loft([[.15, -.13, -.05], [.3, -.17, -.09], [.47, -.2, -.12]], [[
 // the rest of the foot (moves with the ankle and the subtalar joint)
 addBone(footG, loft([[-.72, -.38, .02], [-.5, -.36, .03], [-.2, -.37, .05], [.1, -.38, .1], [.4, -.37, .15]], [[0,.15,.13],[.15,.19,.15],[.45,.17,.16],[.8,.13,.13],[1,.11,.12]], boneMat, .12), true); // calcaneus
 addBone(footG, ellip([.02, -.3, -.17], [.12,.045,.08], boneMat), true);                       // sustentaculum tali
-addBone(footG, block([.53, -.25, -.11], [.1, .2, .26], [0, 0, -.15], boneMat), true);        // navicular
-addBone(footG, ellip([.52, -.31, -.25], [.06,.06,.05], boneMat), true);                      // navicular tuberosity
-addBone(footG, block([.52, -.38, .15], [.2, .15, .16], [0, 0, -.12], boneMat), true);        // cuboid
-addBone(footG, block([.67, -.3, -.2], [.16, .2, .1], [0, 0, -.18], boneMat), true);          // medial cuneiform
-addBone(footG, block([.64, -.25, -.085], [.12, .14, .085], [0, 0, -.18], boneMat), true);    // intermediate cuneiform
-addBone(footG, block([.66, -.28, .025], [.14, .15, .09], [0, 0, -.18], boneMat), true);      // lateral cuneiform
+addBone(foreG, block([.53, -.25, -.11], [.1, .2, .26], [0, 0, -.15], boneMat), true);        // navicular
+addBone(foreG, ellip([.52, -.31, -.25], [.06,.06,.05], boneMat), true);                      // navicular tuberosity
+addBone(foreG, block([.52, -.38, .15], [.2, .15, .16], [0, 0, -.12], boneMat), true);        // cuboid
+addBone(foreG, block([.67, -.3, -.2], [.16, .2, .1], [0, 0, -.18], boneMat), true);          // medial cuneiform
+addBone(foreG, block([.64, -.25, -.085], [.12, .14, .085], [0, 0, -.18], boneMat), true);    // intermediate cuneiform
+addBone(foreG, block([.66, -.28, .025], [.14, .15, .09], [0, 0, -.18], boneMat), true);      // lateral cuneiform
 const MTP = [];
 // metatarsals: base, slim shaft, rounded head; then the toes
 [[.76,-.33,-.2, 1.34,-.49,-.24, .085,.055,.08],
@@ -865,15 +866,15 @@ const MTP = [];
  [.63,-.34,.12, 1.27,-.5,.115, .058,.036,.054],
  [.62,-.41,.21, 1.17,-.51,.22, .065,.04,.054]].forEach(([x0,y0,z0, x1,y1,z1, rb, rs, rh], i) => {
   const mid = [(x0 + x1)/2, (y0 + y1)/2 + .03, (z0 + z1)/2];
-  addBone(footG, loft([[x0,y0,z0], mid, [x1,y1,z1]], [[0,rb,rb*.9],[.2,rs*1.15,rs],[.6,rs,rs],[.88,rh*.95,rh*.9],[1,rh,rh*.9]], boneMat, .1), true);
+  addBone(foreG, loft([[x0,y0,z0], mid, [x1,y1,z1]], [[0,rb,rb*.9],[.2,rs*1.15,rs],[.6,rs,rs],[.88,rh*.95,rh*.9],[1,rh,rh*.9]], boneMat, .1), true);
   MTP.push(new V3(x1, y1 - rh - .02, z1));
   const L = i ? [.17 - i*.015, .085, .075] : [.25, .19], r = i ? .036 : .055;
   let x = x1 + rh*.7, y = y1 - .01;
   L.forEach((len, k) => { const dy = -.025 - k*.01;
-    addBone(footG, loft([[x, y, z1], [x + len/2, y + dy/2 + .005, z1 + (i ? .005 : -.005)], [x + len, y + dy, z1 + (i ? .01 : -.01)]], [[0,r*1.15,r*1.1],[.5,r*.8,r*.85],[1,r*1.05,r]], boneMat, .2), true);
+    addBone(foreG, loft([[x, y, z1], [x + len/2, y + dy/2 + .005, z1 + (i ? .005 : -.005)], [x + len, y + dy, z1 + (i ? .01 : -.01)]], [[0,r*1.15,r*1.1],[.5,r*.8,r*.85],[1,r*1.05,r]], boneMat, .2), true);
     x += len - .012; y += dy; });
 });
-addBone(footG, ellip([.58, -.44, .3], [.08,.055,.06], boneMat), true);                       // fifth metatarsal tuberosity
+addBone(foreG, ellip([.58, -.44, .3], [.08,.055,.06], boneMat), true);                       // fifth metatarsal tuberosity
 const FOOT_SKIN = [[[-.78, -.36, .02], [-.4, -.31, .02], [.1, -.3, 0], [.75, -.34, -.02], [1.45, -.47, -.05], [2.0, -.53, -.07]],
                    [[0,.2,.18],[.12,.25,.22],[.38,.26,.3],[.62,.19,.43],[.86,.11,.45],[1,.07,.36]]];
 const footSkin = loft(...FOOT_SKIN, skinMat, .07); footG.add(footSkin); footParts.push(footSkin);
@@ -933,33 +934,56 @@ const POSTURES = {
   calfStraight:{ plane:'pf', group:'pos', knee:0, stand:1, planted:'fore', loop:[0, 40], load:'body', dir:[.25,.15,1], zoom:1 },
   calfBent:    { plane:'pf', group:'pos', knee:90, stand:0, planted:'fore', loop:[0, 40], load:'knees', dir:[.25,.2,1], zoom:1 },
   sitDF:       { plane:'pf', group:'neg', knee:90, stand:0, planted:'floor', loop:[0, -20], load:'foot', dir:[.25,.25,1], zoom:1 },
-  bandInv:     { plane:'inv', group:'pos', knee:90, stand:0, planted:'heel', loop:[-10, 25], band:[1.6, -.2, 3.6], dir:[.75,.45,.55], zoom:1 },
-  bandEv:      { plane:'inv', group:'neg', knee:90, stand:0, planted:'heel', loop:[15, -12], band:[1.6, -.2, -5], dir:[.75,.45,.55], zoom:1 },
+  bandInv:     { plane:'inv', group:'pos', knee:90, stand:0, planted:'heel', loop:[-10, 25], band:[1.6, -.2, 3.6], dir:[-.95,.12,.28], zoom:.9 },
+  bandEv:      { plane:'inv', group:'neg', knee:90, stand:0, planted:'heel', loop:[15, -12], band:[1.6, -.2, -5], dir:[-.95,.12,.28], zoom:.9 },
 };
 
 /* ------------------------------------------------------------------ kinematics */
 const _m1 = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _q = new THREE.Quaternion();
-// subtalar axis: through the talus and calcaneus, about 40° up from horizontal and 20° toward the inside of the foot
-const STA_P = new V3(-.15, -.3, 0), STA_D = new V3(Math.cos(40*DEG)*Math.cos(20*DEG), Math.sin(40*DEG), -Math.cos(40*DEG)*Math.sin(20*DEG)).normalize();
+// subtalar axis: anatomically about 40° up and 20° medial, which couples a lot of adduction with inversion. For teaching, the model uses a flatter
+// axis (12° up) so the sole's tilt reads clearly: at 30° shown, heel tilts ~15°, the sole 30°, the toes turn in ~10° (fitted numerically).
+const STA_P = new V3(-.15, -.3, 0), STA_D = new V3(Math.cos(12*DEG), Math.sin(12*DEG), 0).normalize();
 const INV_SIGN = 1;                                                              // set below so that + turns the sole inward
 const angleIn = pl => plane() === pl ? state.theta : state.otherPlane === pl ? state.other : 0;
+// midtarsal joints: a lengthwise axis through the talonavicular joint, 9° toward the inside of the foot
+const MT_P = new V3(.45, -.28, -.02), MT_D = new V3(Math.cos(9*DEG), 0, -Math.sin(9*DEG)).normalize();
+const SUB_SHARE = .51, MID_SHARE = .51;                                           // rotation at each joint per degree shown
+let mtSign = 1;
+const _m3 = new THREE.Matrix4();
+function midtarsal(inv){ return new THREE.Matrix4().makeTranslation(MT_P.x, MT_P.y, MT_P.z).multiply(_m3.makeRotationAxis(MT_D, inv*MID_SHARE*mtSign*DEG)).multiply(_m2.makeTranslation(-MT_P.x, -MT_P.y, -MT_P.z)); }
 function footMatrices(pf, inv){
   const T = new THREE.Matrix4().makeRotationZ(-pf*DEG);                           // plantarflexion turns the toes down
-  const S = new THREE.Matrix4().makeTranslation(STA_P.x, STA_P.y, STA_P.z).multiply(_m1.makeRotationAxis(STA_D, inv*invSign*DEG)).multiply(_m2.makeTranslation(-STA_P.x, -STA_P.y, -STA_P.z));
-  return { T, C:T.clone().multiply(S) };
+  const S = new THREE.Matrix4().makeTranslation(STA_P.x, STA_P.y, STA_P.z).multiply(_m1.makeRotationAxis(STA_D, inv*SUB_SHARE*invSign*DEG)).multiply(_m2.makeTranslation(-STA_P.x, -STA_P.y, -STA_P.z));
+  const C = T.clone().multiply(S);
+  return { T, C, F:C.clone().multiply(midtarsal(inv)) };
 }
 let invSign = INV_SIGN;
 { // + inversion: the sole faces inward (toward −z)
   const { C } = footMatrices(0, 15), n = new V3(0, -1, 0).transformDirection(C);
   if (n.z > 0) invSign = -1;
+  if (new V3(0, -1, 0).transformDirection(midtarsal(15)).z > 0) mtSign = -1;
 }
-let mT = new THREE.Matrix4(), mC = new THREE.Matrix4(), mK = new THREE.Matrix4();
+// the foot's skin bends between heel and forefoot as the midtarsal joints turn (its own copy, so the other foot is unaffected)
+let skinBase = null, skinInv = null;
+function bendFootSkin(inv){
+  if (skinInv !== null && Math.abs(inv - skinInv) < .05) return;
+  if (!skinBase){ footSkin.geometry = footSkin.geometry.clone(); skinBase = footSkin.geometry.attributes.position.array.slice(); }
+  skinInv = inv; const M = midtarsal(inv), a = footSkin.geometry.attributes.position.array, v = new V3(), w2 = new V3();
+  for (let i = 0; i < a.length; i += 3){
+    v.set(skinBase[i], skinBase[i+1], skinBase[i+2]); const t = clamp((v.x - .15) / .4, 0, 1), w = t*t*(3 - 2*t);
+    w2.copy(v).applyMatrix4(M); v.lerp(w2, w); a[i] = v.x; a[i+1] = v.y; a[i+2] = v.z;
+  }
+  footSkin.geometry.attributes.position.needsUpdate = true; footSkin.geometry.computeVertexNormals();
+}
+let mT = new THREE.Matrix4(), mC = new THREE.Matrix4(), mF = new THREE.Matrix4(), mK = new THREE.Matrix4();
 function legAngles(){ return { pf:angleIn('pf'), inv:angleIn('inv') }; }
 function updateKinematics(){
   const { pf, inv } = legAngles();
-  ({ T:mT, C:mC } = footMatrices(pf, inv));
+  ({ T:mT, C:mC, F:mF } = footMatrices(pf, inv));
   talusG.matrix.copy(mT); talusG.matrixWorldNeedsUpdate = true;
   footG.matrix.copy(mC); footG.matrixWorldNeedsUpdate = true;
+  foreG.matrix.copy(mF); foreG.matrixWorldNeedsUpdate = true;
+  bendFootSkin(inv);
   thighG.rotation.z = state.pose.knee*DEG;                                        // thigh turns backward from the knee as the knee bends
   mK = new THREE.Matrix4().makeTranslation(KNEE.x, KNEE.y, KNEE.z).multiply(_m1.makeRotationZ(state.pose.knee*DEG)).multiply(_m2.makeTranslation(-KNEE.x, -KNEE.y, -KNEE.z));
   // the upper body sits on the hip, upright, at the end of the thigh
@@ -976,7 +1000,7 @@ const SEGS = 64, RAD = 20;
 const muscleMeshes = [], TUBES = [];
 function resolve(p, out){
   out.set(p[1], p[2], p[3]);
-  if (p[0] === 'K') out.applyMatrix4(mK); else if (p[0] === 'T') out.applyMatrix4(mT); else if (p[0] === 'C') out.applyMatrix4(mC);
+  if (p[0] === 'K') out.applyMatrix4(mK); else if (p[0] === 'T') out.applyMatrix4(mT); else if (p[0] === 'C') out.applyMatrix4(p[1] >= .4 ? mF : mC);                // C points from the navicular forward ride on the forefoot
   return out;
 }
 for (const m of MUSCLES){
@@ -1154,7 +1178,7 @@ function updateAppearance(time){
   band.visible = bandKnob.visible = settled && hasBand;
   loadArrow.visible = settled && !hasBand;
   if (hasBand){
-    const fore = mirror.worldToLocal(root.localToWorld(new V3(...(P.bandAt || [.95, -.42, 0])).applyMatrix4(mC)));
+    const fore = mirror.worldToLocal(root.localToWorld(new V3(...(P.bandAt || [.95, -.42, 0])).applyMatrix4(mF)));
     const anchor = P.bandRoot ? mirror.worldToLocal(root.localToWorld(new V3(...P.bandRoot))) : new V3(...P.band); if (!P.bandRoot) anchor.y += place.position.y;
     bandKnob.position.copy(anchor);
     band.position.copy(fore).add(anchor).multiplyScalar(.5); band.scale.y = fore.distanceTo(anchor);
@@ -1164,7 +1188,7 @@ function updateAppearance(time){
     const k = new V3(); kneeWeight.position.set(.3, KNEE.y + .65, MIDZ);
     kneeWeight.getWorldPosition(k); loadArrow.position.copy(k).add(new V3(0, .9, 0)); loadArrow.setDirection(new V3(0,-1,0)); loadArrow.setLength(.9 + .5*state.demand, .24, .15);
   } else if (P.load === 'foot'){
-    const c = root.localToWorld(new V3(1.15, -.25, 0).applyMatrix4(mC)); loadArrow.position.copy(c).add(new V3(0, 1, 0)); loadArrow.setDirection(new V3(0,-1,0)); loadArrow.setLength(.75, .2, .13);
+    const c = root.localToWorld(new V3(1.15, -.25, 0).applyMatrix4(mF)); loadArrow.position.copy(c).add(new V3(0, 1, 0)); loadArrow.setDirection(new V3(0,-1,0)); loadArrow.setLength(.75, .2, .13);
   } else {
     const c = root.localToWorld(new V3(0, 6.6, MIDZ)); loadArrow.position.copy(c); loadArrow.setDirection(new V3(0,-1,0)); loadArrow.setLength(1.2 + .6*state.demand, .28, .18);
   }
@@ -1177,7 +1201,7 @@ const TOWEL = new V3(-.6, FLOOR + .42, 0);
 function planted(P){
   // where the root sits: forefoot on the floor (heel raise), or heel resting on the towel roll
   if (P.planted === 'fore'){
-    const { C:Cm } = footMatrices(state.theta, 0), m0 = MTP[0].clone().applyMatrix4(footMatrices(0, 0).C), m = MTP[0].clone().applyMatrix4(Cm);
+    const { F:Cm } = footMatrices(state.theta, 0), m0 = MTP[0].clone().applyMatrix4(footMatrices(0, 0).F), m = MTP[0].clone().applyMatrix4(Cm);
     return new V3(m0.x - m.x, FLOOR + .06 - m.y, 0);
   }
   if (P.planted === 'floor'){ const h = new V3(-.5, -.58, 0).applyMatrix4(footMatrices(Math.min(0, state.theta), 0).C); return new V3(0, FLOOR + .02 - h.y, 0); }
@@ -1258,7 +1282,8 @@ let tween = null, homeT = new V3(), homeD = 14;
 const homeDir = () => { const d = POSTURES[posture()].dir; return new V3(d[0], d[1], d[2]*zs).normalize(); };
 function computeHome(){
   const P = POSTURES[posture()], at = planted(P), r = (P.rot || 0)*DEG;
-  const pts = [new V3(-.8, -.6, 0), new V3(2.0, -.6, 0), new V3(0, r ? 4.4 : 3.2, 0), new V3(0, 1.2, MIDZ*2)].map(v => v.applyAxisAngle(new V3(0,0,1), r).add(at));
+  const pts = (P.plane === 'inv' ? [new V3(-1.25, -1.9, 0), new V3(1.2, -.6, 0), new V3(0, .9, 0), new V3(-.6, -.6, 1), new V3(-.6, -.6, -1)]
+    : [new V3(-.8, -.6, 0), new V3(2.0, -.6, 0), new V3(0, r ? 4.4 : 3.2, 0), new V3(0, 1.2, MIDZ*2)]).map(v => v.applyAxisAngle(new V3(0,0,1), r).add(at));
   const box = new THREE.Box3().setFromPoints(pts.map(v => { v.z *= zs; return v; }));
   box.getCenter(homeT);
   const size = box.getSize(new V3()), wide = innerWidth > 900;
