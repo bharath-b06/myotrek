@@ -50,6 +50,7 @@
           <a class="btn ghost small" id="waBtn" target="_blank" rel="noopener">WhatsApp</a>
           <a class="btn ghost small" id="mailBtn">Email</a>
           <a class="btn ghost small" id="previewBtn">Preview patient page</a>
+          <button class="btn ghost small" id="printBtn">Print handout</button>
           <button class="btn ghost small" id="newBtn">Start a new programme</button>
         </div>
         <p class="hintx">The patient opens the link on their phone, ticks off each session, and can send their progress back to you. Your draft is kept on this device.</p>
@@ -63,6 +64,7 @@
     </aside>
   </div>
 </div></main>
+<div id="handout" aria-hidden="true"></div>
 <script>
 const { EXERCISES, GROUPS, LADDERS, CRITERIA, TEMPLATES, encode, decode, byId, fromTemplate, esc } = window.MYO;
 const $ = id => document.getElementById(id);
@@ -134,7 +136,7 @@ function save(){
   store.set('myotrek-draft', P); store.set('myotrek-physio', { ph:P.ph, cl:P.cl });
   const url = link(), ok = P.x.length > 0;
   $('outLink').value = ok ? url : 'Add at least one exercise to get a link';
-  for (const id of ['copyBtn','shareBtn']) $(id).disabled = !ok;
+  for (const id of ['copyBtn','shareBtn','printBtn']) $(id).disabled = !ok;
   const msg = `${P.pt ? 'Hi ' + P.pt + ', here' : 'Here'} is your exercise programme${P.ph ? ' from ' + P.ph : ''}: ${url}`;
   $('waBtn').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
   $('mailBtn').href = `mailto:?subject=${encodeURIComponent(P.t || 'Your exercise programme')}&body=${encodeURIComponent(msg)}`;
@@ -155,6 +157,42 @@ $('newBtn').onclick = () => { if (!confirm('Start a new, empty programme? Your n
 $('copyBtn').onclick = async () => { try { await navigator.clipboard.writeText(link()); } catch { $('outLink').select(); document.execCommand('copy'); }
   $('copyBtn').textContent = 'Copied'; setTimeout(() => $('copyBtn').textContent = 'Copy link', 1500); };
 $('shareBtn').onclick = () => { if (navigator.share) navigator.share({ title:P.t || 'Exercise programme', url:link() }).catch(() => {}); else $('copyBtn').click(); };
+/* ------------------------------------------------------------------ printable handout: one A4 page, with a QR code to the programme */
+const dose = it => it.h ? `${it.s || 1} × hold for ${it.h} s` : [it.s ? `${it.s} set${it.s > 1 ? 's' : ''}` : '', it.r ? `${it.r} reps` : ''].filter(Boolean).join(' of ');
+let qrLib = null;
+function loadQR(){
+  return qrLib ||= new Promise((ok, no) => { const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; sc.onload = () => ok(window.qrcode); sc.onerror = no; document.head.append(sc); });
+}
+function qrSvg(qrcode, text){
+  const q = qrcode(0, 'L'); q.addData(text); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+  return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" role="img" aria-label="QR code for the programme link" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+$('printBtn').onclick = async () => {
+  const b = $('printBtn'); b.disabled = true; b.textContent = 'Preparing…';
+  let qr = '<p class="hnoqr">Open the link your physio sent you.</p>';
+  try { qr = qrSvg(await loadQR(), link()); } catch {}
+  const date = new Date().toLocaleDateString(undefined, { day:'numeric', month:'long', year:'numeric' });
+  $('handout').innerHTML = `<div class="hpage">
+    <header class="hhead"><div><span class="hkick">${esc([P.cl, P.ph && 'Physiotherapist: ' + P.ph].filter(Boolean).join(' · ') || 'Exercise programme')}</span>
+      <h1>${esc(P.t || 'Your exercise programme')}</h1>
+      <p>${P.pt ? `For <b>${esc(P.pt)}</b> · ` : ''}${esc(date)}</p>${P.n ? `<p class="hnote">${esc(P.n)}</p>` : ''}</div>
+      <figure class="hqr">${qr}<figcaption>Scan to open your programme, tick off sessions and watch each exercise in 3D.</figcaption></figure></header>
+    <ol class="hlist">${P.x.map(it => { const e = byId(it.e), nx = it.nx && byId(it.nx);
+      const extra = [it.l, it.tp && 'tempo ' + it.tp, it.rs && `rest ${it.rs} s`, it.f && `${it.f}× a week`].filter(Boolean).join(' · ');
+      return `<li><div class="hex"><h2>${esc(e.name)}</h2><p class="hdose"><b>${esc(dose(it))}</b>${extra ? ' · ' + esc(extra) : ''}</p></div>
+        <ol class="hsteps">${e.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+        <p class="hcue"><b>Remember:</b> ${esc(e.cues[0] || '')}${it.no ? ` · <b>Note:</b> ${esc(it.no)}` : ''}${nx ? ` · <b>Next step:</b> ${it.c ? esc(it.c) + ', move on to ' : ''}${esc(nx.name)}` : ''}</p></li>`; }).join('')}</ol>
+    <footer class="hfoot"><b>Stay safe.</b> Stop and contact your physiotherapist if you feel sharp or increasing pain, swelling, numbness or tingling. · Made with Myotrek</footer></div>`;
+  // shrink the text until it fits one A4 page (about 267 mm of height inside the margins)
+  const page = $('handout').firstElementChild, maxH = 267 * 96 / 25.4;
+  document.documentElement.classList.add('printing');
+  for (let pt = 10.5; pt >= 7.5; pt -= .25){ page.style.fontSize = pt + 'pt'; if (page.scrollHeight <= maxH) break; }
+  b.disabled = false; b.textContent = 'Print handout';
+  setTimeout(() => { print(); document.documentElement.classList.remove('printing'); }, 50);
+};
 $('search').oninput = () => { q = $('search').value; renderPicker(); };
 $('pfilters').innerHTML = `<button class="fchip" aria-pressed="true" data-f="all">All</button>` + Object.entries(GROUPS).map(([g, [n]]) => `<button class="fchip" aria-pressed="false" data-f="${g}">${n}</button>`).join('');
 $('pfilters').querySelectorAll('.fchip').forEach(b => b.onclick = () => { pf = b.dataset.f; $('pfilters').querySelectorAll('.fchip').forEach(x => x.setAttribute('aria-pressed', x === b)); renderPicker(); });

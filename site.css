@@ -302,3 +302,31 @@ tr.flagrow td,tr.flagrow th{background:color-mix(in srgb, var(--pain) 9%, transp
 /* calendar reminders (program.html) */
 #calForm{display:grid; gap:12px; margin-top:12px}
 .daypick{display:flex; flex-wrap:wrap; gap:6px; margin-top:4px}
+
+/* printable handout (builder.html): laid out in mm so it can be measured to fit one A4 page */
+#handout{display:none}
+.printing #handout{display:block; position:absolute; left:-9999px; top:0}
+.hpage{width:180mm; color:#111; background:#fff; font:10.5pt/1.4 var(--font-body)}
+.hhead{display:flex; gap:6mm; justify-content:space-between; align-items:flex-start; border-bottom:.4mm solid #0B6B70; padding-bottom:4mm; margin-bottom:4mm}
+.hhead h1{font:800 1.9em/1.1 var(--font-display); margin:1mm 0 1.5mm; color:#111}
+.hhead p{margin:0 0 1mm}
+.hkick{font-weight:700; font-size:.85em; letter-spacing:.06em; text-transform:uppercase; color:#0B6B70}
+.hnote{border-left:1mm solid #0B6B70; padding-left:2.5mm; margin-top:2mm!important}
+.hqr{margin:0; width:34mm; flex:none; text-align:center; font-size:.72em; color:#444}
+.hqr svg{width:34mm; height:34mm; display:block}
+.hnoqr{font-size:.9em}
+.hlist{margin:0; padding:0; list-style:none; counter-reset:hx}
+.hlist > li{counter-increment:hx; break-inside:avoid; padding:2.5mm 0; border-bottom:.2mm solid #ccc}
+.hex{display:flex; flex-wrap:wrap; align-items:baseline; gap:0 4mm}
+.hex h2{font:700 1.15em var(--font-display); margin:0}
+.hex h2::before{content:counter(hx) ". "}
+.hdose{margin:0; color:#222}
+.hsteps{margin:1mm 0 1mm 5mm; padding:0; columns:2; column-gap:8mm}
+.hsteps li{break-inside:avoid}
+.hcue{margin:0; font-size:.92em; color:#333}
+.hfoot{margin-top:4mm; font-size:.8em; color:#444}
+@media print{
+  @page{size:A4; margin:15mm}
+  .printing body > *:not(#handout){display:none!important}
+  .printing #handout{display:block; position:static}
+}
