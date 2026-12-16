@@ -121,7 +121,7 @@ a.brand{color:inherit; text-decoration:none}
 </head>
 <body>
 <div class="app">
-  <div id="stage"><div class="fade" id="fade"></div>
+  <div id="stage"><div class="loading" id="loading"></div><script src="loader.js"></script><div class="fade" id="fade"></div>
     <div class="zoom" role="group" aria-label="Zoom">
       <button class="iconbtn" id="zoomIn" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       <button class="iconbtn" id="zoomOut" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
@@ -146,7 +146,7 @@ a.brand{color:inherit; text-decoration:none}
 
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 }}
 </script>
@@ -507,6 +507,7 @@ new ResizeObserver(resize).observe(stage); resize(); resetView();
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
+  document.getElementById('loading')?.remove();                        // first frame drawn
   const dt = Math.min(clock.getDelta(), .05);
   stepLeave(dt); stepGlide(dt);
   if (!leaving) controls.update();

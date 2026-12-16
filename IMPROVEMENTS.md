@@ -83,7 +83,7 @@ Exercises for item 10:
 |---|------|--------|
 | 27 | Favicon, apple-touch-icon, og:title/og:description/og:image and twitter:card on every page; a dedicated preview image for program.html (shared on WhatsApp). | Done: logo icons (SVG, 32 px, Apple 180 px, 192/512), share cards in img/ (og-default.jpg with the 3D curl; og-program.jpg for programmes), og/twitter tags on every page |
 | 28 | Unique meta descriptions per joint/exercise page; a sitemap.xml. | Done: descriptions and titles per page (exercise and draft joint pages set theirs from the data); sitemap.xml with 28 pages; programme pages marked noindex. Submit the sitemap in Google Search Console (a robots.txt can't be used on a github.io project site) |
-| 29 | A loading state/skeleton for the 3D canvas; test on a low-end Android phone; lazy-load the 3D model below the fold on the homepage. | Picked |
+| 29 | A loading state/skeleton for the 3D canvas; test on a low-end Android phone; lazy-load the 3D model below the fold on the homepage. | Done: loading figure on every 3D page, a "still loading" note after 8 s and a "couldn't load / Try again" message; smaller three.js build; home page 3D loads after the page with a poster (button instead with Data Saver). Simulated slow phone: home page usable in under 1 s instead of 26 s |
 | 30 | Privacy-friendly analytics (GoatCounter or Plausible) and a "Send feedback" button. | Undecided |
 | 31 | Optional: a custom domain instead of github.io. | Later |
 
@@ -98,3 +98,4 @@ Exercises for item 10:
 - **My templates:** add exercises, tap **Save as my template** and give it a name. Start a new programme, then pick it under **My templates** in Start from: the exercises come back without the patient's name. **Delete** removes it.
 - **Reorder:** in the builder, drag an exercise by its ⠿ handle (mouse or finger). A dashed box shows where it will land. Or focus the handle and press ↑/↓. The new order is kept after a reload.
 - **Share preview:** once it's live, paste the site's home page link and a programme link into WhatsApp. They should show the two cards from img/. WhatsApp caches previews, so test with a fresh link.
+- **Slow phone:** open the home page on a phone with mobile data. Text appears at once; the figure poster shows, then the 3D model. On a 3D page, turn on aeroplane mode and reload: after a while "The 3D model couldn't load" appears with **Try again**.

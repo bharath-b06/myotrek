@@ -267,7 +267,7 @@ input[type=range]{width:100%; accent-color:var(--accent); margin:6px 0 2px}
 </head>
 <body>
 <div class="app">
-  <div id="stage"><div class="loading" id="loading">Loading 3D model…</div>
+  <div id="stage"><div class="loading" id="loading"></div><script src="loader.js"></script>
     <div class="viewtools">
       <div class="viewmenu">
         <button class="iconbtn" id="viewMenuBtn" aria-expanded="false" aria-controls="viewMenu" title="Show / hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
@@ -385,7 +385,7 @@ input[type=range]{width:100%; accent-color:var(--accent); margin:6px 0 2px}
 
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 }}
 </script>
