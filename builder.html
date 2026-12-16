@@ -31,7 +31,7 @@
         <div class="fgrid">
           <label class="fld wide">Title<input id="fTitle" placeholder="e.g. Elbow strengthening, weeks 1–4"></label>
           <label class="fld">Patient name <small>(optional)</small><input id="fPatient" placeholder="First name is enough"></label>
-          <label class="fld">Start from<select id="fTemplate"><option value="">Blank programme</option></select></label>
+          <div class="fld">Start from<div class="tplrow"><select id="fTemplate" aria-label="Start from"><option value="">Blank programme</option></select><button class="btn ghost small" id="tplDel" hidden>Delete</button></div></div>
           <label class="fld">Your name<input id="fPhysio" placeholder="Physiotherapist"></label>
           <label class="fld">Clinic<input id="fClinic" placeholder="Clinic or practice"></label>
           <label class="fld wide">Notes for the patient<textarea id="fNotes" rows="2" placeholder="e.g. Warm up for 5 minutes first. Stop if you feel sharp pain."></textarea></label>
@@ -51,6 +51,7 @@
           <a class="btn ghost small" id="mailBtn">Email</a>
           <a class="btn ghost small" id="previewBtn">Preview patient page</a>
           <button class="btn ghost small" id="printBtn">Print handout</button>
+          <button class="btn ghost small" id="tplSave">Save as my template</button>
           <button class="btn ghost small" id="newBtn">Start a new programme</button>
         </div>
         <p class="hintx">The patient opens the link on their phone, ticks off each session, and can send their progress back to you. Your draft is kept on this device.</p>
@@ -136,7 +137,7 @@ function save(){
   store.set('myotrek-draft', P); store.set('myotrek-physio', { ph:P.ph, cl:P.cl });
   const url = link(), ok = P.x.length > 0;
   $('outLink').value = ok ? url : 'Add at least one exercise to get a link';
-  for (const id of ['copyBtn','shareBtn','printBtn']) $(id).disabled = !ok;
+  for (const id of ['copyBtn','shareBtn','printBtn','tplSave']) $(id).disabled = !ok;
   const msg = `${P.pt ? 'Hi ' + P.pt + ', here' : 'Here'} is your exercise programme${P.ph ? ' from ' + P.ph : ''}: ${url}`;
   $('waBtn').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
   $('mailBtn').href = `mailto:?subject=${encodeURIComponent(P.t || 'Your exercise programme')}&body=${encodeURIComponent(msg)}`;
@@ -146,10 +147,34 @@ function save(){
 const FIELDS = [['fTitle','t'],['fPatient','pt'],['fPhysio','ph'],['fClinic','cl'],['fNotes','n']];
 function fillForm(){ for (const [id, k] of FIELDS) $(id).value = P[k] || ''; }
 for (const [id, k] of FIELDS) $(id).oninput = () => { P[k] = $(id).value; save(); };
-$('fTemplate').innerHTML += TEMPLATES.map(T => `<option value="${T.id}">${esc(T.title)}</option>`).join('');
+// built-in templates, plus the physio's own (saved on this device)
+const myTpls = () => store.get('myotrek-mytemplates') || [];
+const allTpls = () => [...TEMPLATES, ...myTpls()];
+function fillTemplates(sel = ''){
+  const mine = myTpls();
+  $('fTemplate').innerHTML = '<option value="">Blank programme</option>'
+    + `<optgroup label="Myotrek templates">${TEMPLATES.map(T => `<option value="${T.id}">${esc(T.title)}</option>`).join('')}</optgroup>`
+    + (mine.length ? `<optgroup label="My templates">${mine.map(T => `<option value="${T.id}">${esc(T.title)}</option>`).join('')}</optgroup>` : '');
+  $('fTemplate').value = sel; $('tplDel').hidden = !sel.startsWith('my-');
+}
+fillTemplates();
+$('tplSave').onclick = () => {
+  const name = prompt('Name for this template:', P.t || 'My programme'); if (!name || !name.trim()) return;
+  const mine = myTpls(), old = mine.find(T => T.title === name.trim());
+  if (old && !confirm(`Replace your template "${old.title}"?`)) return;
+  // keep the exercises, doses and notes, but not the patient's name
+  const T = { id:old ? old.id : 'my-' + Date.now().toString(36), title:name.trim(), note:P.n || '', items:P.x.map(it => ({ ...it })) };
+  store.set('myotrek-mytemplates', old ? mine.map(t => t === old ? T : t) : [...mine, T]);
+  fillTemplates(T.id); $('tplSave').textContent = 'Saved'; setTimeout(() => $('tplSave').textContent = 'Save as my template', 1500);
+};
+$('tplDel').onclick = () => {
+  const id = $('fTemplate').value, T = myTpls().find(t => t.id === id); if (!T || !confirm(`Delete your template "${T.title}"? Programmes already sent are not affected.`)) return;
+  store.set('myotrek-mytemplates', myTpls().filter(t => t.id !== id)); fillTemplates();
+};
 $('fTemplate').onchange = () => {
-  const T = TEMPLATES.find(t => t.id === $('fTemplate').value); if (!T) return;
-  if (P.x.length && !confirm('Replace the exercises in this programme with the template?')){ $('fTemplate').value = ''; return; }
+  $('tplDel').hidden = !$('fTemplate').value.startsWith('my-');
+  const T = allTpls().find(t => t.id === $('fTemplate').value); if (!T) return;
+  if (P.x.length && !confirm('Replace the exercises in this programme with the template?')){ $('fTemplate').value = ''; $('tplDel').hidden = true; return; }
   const keep = { pt:P.pt, ph:P.ph, cl:P.cl }; P = { ...fromTemplate(T), ...keep }; fillForm(); renderItems(); renderPicker(); save();
 };
 $('newBtn').onclick = () => { if (!confirm('Start a new, empty programme? Your name and clinic are kept.')) return;

@@ -330,3 +330,6 @@ tr.flagrow td,tr.flagrow th{background:color-mix(in srgb, var(--pain) 9%, transp
   .printing body > *:not(#handout){display:none!important}
   .printing #handout{display:block; position:static}
 }
+
+/* my templates (builder.html) */
+.tplrow{display:flex; gap:8px; align-items:center} .tplrow select{flex:1}
