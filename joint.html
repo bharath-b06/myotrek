@@ -3,7 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Myotrek joint</title>
+<title>Joint in 3D · Myotrek</title>
+<meta name="description" content="An early look at this joint in 3D: its muscles and movements. First draft, still being reviewed.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0B6B70">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Myotrek">
+<meta property="og:title" content="Joint in 3D">
+<meta property="og:description" content="An early look at this joint in 3D: its muscles and movements. First draft, still being reviewed.">
+<meta property="og:url" content="https://bharath-b06.github.io/myotrek/joint.html">
+<meta property="og:image" content="https://bharath-b06.github.io/myotrek/img/og-default.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Myotrek: a 3D arm with the biceps shortening during a curl">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@500&display=swap">
@@ -390,7 +405,11 @@ const JOINTS = {
 const params = new URLSearchParams(location.search);
 const JID = JOINTS[params.get('j')] ? params.get('j') : 'wrist', J = JOINTS[JID];
 const SIDE = J.paired ? (params.get('side') === 'left' ? 'left' : 'right') : null;
-document.title = `Myotrek ${J.name}`;
+document.title = `${J.name} in 3D (first draft) · Myotrek`;
+{ const d = `The ${J.name.toLowerCase()} in 3D: ${J.muscles ? J.muscles.slice(0, 3).map(m => m.name).join(', ') + ' and more, ' : ''}shown working through its movements. First draft, still being reviewed.`;
+  document.querySelector('meta[name="description"]').content = d; document.querySelector('meta[property="og:description"]').content = d;
+  document.querySelector('meta[property="og:title"]').content = J.name + ' in 3D';
+  document.querySelector('meta[property="og:url"]').content = 'https://bharath-b06.github.io/myotrek/joint.html?j=' + JID; }
 $('regionTxt').textContent = J.region; $('jointTxt').textContent = J.name; $('sideTxt').textContent = SIDE ? `(${SIDE})` : '';
 const EXK = Object.keys(J.exercises);
 const [MIN, MAX] = J.range;

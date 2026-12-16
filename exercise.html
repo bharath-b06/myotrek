@@ -1,5 +1,25 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Myotrek exercise</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Exercise in 3D · Myotrek</title>
+<meta name="description" content="Watch this exercise in 3D: which muscles shorten, lengthen and hold, how to do it, and the sets and reps to start with.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0B6B70">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Myotrek">
+<meta property="og:title" content="Exercise in 3D">
+<meta property="og:description" content="Watch this exercise in 3D: which muscles shorten, lengthen and hold, how to do it, and the sets and reps to start with.">
+<meta property="og:url" content="https://bharath-b06.github.io/myotrek/exercise.html">
+<meta property="og:image" content="https://bharath-b06.github.io/myotrek/img/og-default.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Myotrek: a 3D arm with the biceps shortening during a curl">
+<meta name="twitter:card" content="summary_large_image">
 <script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -280,6 +300,8 @@ input[type=range]{width:100%; accent-color:var(--accent); margin:6px 0 2px}
 .sidelink{font-size:12.5px; color:var(--accent); font-weight:700; text-decoration:none}
 </style>
 
+</head>
+<body>
 <div class="app">
   <div id="stage"><div class="loading" id="loading">Loading 3D model…</div>
     <button class="embedplay" id="embedPlay" aria-pressed="true"><svg id="embedIco" viewBox="0 0 24 24" fill="currentColor"></svg><span id="embedTxt">Pause</span></button>
@@ -1241,6 +1263,11 @@ function zoom(f){ const d = clamp((tween ? tween.d1 : camera.position.distanceTo
 /* ------------------------------------------------------------------ UI */
 const $ = id => document.getElementById(id);
 document.title = `${EX.name} · Myotrek`;
+// a description and share text for this exercise (search engines run the script)
+{ const d = `${EX.name} in 3D: ${EX.blurb} See which muscles work, how to do it, and sets and reps to start with.`;
+  document.querySelector('meta[name="description"]').content = d; document.querySelector('meta[property="og:description"]').content = d;
+  document.querySelector('meta[property="og:title"]').content = EX.name + ' in 3D';
+  document.querySelector('meta[property="og:url"]').content = 'https://bharath-b06.github.io/myotrek/exercise.html?e=' + EX.id; }
 $('crumbEx').textContent = EX.name; $('crumbGroup').textContent = GROUPS[EX.group][0]; $('sideTxt').textContent = `(${SIDE})`;
 $('exName').textContent = EX.name; $('exBlurb').textContent = EX.blurb;
 $('exChips').innerHTML = [EX.equip, EX.level].map(t => `<span class="chip">${t}</span>`).join('');
