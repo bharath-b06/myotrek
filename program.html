@@ -31,11 +31,20 @@
     <section id="session">
       <div class="bhrow"><h2 class="bh">Today's session</h2><span class="hintx">Tick each set as you finish it.</span></div>
       <ol class="pitems" id="pitems"></ol>
+      <div class="scores">
+        <div class="score" id="painBox"><div class="shead"><b>Pain</b><small>(optional) during or after today's session</small><output id="painOut">Not recorded</output></div>
+          <input type="range" id="pain" min="0" max="10" step="1" value="0" aria-label="Pain score, 0 no pain to 10 worst imaginable" aria-describedby="painOut">
+          <div class="sends"><span>0 no pain</span><button class="linkbtn" id="painClr" hidden>Clear</button><span>10 worst</span></div></div>
+        <div class="score" id="effBox"><div class="shead"><b>Effort</b><small>(optional) how hard it felt overall</small><output id="effOut">Not recorded</output></div>
+          <input type="range" id="eff" min="0" max="10" step="1" value="0" aria-label="Effort score, 0 rest to 10 maximal" aria-describedby="effOut">
+          <div class="sends"><span>0 rest</span><button class="linkbtn" id="effClr" hidden>Clear</button><span>10 maximal</span></div></div>
+      </div>
       <label class="fld wide" style="margin-top:14px">How did it go? <small>(optional, sent with your progress)</small><textarea id="sNote" rows="2" placeholder="e.g. Felt easy. A little sore after the push-ups."></textarea></label>
       <div class="tplbtns" style="margin-top:12px"><button class="btn primary" id="finishBtn">Finish today's session</button><span class="hintx" id="doneTxt"></span></div>
     </section>
     <section class="panelbox" id="historyBox">
       <h2 class="bh">Your progress</h2>
+      <figure class="pchart" id="pchart" hidden></figure>
       <ul class="hist" id="hist"></ul>
       <h3 class="bh2">Send your progress to your physio</h3>
       <p class="hintx">This creates a short summary and a link they can open. Nothing is sent until you choose how to send it.</p>
@@ -76,6 +85,38 @@ $('title').textContent = (P.pt ? P.pt + ': ' : '') + (P.t || 'Your exercise prog
 $('notes').textContent = P.n || ''; $('notes').hidden = !P.n;
 document.title = (P.t || 'Exercise programme') + ' · Myotrek';
 
+// pain and effort over the last 12 sessions (one 0–10 axis; a gap where a score wasn't recorded)
+function drawChart(fig, log){
+  const L = log.slice(-12), has = L.some(l => l.p != null || l.e != null);
+  fig.hidden = !has || L.length < 2; if (fig.hidden) return;
+  const W = 340, H = 160, l = 26, r = 52, t = 12, b = 26, n = L.length;
+  const X = i => l + (n === 1 ? 0 : i * (W - l - r) / (n - 1)), Y = v => t + (10 - v) * (H - t - b) / 10;
+  const path = k => { let d = '', up = false; L.forEach((s, i) => { if (s[k] == null){ up = false; return; } d += (up ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(s[k]).toFixed(1); up = true; }); return d; };
+  const lastOf = k => { for (let i = n - 1; i >= 0; i--) if (L[i][k] != null) return i; return -1; };
+  const series = [['p','Pain','var(--pain)'],['e','Effort','var(--effort)']].filter(([k]) => L.some(s => s[k] != null));
+  // end labels: keep them at least 12 px apart
+  const ends = series.map(([k, name, c]) => { const i = lastOf(k); return { name, c, x:X(i), y:Y(L[i][k]) }; });
+  if (ends.length === 2 && Math.abs(ends[0].y - ends[1].y) < 12){ const m = (ends[0].y + ends[1].y)/2, s = ends[0].y <= ends[1].y ? -1 : 1; ends[0].ly = m + s*6; ends[1].ly = m - s*6; }
+  fig.innerHTML = `<figcaption><b>Pain and effort</b><span class="lg">${series.map(([, name, c]) => `<span><i style="--c:${c}"></i>${name}</span>`).join('')}${series.some(([k]) => k === 'p') ? '<small>dashed line: pain 7</small>' : ''}</span></figcaption>
+  <div class="pcwrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pain and effort scores, 0 to 10, over the last ${n} sessions. The list below has each value.">
+    ${[0,5,10].map(v => `<line class="grid" x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
+    <line class="pk" x1="${l}" x2="${W - r}" y1="${Y(7)}" y2="${Y(7)}"/>
+    <text class="ax" x="${l}" y="${H - 6}">${fmtDate(L[0].d)}</text><text class="ax" x="${W - r}" y="${H - 6}" text-anchor="end">${fmtDate(L[n - 1].d)}</text>
+    ${series.map(([k, , c]) => `<path d="${path(k)}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${L.map((s, i) => s[k] == null ? '' : `<circle cx="${X(i)}" cy="${Y(s[k])}" r="4" fill="${c}" stroke="var(--panel)" stroke-width="2"/>`).join('')}`).join('')}
+    ${ends.map(e => `<text class="dl" x="${e.x + 8}" y="${(e.ly ?? e.y) + 4}">${e.name}</text>`).join('')}
+    <line class="xh" id="${fig.id}X" y1="${t}" y2="${H - b}" visibility="hidden"/>
+    ${L.map((s, i) => `<rect class="hit" data-i="${i}" x="${X(i) - (W - l - r)/(2*Math.max(1, n - 1))}" y="0" width="${(W - l - r)/Math.max(1, n - 1)}" height="${H}"/>`).join('')}
+  </svg><div class="ptip" hidden></div></div>`;
+  const tip = fig.querySelector('.ptip'), xh = fig.querySelector('.xh'), svg = fig.querySelector('svg');
+  fig.querySelectorAll('.hit').forEach(h => {
+    h.onpointerenter = () => { const i = +h.dataset.i, s = L[i], x = X(i);
+      xh.setAttribute('x1', x); xh.setAttribute('x2', x); xh.setAttribute('visibility', 'visible');
+      tip.innerHTML = `<b>${fmtDate(s.d)}</b>${series.map(([k, name, c]) => `<span><i style="--c:${c}"></i>${name} ${s[k] ?? '–'}${s[k] != null ? '/10' : ''}</span>`).join('')}`;
+      tip.hidden = false; const pct = x / W; tip.style.left = (pct * 100) + '%'; tip.style.transform = `translateX(${pct > .6 ? '-100%' : pct < .25 ? '0' : '-50%'})`; };
+  });
+  svg.onpointerleave = () => { tip.hidden = true; xh.setAttribute('visibility', 'hidden'); };
+}
 function renderSession(){
   $('pitems').innerHTML = P.x.map((it, i) => { const e = byId(it.e), nx = it.nx && byId(it.nx), done = S.cur[i] || 0;
     return `<li class="pitem">
@@ -97,7 +138,8 @@ function renderProgress(){
   $('weekTxt').textContent = `This week: ${thisWeek} of ${perWeek} session${perWeek > 1 ? 's' : ''}`;
   $('weekSub').textContent = S.log.length ? ` · ${S.log.length} in total` : ' · none yet';
   $('dots').innerHTML = Array.from({ length:perWeek }, (_, k) => `<i class="${k < thisWeek ? 'on' : ''}"></i>`).join('');
-  $('hist').innerHTML = S.log.slice().reverse().slice(0, 12).map(l => `<li><b>${fmtDate(l.d)}</b><span>${l.pc}% of sets</span>${l.m ? `<small>${esc(l.m)}</small>` : ''}</li>`).join('') || '<li class="hintx">Finish a session and it will show here.</li>';
+  $('hist').innerHTML = S.log.slice().reverse().slice(0, 12).map(l => `<li><b>${fmtDate(l.d)}</b><span>${l.pc}% of sets</span>${scoreTxt(l) ? `<span class="${l.p >= 7 ? 'hipain' : ''}">${scoreTxt(l)}</span>` : ''}${l.m ? `<small>${esc(l.m)}</small>` : ''}</li>`).join('') || '<li class="hintx">Finish a session and it will show here.</li>';
+  drawChart($('pchart'), S.log);
   const s = summary();
   $('pWa').href = 'https://wa.me/?text=' + encodeURIComponent(s.text);
   $('pMail').href = `mailto:?subject=${encodeURIComponent('My exercise progress')}&body=${encodeURIComponent(s.text)}`;
@@ -105,15 +147,29 @@ function renderProgress(){
 function summary(){
   const rep = { d:today(), log:S.log.slice(-30) };
   const url = new URL('program.html#p=' + hp.get('p') + '&r=' + encode(rep), location.href).href;   // never carries the preview flag
-  const lines = S.log.slice(-10).map(l => `${fmtDate(l.d)}: ${l.pc}% of sets${l.m ? ' (' + l.m + ')' : ''}`);
+  const lines = S.log.slice(-10).map(l => `${fmtDate(l.d)}: ${l.pc}% of sets${scoreTxt(l) ? ', ' + scoreTxt(l) : ''}${l.p >= 7 ? ' ⚠' : ''}${l.m ? ' (' + l.m + ')' : ''}`);
   const text = `${P.pt ? P.pt + "'s" : 'My'} progress on "${P.t || 'my exercise programme'}": ${S.log.length} session${S.log.length === 1 ? '' : 's'} done.\n${lines.join('\n')}\nDetails: ${url}`;
   return { text, url };
 }
+// pain (0–10 numeric rating) and effort (modified Borg CR10): both optional, untouched = not recorded
+const PAIN_W = v => v === 0 ? 'no pain' : v <= 3 ? 'mild' : v <= 6 ? 'moderate' : v <= 9 ? 'severe' : 'worst imaginable';
+const EFF_W = v => ['rest','very, very easy','easy','moderate','somewhat hard','hard','hard','very hard','very hard','very, very hard','maximal'][v];
+const SC = { pain:{ out:'painOut', clr:'painClr', w:PAIN_W, v:null }, eff:{ out:'effOut', clr:'effClr', w:EFF_W, v:null } };
+function showScore(k){ const o = SC[k], set = o.v !== null;
+  $(o.out).textContent = set ? `${o.v}/10 · ${o.w(o.v)}` : 'Not recorded'; $(o.clr).hidden = !set;
+  $(k).classList.toggle('unset', !set); $(k).setAttribute('aria-valuetext', set ? `${o.v} out of 10, ${o.w(o.v)}` : 'not recorded'); }
+for (const k of Object.keys(SC)){
+  $(k).oninput = () => { SC[k].v = +$(k).value; showScore(k); };
+  $(k).onpointerdown = () => { if (SC[k].v === null){ SC[k].v = +$(k).value; showScore(k); } };
+  $(SC[k].clr).onclick = () => { SC[k].v = null; $(k).value = 0; showScore(k); };
+  showScore(k);
+}
+const scoreTxt = l => [l.p != null && `pain ${l.p}/10`, l.e != null && `effort ${l.e}/10`].filter(Boolean).join(', ');
 $('finishBtn').onclick = () => {
   const total = P.x.reduce((s, it) => s + (it.s || 1), 0), done = P.x.reduce((s, it, i) => s + Math.min(it.s || 1, S.cur[i] || 0), 0);
   if (!done && !confirm('No sets are ticked. Save this session anyway?')) return;
-  S.log.push({ d:today(), s:P.x.map((it, i) => S.cur[i] || 0), pc:Math.round(done / total * 100), m:$('sNote').value.trim() || undefined });
-  S.cur = {}; $('sNote').value = ''; store.set(S); renderSession(); renderProgress();
+  S.log.push({ d:today(), s:P.x.map((it, i) => S.cur[i] || 0), pc:Math.round(done / total * 100), m:$('sNote').value.trim() || undefined, p:SC.pain.v ?? undefined, e:SC.eff.v ?? undefined });
+  S.cur = {}; $('sNote').value = ''; for (const k of Object.keys(SC)){ SC[k].v = null; $(k).value = 0; showScore(k); } store.set(S); renderSession(); renderProgress();
   $('doneTxt').textContent = 'Saved. Well done!';
 };
 $('pShare').onclick = () => { const s = summary(); if (navigator.share) navigator.share({ title:'My exercise progress', text:s.text }).catch(() => {}); else $('pCopy').click(); };
@@ -128,9 +184,11 @@ if (R && Array.isArray(R.log)){
   $('reportBox').innerHTML = `<section class="panelbox report"><span class="kicker">Progress report</span>
     <h2 class="bh">${sessions.length} session${sessions.length === 1 ? '' : 's'} logged${last ? ', last on ' + fmtDate(last.d) : ''}</h2>
     <p class="hintx">Sent by the patient on ${fmtDate(R.d)}. Sets completed per exercise:</p>
-    <div class="rtable"><table class="kvt"><thead><tr><th>Date</th>${P.x.map(it => `<th>${esc(byId(it.e).name)}<small>${it.s || 1} sets</small></th>`).join('')}<th>Note</th></tr></thead>
-    <tbody>${sessions.slice().reverse().map(l => `<tr><th>${fmtDate(l.d)}</th>${P.x.map((it, i) => `<td>${l.s?.[i] ?? 0}/${it.s || 1}</td>`).join('')}<td>${esc(l.m || '')}</td></tr>`).join('')}</tbody></table></div>
+    <div class="rtable"><table class="kvt"><thead><tr><th>Date</th>${P.x.map(it => `<th>${esc(byId(it.e).name)}<small>${it.s || 1} sets</small></th>`).join('')}<th>Pain<small>0–10</small></th><th>Effort<small>0–10</small></th><th>Note</th></tr></thead>
+    <tbody>${sessions.slice().reverse().map(l => `<tr class="${l.p >= 7 ? 'flagrow' : ''}"><th>${fmtDate(l.d)}</th>${P.x.map((it, i) => `<td>${l.s?.[i] ?? 0}/${it.s || 1}</td>`).join('')}<td class="${l.p >= 7 ? 'hipain' : ''}">${l.p != null ? (l.p >= 7 ? '⚠ ' : '') + l.p : '–'}</td><td>${l.e ?? '–'}</td><td>${esc(l.m || '')}</td></tr>`).join('')}</tbody></table></div>
+    ${sessions.some(l => l.p >= 7) ? '<p class="hintx"><span class="hipain">⚠ Pain 7/10 or more</span> is highlighted.</p>' : ''}<figure class="pchart" id="rchart" hidden></figure>
     <div class="tplbtns"><a class="btn primary small" href="builder.html#p=${hp.get('p')}">Adjust this programme</a></div></section>`;
+  drawChart($('rchart'), sessions);
   const wk = weekStart(R.d), n = sessions.filter(l => weekStart(l.d) === wk).length;
   $('weekTxt').textContent = `Week of the report: ${n} of ${perWeek} sessions`; $('weekSub').textContent = '';
   $('dots').innerHTML = Array.from({ length:perWeek }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('');

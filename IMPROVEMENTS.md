@@ -59,7 +59,7 @@ Exercises for item 10:
 ## P2: Patient programme page (program.html)
 | # | Item | Status |
 |---|------|--------|
-| 17 | Per session: optional pain score (0–10) and effort score (RPE), included in the summary sent to the physio. A pain-over-time chart in "Your progress". | Picked |
+| 17 | Per session: optional pain score (0–10) and effort score (RPE), included in the summary sent to the physio. A pain-over-time chart in "Your progress". | Done: pain 0–10 and effort (modified Borg CR10) sliders, both optional; in the summary and report, pain ≥7 flagged; pain and effort chart in progress and report |
 | 18 | A rest timer that starts after ticking a set (uses Rest (s)). A countdown for exercises with a hold time. | Picked |
 | 19 | "Show me how" plays the 3D loop inline instead of navigating away. | Picked |
 | 20 | Reminders: "Add to calendar" (.ics) for the weekly sessions. | Picked |
@@ -90,3 +90,4 @@ Exercises for item 10:
 ## Manual tests
 - **Builder add and save:** open builder.html with an empty programme ("New programme"). Tap **Add** on two exercises; both appear in the list. Reload the page; both are still there.
 - **Builder preview:** add an exercise, tap **Preview patient page**. It opens in the same tab with a teal Preview bar. Tick a set and finish; nothing is saved. Tap **← Back to editing**; the builder shows the same exercises.
+- **Pain and effort:** on a programme, set pain 8 and effort 6, then finish. The scores reset to "Not recorded". Progress shows "pain 8/10, effort 6/10" in bold, and the chart appears after 2 sessions with scores. The WhatsApp text ends the line with ⚠. Open the Details link: the row is highlighted and has Pain/Effort columns.
