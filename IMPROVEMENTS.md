@@ -70,7 +70,7 @@ Exercises for item 10:
 |---|------|--------|
 | 22 | Printable handout: one page per programme, with exercise steps, dose and a QR code linking to the programme. | Done: "Print handout" in the builder: header, notes, QR code, each exercise's dose, steps and key cue; text shrinks to fit A4 (long programmes run to page 2) |
 | 23 | "Save as my template" (localStorage), duplicate a programme, optional clinic logo/colour. | Done: "Save as my template" only (saved on this device, under "My templates" in Start from, with Delete). Duplicate and logo/colour: not wanted for now |
-| 24 | Drag to reorder exercises, alongside the ↑/↓ buttons. | Picked |
+| 24 | Drag to reorder exercises, alongside the ↑/↓ buttons. | Done: grip handle works with mouse and touch, the arrow keys move a focused handle, ↑/↓ kept |
 
 ## P3: Students
 | # | Item | Status |
@@ -96,3 +96,4 @@ Exercises for item 10:
 - **Calendar:** on a programme, tap **Add to calendar…**. The days are pre-picked (3× a week → Mon/Wed/Fri). Pick a time and download. Open the .ics on a phone: the event repeats weekly for 6 weeks with the programme link.
 - **Handout:** in the builder, add 4 exercises and tap **Print handout**. The print preview is one A4 page with a QR code; scanning it opens the programme.
 - **My templates:** add exercises, tap **Save as my template** and give it a name. Start a new programme, then pick it under **My templates** in Start from: the exercises come back without the patient's name. **Delete** removes it.
+- **Reorder:** in the builder, drag an exercise by its ⠿ handle (mouse or finger). A dashed box shows where it will land. Or focus the handle and press ↑/↓. The new order is kept after a reload.

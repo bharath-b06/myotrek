@@ -84,9 +84,9 @@ function renderItems(){
   $('items').innerHTML = P.x.map((it, i) => { const e = byId(it.e), nx = harder(it.e), L = e.ladder && LADDERS[e.ladder];
     const crit = it.c && !CRITERIA.includes(it.c) ? '__custom' : (it.c || '');
     return `<li class="item" data-i="${i}">
-      <div class="ihead"><b>${esc(e.name)}</b>${L && L.steps.length > 1 ? `<span class="ladtag">${esc(L.name)} · step ${e.step + 1}/${L.steps.length}</span>` : ''}
+      <div class="ihead"><button class="grip" data-grip="${i}" aria-label="Drag to reorder ${esc(e.name)} (or use the arrow keys)" title="Drag to reorder"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button><b>${esc(e.name)}</b>${L && L.steps.length > 1 ? `<span class="ladtag">${esc(L.name)} · step ${e.step + 1}/${L.steps.length}</span>` : ''}
         <span class="iacts"><a href="exercise.html?e=${e.id}" target="_blank" rel="noopener" title="View in 3D">3D</a>
-        <button data-a="up" title="Move up" ${i ? '' : 'disabled'}>↑</button><button data-a="down" title="Move down" ${i < P.x.length - 1 ? '' : 'disabled'}>↓</button><button data-a="del" title="Remove">✕</button></span></div>
+        <button data-a="up" title="Move up" aria-label="Move ${esc(e.name)} up" ${i ? '' : 'disabled'}>↑</button><button data-a="down" title="Move down" aria-label="Move ${esc(e.name)} down" ${i < P.x.length - 1 ? '' : 'disabled'}>↓</button><button data-a="del" title="Remove" aria-label="Remove ${esc(e.name)}">✕</button></span></div>
       <div class="dose">
         <label>Sets<input type="number" min="1" max="10" data-k="s" value="${it.s ?? ''}"></label>
         <label><select data-k="mode" aria-label="Reps or hold"><option value="r" ${it.h ? '' : 'selected'}>Reps</option><option value="h" ${it.h ? 'selected' : ''}>Hold (s)</option></select>
@@ -122,6 +122,41 @@ function renderItems(){
     });
   });
 }
+/* ------------------------------------------------------------------ drag to reorder (mouse and touch), by the grip handle */
+function moveItem(from, to){
+  if (to < 0 || to >= P.x.length || to === from) return;
+  const [it] = P.x.splice(from, 1); P.x.splice(to, 0, it); renderItems(); save();
+  $('items').querySelector(`[data-grip="${to}"]`)?.focus();
+}
+$('items').addEventListener('keydown', e => {
+  const g = e.target.closest('[data-grip]'); if (!g) return;
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown'){ e.preventDefault(); moveItem(+g.dataset.grip, +g.dataset.grip + (e.key === 'ArrowUp' ? -1 : 1)); }
+});
+$('items').addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-grip]'); if (!g || e.button > 0) return;
+  e.preventDefault();
+  const li = g.closest('.item'), list = $('items'), from = +li.dataset.i, y0 = e.clientY;
+  const ph = document.createElement('li'); ph.className = 'dropph'; ph.style.height = li.offsetHeight + 'px';
+  const r = li.getBoundingClientRect();
+  li.classList.add('dragging'); li.style.width = r.width + 'px'; li.style.top = r.top + 'px'; li.style.left = r.left + 'px';
+  li.after(ph); g.setPointerCapture(e.pointerId);
+  const move = ev => {
+    li.style.transform = `translateY(${ev.clientY - y0}px)`;
+    // put the placeholder where the middle of the dragged card is
+    const mid = r.top + r.height/2 + ev.clientY - y0;
+    const others = [...list.children].filter(c => c !== li && c !== ph);
+    const before = others.find(c => { const b = c.getBoundingClientRect(); return mid < b.top + b.height/2; });
+    before ? list.insertBefore(ph, before) : list.append(ph);
+    if (ev.clientY < 60) scrollBy(0, -12); else if (ev.clientY > innerHeight - 60) scrollBy(0, 12);
+  };
+  const up = () => {
+    g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+    const to = [...list.children].filter(c => c !== li).indexOf(ph);
+    ph.remove(); li.classList.remove('dragging'); li.style.cssText = '';
+    if (to !== from) moveItem(from, to); else renderItems();
+  };
+  g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+});
 function renderPicker(){
   const used = new Set(P.x.map(it => it.e)), qq = q.toLowerCase();
   const list = EXERCISES.filter(e => (pf === 'all' || e.group === pf) && (!qq || (e.name + ' ' + e.target.join(' ') + ' ' + e.equip).toLowerCase().includes(qq)));

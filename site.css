@@ -333,3 +333,11 @@ tr.flagrow td,tr.flagrow th{background:color-mix(in srgb, var(--pain) 9%, transp
 
 /* my templates (builder.html) */
 .tplrow{display:flex; gap:8px; align-items:center} .tplrow select{flex:1}
+
+/* drag to reorder (builder.html) */
+.grip{border:0; background:none; color:var(--fg-3); cursor:grab; padding:4px 2px; margin:-4px 2px -4px -6px; touch-action:none; border-radius:6px; display:inline-grid; place-items:center}
+.grip svg{width:18px; height:18px}
+.grip:hover{color:var(--fg)} .grip:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+.item.dragging{position:fixed; z-index:50; box-shadow:var(--shadow); cursor:grabbing; pointer-events:none; background:var(--panel)}
+.item.dragging .grip{pointer-events:auto}
+.dropph{list-style:none; border:2px dashed var(--accent); border-radius:14px; background:var(--accent-soft); box-sizing:border-box}
