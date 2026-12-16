@@ -235,7 +235,7 @@ details p,details li{font-size:14.5px; color:var(--fg-2)}
   .fgrid{grid-template-columns:1fr}
 }
 @media print{
-  .nav,footer,.scores,.previewbar,#historyBox .tplbtns,.setbtn,details summary,.pitem .ihead .btn,#finishBtn,#sNote,.fld,.tplbtns{display:none!important}
+  .nav,footer,.scores,.tslot,#soundBtn,.previewbar,#historyBox .tplbtns,.setbtn,details summary,.pitem .ihead .btn,#finishBtn,#sNote,.fld,.tplbtns{display:none!important}
   body{background:#fff; color:#000} .pitem,.panelbox,.weekbar{border-color:#ccc; break-inside:avoid}
 }
 
@@ -276,3 +276,18 @@ tr.flagrow td,tr.flagrow th{background:color-mix(in srgb, var(--pain) 9%, transp
 .pchart .lg small{color:var(--fg-3); font-size:12px}
 .ptip[hidden]{display:none}
 .kvt td.hipain{white-space:nowrap}
+
+/* rest and hold timers (program.html) */
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.bhrow .chip,#soundBtn{margin-left:auto; border:1px solid var(--line); background:var(--bg-2); color:var(--fg-2); border-radius:999px; padding:4px 11px; font:700 12.5px var(--font-body); cursor:pointer}
+#soundBtn[aria-pressed="false"]{color:var(--fg-3); text-decoration:line-through}
+.holdbtn{align-self:center}
+.tslot:empty{display:none}
+.tbar{position:relative; overflow:hidden; display:flex; align-items:center; gap:10px; margin-top:10px; padding:10px 14px; border-radius:12px; background:var(--accent-soft); color:var(--fg); font-size:15px}
+.tbar .tfill{position:absolute; inset:0; background:color-mix(in srgb, var(--accent) 22%, transparent); transform-origin:left; transform:scaleX(0); transition:transform .2s linear}
+.tbar .tlab,.tbar .tskip{position:relative}
+.tbar .tlab b{font:700 18px var(--font-mono); margin-left:4px}
+.tbar .tskip{margin-left:auto; font-size:13.5px}
+.tbar.hold{background:color-mix(in srgb, var(--iso) 18%, var(--panel))} .tbar.hold .tfill{background:color-mix(in srgb, var(--iso) 30%, transparent)}
+.tbar.over{background:var(--accent); color:var(--accent-fg)} .tbar.over .tskip{color:var(--accent-fg)}
+@media (prefers-reduced-motion: reduce){ .tbar .tfill{transition:none} }

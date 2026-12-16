@@ -29,7 +29,8 @@
     </section>
     <div id="reportBox" hidden></div>
     <section id="session">
-      <div class="bhrow"><h2 class="bh">Today's session</h2><span class="hintx">Tick each set as you finish it.</span></div>
+      <div class="bhrow"><h2 class="bh">Today's session</h2><span class="hintx">Tick each set as you finish it.</span><button class="chip" id="soundBtn" aria-pressed="true">Sound on</button></div>
+      <div class="sr-only" id="tAnnounce" aria-live="polite"></div>
       <ol class="pitems" id="pitems"></ol>
       <div class="scores">
         <div class="score" id="painBox"><div class="shead"><b>Pain</b><small>(optional) during or after today's session</small><output id="painOut">Not recorded</output></div>
@@ -117,6 +118,58 @@ function drawChart(fig, log){
   });
   svg.onpointerleave = () => { tip.hidden = true; xh.setAttribute('visibility', 'hidden'); };
 }
+/* ------------------------------------------------------------------ timers: rest between sets, and hold countdowns (one at a time) */
+let T = null, tInt = 0, actx = null;
+let sound = true; try { sound = localStorage.getItem('myotrek-sound') !== 'off'; } catch {}
+function syncSound(){ $('soundBtn').setAttribute('aria-pressed', sound); $('soundBtn').textContent = sound ? 'Sound on' : 'Sound off'; }
+$('soundBtn').onclick = () => { sound = !sound; try { localStorage.setItem('myotrek-sound', sound ? 'on' : 'off'); } catch {} syncSound(); if (sound) beep(.08, 880); };
+syncSound();
+function beep(len = .25, f = 880){
+  try { navigator.vibrate?.(len > .2 ? [200, 80, 200] : 60); } catch {}
+  if (!sound) return;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + len + .05); } catch {}
+}
+const say = t => { $('tAnnounce').textContent = ''; setTimeout(() => $('tAnnounce').textContent = t, 50); };
+const mmss = sec => `${Math.floor(sec / 60)}:${String(Math.max(0, sec) % 60).padStart(2, '0')}`;
+function startTimer(kind, i, dur, then){
+  if (actx?.state === 'suspended') actx.resume();
+  T = { kind, i, dur, end:Date.now() + dur*1000, then }; clearInterval(tInt); tInt = setInterval(tick, 200); drawTimer();
+}
+function stopTimer(){ T = null; clearInterval(tInt); document.querySelectorAll('.tslot').forEach(el => el.innerHTML = ''); }
+function afterSet(i){                                   // rest between sets, if there is another set to do
+  const it = P.x[i];
+  if (it.rs && (S.cur[i] || 0) < (it.s || 1)) startTimer('rest', i, it.rs, () => { beep(.4, 660); say('Rest over. Next set.'); T = { kind:'over', i, end:Date.now() + 4000 }; });
+  else if (T && T.i === i) stopTimer();
+}
+function startHold(i){
+  document.querySelectorAll(`.holdbtn[data-i="${i}"]`).forEach(b => b.disabled = true);      // until this hold ends or is stopped
+  if (actx?.state === 'suspended') actx.resume();
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+  startTimer('ready', i, 3, () => { beep(.12, 990); say('Hold.');
+    startTimer('hold', i, P.x[i].h, () => { beep(.4, 660); say('Done. Set ticked.');
+      S.cur[i] = Math.min(P.x[i].s || 1, (S.cur[i] || 0) + 1); store.set(S); T = null; afterSet(i); renderSession(); }); });
+}
+function tick(){
+  if (!T) return clearInterval(tInt);
+  const left = (T.end - Date.now()) / 1000;
+  if (left <= 0){ const f = T.then; if (f){ T.then = null; f(); } else if (T.kind === 'over') return stopTimer(); }
+  if (T && T.kind === 'ready' && left > 0 && Math.ceil(left) !== T.last){ T.last = Math.ceil(left); if (T.last < 3) beep(.06, 700); }
+  drawTimer();
+}
+function drawTimer(){
+  document.querySelectorAll('.tslot').forEach(el => { if (!T || +el.id.slice(2) !== T.i) el.innerHTML = ''; });
+  if (!T) return;
+  const el = $('ts' + T.i); if (!el) return;
+  const left = Math.max(0, Math.ceil((T.end - Date.now()) / 1000)), frac = T.dur ? Math.min(1, 1 - (T.end - Date.now()) / (T.dur*1000)) : 1;
+  const label = T.kind === 'rest' ? `Rest <b>${mmss(left)}</b>` : T.kind === 'ready' ? `Get ready… <b>${left}</b>` : T.kind === 'hold' ? `Hold <b>${mmss(left)}</b>` : '<b>Rest over: next set</b>';
+  if (!el.firstChild || el.firstChild.dataset.kind !== T.kind)
+    el.innerHTML = `<div class="tbar ${T.kind}" data-kind="${T.kind}" role="timer"><span class="tfill"></span><span class="tlab"></span><button class="linkbtn tskip">${T.kind === 'rest' ? 'Skip rest' : T.kind === 'over' ? 'OK' : 'Stop'}</button></div>`;
+  el.querySelector('.tlab').innerHTML = label;
+  el.querySelector('.tfill').style.transform = `scaleX(${T.kind === 'over' ? 1 : frac})`;
+  el.querySelector('.tskip').onclick = () => { stopTimer(); renderSession(); };
+}
 function renderSession(){
   $('pitems').innerHTML = P.x.map((it, i) => { const e = byId(it.e), nx = it.nx && byId(it.nx), done = S.cur[i] || 0;
     return `<li class="pitem">
@@ -124,12 +177,17 @@ function renderSession(){
       <p class="rx">${esc(dose(it))}${it.l ? ' · ' + esc(it.l) : ''}${it.rs ? ` · rest ${it.rs} s between sets` : ''}${it.f ? ` · ${it.f}× a week` : ''}</p>
       ${it.tp ? `<p class="rx2">Speed ${esc(it.tp)}: seconds lowering – pause – lifting</p>` : ''}
       ${it.no ? `<p class="rx2"><b>Note:</b> ${esc(it.no)}</p>` : ''}
-      <div class="sets">${Array.from({ length:it.s || 1 }, (_, k) => `<button class="setbtn" data-i="${i}" data-k="${k + 1}" aria-pressed="${k < done}">Set ${k + 1}</button>`).join('')}</div>
+      <div class="sets">${Array.from({ length:it.s || 1 }, (_, k) => `<button class="setbtn" data-i="${i}" data-k="${k + 1}" aria-pressed="${k < done}">Set ${k + 1}</button>`).join('')}${it.h && done < (it.s || 1) ? `<button class="btn primary small holdbtn" data-i="${i}">Start hold, set ${done + 1}</button>` : ''}</div>
+      <div class="tslot" id="ts${i}"></div>
       <details><summary>How to do it</summary><p>${esc(e.start)}</p><ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><p class="rx2"><b>Remember:</b> ${e.cues.map(esc).join(' · ')}</p></details>
       ${nx ? `<div class="nextup"><b>Next step:</b> ${it.c ? esc(it.c) + ', move on to' : 'when your physio says so, move on to'} <a href="exercise.html?e=${nx.id}" target="_blank" rel="noopener">${esc(nx.name)}</a>.</div>` : ''}
     </li>`; }).join('');
   $('pitems').querySelectorAll('.setbtn').forEach(b => b.onclick = () => {
-    const i = +b.dataset.i, k = +b.dataset.k; S.cur[i] = (S.cur[i] || 0) >= k ? k - 1 : k; store.set(S); renderSession(); });
+    const i = +b.dataset.i, k = +b.dataset.k, was = S.cur[i] || 0; S.cur[i] = was >= k ? k - 1 : k; store.set(S);
+    if (S.cur[i] > was) afterSet(i); else if (T && T.i === i) stopTimer();
+    renderSession(); });
+  $('pitems').querySelectorAll('.holdbtn').forEach(b => b.onclick = () => startHold(+b.dataset.i));
+  drawTimer();
   const total = P.x.reduce((s, it) => s + (it.s || 1), 0), done = P.x.reduce((s, it, i) => s + Math.min(it.s || 1, S.cur[i] || 0), 0);
   $('doneTxt').textContent = `${done} of ${total} sets ticked`;
 }
@@ -169,7 +227,7 @@ $('finishBtn').onclick = () => {
   const total = P.x.reduce((s, it) => s + (it.s || 1), 0), done = P.x.reduce((s, it, i) => s + Math.min(it.s || 1, S.cur[i] || 0), 0);
   if (!done && !confirm('No sets are ticked. Save this session anyway?')) return;
   S.log.push({ d:today(), s:P.x.map((it, i) => S.cur[i] || 0), pc:Math.round(done / total * 100), m:$('sNote').value.trim() || undefined, p:SC.pain.v ?? undefined, e:SC.eff.v ?? undefined });
-  S.cur = {}; $('sNote').value = ''; for (const k of Object.keys(SC)){ SC[k].v = null; $(k).value = 0; showScore(k); } store.set(S); renderSession(); renderProgress();
+  stopTimer(); S.cur = {}; $('sNote').value = ''; for (const k of Object.keys(SC)){ SC[k].v = null; $(k).value = 0; showScore(k); } store.set(S); renderSession(); renderProgress();
   $('doneTxt').textContent = 'Saved. Well done!';
 };
 $('pShare').onclick = () => { const s = summary(); if (navigator.share) navigator.share({ title:'My exercise progress', text:s.text }).catch(() => {}); else $('pCopy').click(); };
