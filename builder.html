@@ -125,7 +125,8 @@ function renderPicker(){
   $('picker').innerHTML = list.map(e => `<li><div><b>${esc(e.name)}</b><small>${esc(e.target.slice(0, 2).join(', '))} · ${e.level}</small></div>
     <button class="btn ${used.has(e.id) ? 'ghost' : 'primary'} small" data-add="${e.id}">${used.has(e.id) ? 'Add again' : 'Add'}</button></li>`).join('') || '<li class="hintx">No matches.</li>';
   $('picker').querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const nx = harder(b.dataset.add)[0];
-    P.x.push({ e:b.dataset.add, ...DEF, ...(nx ? { nx:nx.id, c:CRITERIA[0] } : {}) });          // suggest the next step on the ladder renderItems(); renderPicker(); save();
+    P.x.push({ e:b.dataset.add, ...DEF, ...(nx ? { nx:nx.id, c:CRITERIA[0] } : {}) });          // suggest the next step on the ladder
+    renderItems(); renderPicker(); save();
     $('items').lastElementChild?.scrollIntoView({ behavior:'smooth', block:'nearest' }); });
 }
 function link(){ return new URL('program.html#p=' + encode(P), location.href).href; }

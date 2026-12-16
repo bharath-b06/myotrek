@@ -1,0 +1,91 @@
+# Myotrek: improvement ideas
+
+A review from Claude in the browser, saved so nothing is lost. Items are done only when Bharath picks them.
+
+**Picked so far:**
+- 1, 2, 3
+- 17, 18, 19, 20, 21
+- 22, 23, 24
+- 27, 28, 29
+
+**Undecided:** 30 (analytics).
+
+The status column shows **Picked**, **Done** or **Later**.
+
+## P0: Bugs
+| # | Item | Status |
+|---|------|--------|
+| 1 | builder.html: in the picker's `[data-add]` handler, `renderItems(); renderPicker(); save();` sit inside a comment. Move them onto their own line. Test: blank programme → add 2 exercises → reload → draft persists. | Done: fixed; the test passes (2 items shown and saved after reload) |
+| 2 | builder.html: only show the "Replace the exercises… with the template?" confirm if the programme has exercises. | Done: already the case (`P.x.length && confirm(…)`), no change needed |
+| 3 | "Preview patient page" opens in the same tab (or clearly as a new tab). Add "← Back to editing" on program.html when opened from the builder. | Picked |
+
+## P1: Trust and credibility
+| # | Item | Status |
+|---|------|--------|
+| 4 | Footer on all pages: medical disclaimer, "Content reviewed by <Name>, <credentials>", contact/feedback link, privacy note ("nothing stored on a server"), last-updated date. | Later |
+| 5 | "About the team" block: physiotherapist's name, photo slot, credentials. | Later |
+| 6 | Replace "Draft content for physiotherapist review" with a data-driven status: reviewed → "Reviewed by <PT> · <date>"; draft → small "Draft" badge. Add a `reviewed` field to exercise and muscle data. | Later |
+| 7 | body.html: show each joint's status (In depth / First draft) as a badge in the joint list and on the hotspots. | Later |
+
+## P1: Content matches the promise
+| # | Item | Status |
+|---|------|--------|
+| 8 | Homepage "Joints so far": keep the labels consistent with the content; add the number of exercises per joint. | Later |
+| 9 | Exercise library filters: joint, equipment, level, goal (Rehab / Strength / Mobility), plus search (reuse the builder's search). | Later |
+| 10 | Data model plus placeholder entries for common rehab exercises (see the list below). Each entry needs: steps, "what you should feel", common mistakes, "stop if", easier/harder. | Later |
+
+Exercises for item 10:
+- **Knee:** quad sets, straight-leg raise, terminal knee extension, sit-to-stand, step-ups, wall squat.
+- **Hip:** glute bridge, clamshell, side-lying abduction, hip hinge.
+- **Ankle:** heel raises, ankle alphabet, single-leg balance, banded dorsiflexion.
+- **Shoulder:** pendulum, banded external/internal rotation, wall slides, scapular retraction.
+- **Neck:** chin tucks, isometrics.
+- **Lower back:** cat-camel, bird-dog, dead bug, prone press-up.
+
+## P1: First-time experience
+| # | Item | Status |
+|---|------|--------|
+| 11 | Homepage hero: a looping muscle animation (e.g. elbow curl, coloured biceps/triceps) instead of the static skeleton; keep "Drag to turn". | Later |
+| 12 | Under the hero, an "I am a… Patient / Physio / Student" chooser: Patient → exercise library (Simple mode); Physio → builder; Student → body explorer (Clinical mode). Remember the choice in localStorage. | Later |
+| 13 | Joint pages: a dismissible 3-step first-visit tour (pick a movement, watch the colours, tap a muscle). Make the current exercise and the status line more prominent, like a caption. | Later |
+
+## P2: Accessibility
+| # | Item | Status |
+|---|------|--------|
+| 14 | aria-labels on every icon-only button (bend/straighten, muscle list, zoom/reset, R/L → "Right shoulder"/"Left shoulder"). | Later |
+| 15 | Don't rely on colour alone: a text label or icon next to the red/purple/yellow states in the muscle list and legend. Check contrast in both themes. | Later |
+| 16 | Respect prefers-reduced-motion (pause auto-repeat). Keyboard-usable angle slider and hotspots, with visible focus styles. | Later |
+
+## P2: Patient programme page (program.html)
+| # | Item | Status |
+|---|------|--------|
+| 17 | Per session: optional pain score (0–10) and effort score (RPE), included in the summary sent to the physio. A pain-over-time chart in "Your progress". | Picked |
+| 18 | A rest timer that starts after ticking a set (uses Rest (s)). A countdown for exercises with a hold time. | Picked |
+| 19 | "Show me how" plays the 3D loop inline instead of navigating away. | Picked |
+| 20 | Reminders: "Add to calendar" (.ics) for the weekly sessions. | Picked |
+| 21 | Installable PWA: manifest, icons, service worker for offline use of program.html and its exercises. | Picked |
+
+## P2: Builder for physios
+| # | Item | Status |
+|---|------|--------|
+| 22 | Printable handout: one page per programme, with exercise steps, dose and a QR code linking to the programme. | Picked |
+| 23 | "Save as my template" (localStorage), duplicate a programme, optional clinic logo/colour. | Picked |
+| 24 | Drag to reorder exercises, alongside the ↑/↓ buttons. | Picked |
+
+## P3: Students
+| # | Item | Status |
+|---|------|--------|
+| 25 | Quiz mode on joint pages ("Tap the muscle that's lengthening", "Which nerve supplies…?"), built from the Clinical data. | Later |
+| 26 | Muscle index/search across the whole body (name → joint page with that muscle highlighted). | Later |
+
+## P3: Polish, SEO, sharing
+| # | Item | Status |
+|---|------|--------|
+| 27 | Favicon, apple-touch-icon, og:title/og:description/og:image and twitter:card on every page; a dedicated preview image for program.html (shared on WhatsApp). | Picked |
+| 28 | Unique meta descriptions per joint/exercise page; a sitemap.xml. | Picked |
+| 29 | A loading state/skeleton for the 3D canvas; test on a low-end Android phone; lazy-load the 3D model below the fold on the homepage. | Picked |
+| 30 | Privacy-friendly analytics (GoatCounter or Plausible) and a "Send feedback" button. | Undecided |
+| 31 | Optional: a custom domain instead of github.io. | Later |
+
+## Manual tests
+- **Builder add and save:** open builder.html with an empty programme ("New programme"). Tap **Add** on two exercises; both appear in the list. Reload the page; both are still there.
