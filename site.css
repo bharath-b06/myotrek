@@ -238,3 +238,8 @@ details p,details li{font-size:14.5px; color:var(--fg-2)}
   .nav,footer,#historyBox .tplbtns,.setbtn,details summary,.pitem .ihead .btn,#finishBtn,#sNote,.fld,.tplbtns{display:none!important}
   body{background:#fff; color:#000} .pitem,.panelbox,.weekbar{border-color:#ccc; break-inside:avoid}
 }
+
+/* builder preview of the patient page */
+.previewbar{position:sticky; top:0; z-index:20; background:var(--accent); color:var(--accent-fg); font-size:14px}
+.previewbar .wrap{display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; justify-content:space-between; padding-top:9px; padding-bottom:9px}
+.previewbar a{color:var(--accent-fg); font-weight:700; text-decoration:underline; text-underline-offset:3px}

@@ -17,7 +17,7 @@ The status column shows **Picked**, **Done** or **Later**.
 |---|------|--------|
 | 1 | builder.html: in the picker's `[data-add]` handler, `renderItems(); renderPicker(); save();` sit inside a comment. Move them onto their own line. Test: blank programme → add 2 exercises → reload → draft persists. | Done: fixed; the test passes (2 items shown and saved after reload) |
 | 2 | builder.html: only show the "Replace the exercises… with the template?" confirm if the programme has exercises. | Done: already the case (`P.x.length && confirm(…)`), no change needed |
-| 3 | "Preview patient page" opens in the same tab (or clearly as a new tab). Add "← Back to editing" on program.html when opened from the builder. | Picked |
+| 3 | "Preview patient page" opens in the same tab (or clearly as a new tab). Add "← Back to editing" on program.html when opened from the builder. | Done: opens in the same tab with a preview bar (ticks not saved) and "← Back to editing" |
 
 ## P1: Trust and credibility
 | # | Item | Status |
@@ -89,3 +89,4 @@ Exercises for item 10:
 
 ## Manual tests
 - **Builder add and save:** open builder.html with an empty programme ("New programme"). Tap **Add** on two exercises; both appear in the list. Reload the page; both are still there.
+- **Builder preview:** add an exercise, tap **Preview patient page**. It opens in the same tab with a teal Preview bar. Tick a set and finish; nothing is saved. Tap **← Back to editing**; the builder shows the same exercises.

@@ -17,6 +17,7 @@
   <span style="margin-left:auto"></span>
   <button class="iconbtn" id="themeBtn" aria-label="Switch light or dark theme" title="Light / dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
 </div></header>
+<div class="previewbar" id="previewBar" hidden><div class="wrap"><span><b>Preview</b>: this is what your patient sees. Ticks here aren't saved.</span><a id="backEdit" href="builder.html">← Back to editing</a></div></div>
 <main><div class="wrap narrow">
   <div id="bad" hidden class="note" style="margin:40px 0">This programme link is incomplete or damaged. Ask your physiotherapist to send it again.</div>
   <div id="app" hidden>
@@ -58,8 +59,11 @@ const P = hp.get('p') && decode(hp.get('p')), R = hp.get('r') && decode(hp.get('
 if (!P || !Array.isArray(P.x)) { $('bad').hidden = false; throw 0; }
 $('app').hidden = false;
 // this programme's saved progress, on this device only
+const PREVIEW = hp.has('preview');
+if (PREVIEW){ $('previewBar').hidden = false; $('backEdit').href = 'builder.html#p=' + hp.get('p'); }
 const KEY = 'myotrek-log-' + [...hp.get('p')].reduce((h, c) => (h*31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
-const store = { get(){ try { return JSON.parse(localStorage.getItem(KEY)) || { log:[], cur:{} }; } catch { return { log:[], cur:{} }; } }, set(v){ try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} } };
+const store = PREVIEW ? { v:{ log:[], cur:{} }, get(){ return this.v; }, set(v){ this.v = v; } }            // a preview keeps nothing
+  : { get(){ try { return JSON.parse(localStorage.getItem(KEY)) || { log:[], cur:{} }; } catch { return { log:[], cur:{} }; } }, set(v){ try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} } };
 let S = store.get();
 const perWeek = Math.max(1, ...P.x.map(it => it.f || 0));
 const today = () => new Date().toISOString().slice(0, 10);
@@ -100,7 +104,7 @@ function renderProgress(){
 }
 function summary(){
   const rep = { d:today(), log:S.log.slice(-30) };
-  const url = new URL('program.html#p=' + hp.get('p') + '&r=' + encode(rep), location.href).href;
+  const url = new URL('program.html#p=' + hp.get('p') + '&r=' + encode(rep), location.href).href;   // never carries the preview flag
   const lines = S.log.slice(-10).map(l => `${fmtDate(l.d)}: ${l.pc}% of sets${l.m ? ' (' + l.m + ')' : ''}`);
   const text = `${P.pt ? P.pt + "'s" : 'My'} progress on "${P.t || 'my exercise programme'}": ${S.log.length} session${S.log.length === 1 ? '' : 's'} done.\n${lines.join('\n')}\nDetails: ${url}`;
   return { text, url };

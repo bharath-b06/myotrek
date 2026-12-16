@@ -49,7 +49,7 @@
           <button class="btn ghost small" id="shareBtn">Share…</button>
           <a class="btn ghost small" id="waBtn" target="_blank" rel="noopener">WhatsApp</a>
           <a class="btn ghost small" id="mailBtn">Email</a>
-          <a class="btn ghost small" id="previewBtn" target="_blank" rel="noopener">Preview patient page</a>
+          <a class="btn ghost small" id="previewBtn">Preview patient page</a>
           <button class="btn ghost small" id="newBtn">Start a new programme</button>
         </div>
         <p class="hintx">The patient opens the link on their phone, ticks off each session, and can send their progress back to you. Your draft is kept on this device.</p>
@@ -138,7 +138,7 @@ function save(){
   const msg = `${P.pt ? 'Hi ' + P.pt + ', here' : 'Here'} is your exercise programme${P.ph ? ' from ' + P.ph : ''}: ${url}`;
   $('waBtn').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
   $('mailBtn').href = `mailto:?subject=${encodeURIComponent(P.t || 'Your exercise programme')}&body=${encodeURIComponent(msg)}`;
-  $('previewBtn').href = url;
+  $('previewBtn').href = url + '&preview=1';                    // same tab, with a bar back to the builder
   history.replaceState(null, '', ok ? '#p=' + encode(P) : location.pathname);
 }
 const FIELDS = [['fTitle','t'],['fPatient','pt'],['fPhysio','ph'],['fClinic','cl'],['fNotes','n']];
