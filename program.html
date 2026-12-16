@@ -119,7 +119,7 @@ function drawChart(fig, log){
   svg.onpointerleave = () => { tip.hidden = true; xh.setAttribute('visibility', 'hidden'); };
 }
 /* ------------------------------------------------------------------ timers: rest between sets, and hold countdowns (one at a time) */
-let T = null, tInt = 0, actx = null;
+let T = null, tInt = 0, actx = null, HOW = -1;                     // HOW: the exercise whose 3D view is open
 let sound = true; try { sound = localStorage.getItem('myotrek-sound') !== 'off'; } catch {}
 function syncSound(){ $('soundBtn').setAttribute('aria-pressed', sound); $('soundBtn').textContent = sound ? 'Sound on' : 'Sound off'; }
 $('soundBtn').onclick = () => { sound = !sound; try { localStorage.setItem('myotrek-sound', sound ? 'on' : 'off'); } catch {} syncSound(); if (sound) beep(.08, 880); };
@@ -170,18 +170,39 @@ function drawTimer(){
   el.querySelector('.tfill').style.transform = `scaleX(${T.kind === 'over' ? 1 : frac})`;
   el.querySelector('.tskip').onclick = () => { stopTimer(); renderSession(); };
 }
-function renderSession(){
-  $('pitems').innerHTML = P.x.map((it, i) => { const e = byId(it.e), nx = it.nx && byId(it.nx), done = S.cur[i] || 0;
+// the list is built once; ticking a set only redraws that exercise's set buttons, so an open 3D view keeps playing
+const setsHTML = i => { const it = P.x[i], done = S.cur[i] || 0;
+  return Array.from({ length:it.s || 1 }, (_, k) => `<button class="setbtn" data-i="${i}" data-k="${k + 1}" aria-pressed="${k < done}">Set ${k + 1}</button>`).join('')
+    + (it.h && done < (it.s || 1) ? `<button class="btn primary small holdbtn" data-i="${i}">Start hold, set ${done + 1}</button>` : ''); };
+function buildSession(){
+  $('pitems').innerHTML = P.x.map((it, i) => { const e = byId(it.e), nx = it.nx && byId(it.nx);
     return `<li class="pitem">
-      <div class="ihead"><b>${i + 1}. ${esc(e.name)}</b><a class="btn ghost small" href="exercise.html?e=${e.id}" target="_blank" rel="noopener">Show me how</a></div>
+      <div class="ihead"><b>${i + 1}. ${esc(e.name)}</b><button class="btn ghost small howbtn" data-i="${i}" aria-expanded="false" aria-controls="how${i}">Show me how</button></div>
+      <div class="howbox" id="how${i}" hidden></div>
       <p class="rx">${esc(dose(it))}${it.l ? ' · ' + esc(it.l) : ''}${it.rs ? ` · rest ${it.rs} s between sets` : ''}${it.f ? ` · ${it.f}× a week` : ''}</p>
       ${it.tp ? `<p class="rx2">Speed ${esc(it.tp)}: seconds lowering – pause – lifting</p>` : ''}
       ${it.no ? `<p class="rx2"><b>Note:</b> ${esc(it.no)}</p>` : ''}
-      <div class="sets">${Array.from({ length:it.s || 1 }, (_, k) => `<button class="setbtn" data-i="${i}" data-k="${k + 1}" aria-pressed="${k < done}">Set ${k + 1}</button>`).join('')}${it.h && done < (it.s || 1) ? `<button class="btn primary small holdbtn" data-i="${i}">Start hold, set ${done + 1}</button>` : ''}</div>
+      <div class="sets" id="sets${i}"></div>
       <div class="tslot" id="ts${i}"></div>
       <details><summary>How to do it</summary><p>${esc(e.start)}</p><ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><p class="rx2"><b>Remember:</b> ${e.cues.map(esc).join(' · ')}</p></details>
       ${nx ? `<div class="nextup"><b>Next step:</b> ${it.c ? esc(it.c) + ', move on to' : 'when your physio says so, move on to'} <a href="exercise.html?e=${nx.id}" target="_blank" rel="noopener">${esc(nx.name)}</a>.</div>` : ''}
     </li>`; }).join('');
+  $('pitems').querySelectorAll('.howbtn').forEach(b => b.onclick = () => showHow(+b.dataset.i));
+}
+function showHow(i){                                     // one 3D view open at a time
+  const open = HOW === i ? -1 : i;
+  if (HOW >= 0){ const box = $('how' + HOW); box.innerHTML = ''; box.hidden = true; const b = document.querySelector(`.howbtn[data-i="${HOW}"]`); b.textContent = 'Show me how'; b.setAttribute('aria-expanded', false); }
+  HOW = open; if (open < 0) return;
+  const e = byId(P.x[i].e), box = $('how' + i), b = document.querySelector(`.howbtn[data-i="${i}"]`);
+  box.innerHTML = `<div class="stage3d"><iframe src="exercise.html?e=${e.id}&embed=1" title="3D demonstration: ${esc(e.name)}" allow="fullscreen"></iframe></div><a class="hintx" href="exercise.html?e=${e.id}">Full details about this exercise →</a>`;
+  box.hidden = false; b.textContent = 'Hide'; b.setAttribute('aria-expanded', true);
+  const f = box.querySelector('iframe');
+  f.addEventListener('load', () => f.contentWindow.postMessage({ theme:document.documentElement.dataset.theme }, /^https?:/.test(location.origin) ? location.origin : '*'));
+  box.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+function renderSession(){
+  if (!$('sets0')) buildSession();
+  P.x.forEach((it, i) => { $('sets' + i).innerHTML = setsHTML(i); });
   $('pitems').querySelectorAll('.setbtn').forEach(b => b.onclick = () => {
     const i = +b.dataset.i, k = +b.dataset.k, was = S.cur[i] || 0; S.cur[i] = was >= k ? k - 1 : k; store.set(S);
     if (S.cur[i] > was) afterSet(i); else if (T && T.i === i) stopTimer();
@@ -261,12 +282,12 @@ function applyTheme(t){ document.documentElement.dataset.theme = t; try { localS
 document.getElementById('themeBtn').onclick = () => {
   applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   const f = document.querySelector('.stage3d iframe');
-  if (f) f.contentWindow.postMessage({ theme: document.documentElement.dataset.theme }, location.origin === 'null' ? '*' : location.origin);
+  if (f) f.contentWindow.postMessage({ theme: document.documentElement.dataset.theme }, /^https?:/.test(location.origin) ? location.origin : '*');
 };
 let saved = null; try { saved = localStorage.getItem('myotrek-theme'); } catch {}
 applyTheme(saved || 'light');
 // keep the 3D backdrop in the same theme
 const f = document.querySelector('.stage3d iframe');
-if (f) f.addEventListener('load', () => f.contentWindow.postMessage({ theme: document.documentElement.dataset.theme }, location.origin === 'null' ? '*' : location.origin));
+if (f) f.addEventListener('load', () => f.contentWindow.postMessage({ theme: document.documentElement.dataset.theme }, /^https?:/.test(location.origin) ? location.origin : '*'));
 </script>
 </body></html>

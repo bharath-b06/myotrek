@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Myotrek exercise</title>
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@500&display=swap">
@@ -221,6 +222,18 @@ input[type=range]{width:100%; accent-color:var(--accent); margin:6px 0 2px}
   .caption{gap:12px}
 }
 .backlink{white-space:nowrap}
+/* embedded in a programme page: just the 3D loop, the live caption and play/pause */
+.embedplay{display:none}
+.embed body{overflow:hidden}
+.embed .app{height:100%; min-height:0}
+.embed .top,.embed .controls,.embed .info,.embed .viewtools,.embed .zoom #zoomIn,.embed .zoom #zoomOut{display:none}
+.embed #stage{position:absolute; inset:0; height:auto; min-height:0}
+.embed .zoom{top:10px; right:10px; bottom:auto}
+.embed .caption{position:absolute; left:10px; right:10px; bottom:10px; margin:0}
+.embed .caption .panel{width:100%; padding:8px 12px}
+.embed .caption .headline{font-size:14px}
+.embed .embedplay{display:flex; position:absolute; left:10px; top:10px; z-index:7; align-items:center; gap:6px; border:1px solid var(--line); background:var(--panel); color:var(--fg); border-radius:999px; padding:7px 13px; font:700 13px var(--font-body); cursor:pointer; box-shadow:var(--shadow)}
+.embed .embedplay svg{width:14px; height:14px}
 @media (max-width: 480px){ .brand b{display:none} }
 @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
 
@@ -269,6 +282,7 @@ input[type=range]{width:100%; accent-color:var(--accent); margin:6px 0 2px}
 
 <div class="app">
   <div id="stage"><div class="loading" id="loading">Loading 3D model…</div>
+    <button class="embedplay" id="embedPlay" aria-pressed="true"><svg id="embedIco" viewBox="0 0 24 24" fill="currentColor"></svg><span id="embedTxt">Pause</span></button>
     <div class="viewtools">
       <div class="viewmenu">
         <button class="iconbtn" id="viewMenuBtn" aria-expanded="false" aria-controls="viewMenu" title="Show / hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
@@ -1343,7 +1357,9 @@ function updateHUD(){
   updateMuscleList(); updateDetailStatus(); declutterLabels();
 }
 function setPlaying(on){ state.playing = on; $('btnPlay').setAttribute('aria-pressed', on); $('playTxt').textContent = on ? 'Pause' : 'Play';
-  $('playIco').innerHTML = on ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>'; }
+  $('playIco').innerHTML = $('embedIco').innerHTML = on ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+  $('embedPlay').setAttribute('aria-pressed', on); $('embedTxt').textContent = on ? 'Pause' : 'Play'; }
+$('embedPlay').onclick = () => setPlaying(!state.playing);
 $('btnPlay').onclick = () => setPlaying(!state.playing);
 $('progress').addEventListener('input', e => { setPlaying(false); state.p = +e.target.value / 100; });
 $('btnStart').onclick = () => { setPlaying(false); state.p = 0; };
@@ -1364,6 +1380,8 @@ function applyTheme(t){ document.documentElement.dataset.theme = t; try { localS
 $('themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 let savedTheme = null; try { savedTheme = localStorage.getItem('myotrek-theme'); } catch {}
 applyTheme(savedTheme || 'light');
+// the page this is embedded in can set the theme
+addEventListener('message', e => { if (e.source === window.parent && e.source !== window && (e.data?.theme === 'light' || e.data?.theme === 'dark')) applyTheme(e.data.theme); });
 
 /* ------------------------------------------------------------------ resize + loop */
 function resize(){

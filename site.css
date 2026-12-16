@@ -235,7 +235,7 @@ details p,details li{font-size:14.5px; color:var(--fg-2)}
   .fgrid{grid-template-columns:1fr}
 }
 @media print{
-  .nav,footer,.scores,.tslot,#soundBtn,.previewbar,#historyBox .tplbtns,.setbtn,details summary,.pitem .ihead .btn,#finishBtn,#sNote,.fld,.tplbtns{display:none!important}
+  .nav,footer,.scores,.tslot,.howbox,#soundBtn,.previewbar,#historyBox .tplbtns,.setbtn,details summary,.pitem .ihead .btn,#finishBtn,#sNote,.fld,.tplbtns{display:none!important}
   body{background:#fff; color:#000} .pitem,.panelbox,.weekbar{border-color:#ccc; break-inside:avoid}
 }
 
@@ -291,3 +291,10 @@ tr.flagrow td,tr.flagrow th{background:color-mix(in srgb, var(--pain) 9%, transp
 .tbar.hold{background:color-mix(in srgb, var(--iso) 18%, var(--panel))} .tbar.hold .tfill{background:color-mix(in srgb, var(--iso) 30%, transparent)}
 .tbar.over{background:var(--accent); color:var(--accent-fg)} .tbar.over .tskip{color:var(--accent-fg)}
 @media (prefers-reduced-motion: reduce){ .tbar .tfill{transition:none} }
+
+/* inline 3D demonstration (program.html) */
+.howbox{margin-top:10px; display:grid; gap:6px}
+.howbox{min-width:0}
+.howbox .stage3d{position:relative; width:100%; height:min(62vh, 92vw, 520px); border-radius:12px; overflow:hidden; border:1px solid var(--line); background:var(--bg)}
+.howbox iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
+.howbox a.hintx{color:var(--accent); font-weight:700; text-decoration:none; font-size:13.5px}
