@@ -57,6 +57,16 @@
         <button class="btn ghost small" id="pPrint">Print</button>
       </div>
     </section>
+    <section class="panelbox" id="remindBox">
+      <h2 class="bh">Reminders</h2>
+      <p class="hintx">Add your exercise sessions to your phone's calendar. They repeat every week for 6 weeks, with a reminder 10 minutes before.</p>
+      <button class="btn ghost small" id="calOpen" aria-expanded="false" aria-controls="calForm">Add to calendar…</button>
+      <div id="calForm" hidden>
+        <div class="fld">Which days?<div class="daypick" id="days" role="group" aria-label="Days of the week"></div><small id="dayHint"></small></div>
+        <label class="fld" style="max-width:160px">What time?<input type="time" id="calTime" value="18:00"></label>
+        <div class="tplbtns"><button class="btn primary small" id="calGo">Download calendar file</button><span class="hintx" id="calMsg"></span></div>
+      </div>
+    </section>
     <div class="note safety"><b>Stay safe.</b> Stop and contact your physiotherapist if you feel sharp or increasing pain, swelling, numbness or tingling. Your progress is saved only on this device.</div>
   </div>
 </div></main>
@@ -255,9 +265,49 @@ $('pShare').onclick = () => { const s = summary(); if (navigator.share) navigato
 $('pCopy').onclick = async () => { try { await navigator.clipboard.writeText(summary().text); $('pCopy').textContent = 'Copied'; } catch { $('pCopy').textContent = 'Could not copy'; } setTimeout(() => $('pCopy').textContent = 'Copy', 1500); };
 $('pPrint').onclick = () => print();
 
+/* ------------------------------------------------------------------ calendar reminders (.ics): weekly on the chosen days, for 6 weeks */
+const DAYS = [['MO','Mon'],['TU','Tue'],['WE','Wed'],['TH','Thu'],['FR','Fri'],['SA','Sat'],['SU','Sun']];
+const SUGGEST = { 1:[0], 2:[0,3], 3:[0,2,4], 4:[0,1,3,4], 5:[0,1,2,3,4], 6:[0,1,2,3,4,5], 7:[0,1,2,3,4,5,6] };
+const pick = new Set(SUGGEST[Math.min(7, perWeek)]);
+function drawDays(){
+  $('days').innerHTML = DAYS.map(([, n], k) => `<button class="fchip" aria-pressed="${pick.has(k)}" data-k="${k}">${n}</button>`).join('');
+  $('days').querySelectorAll('button').forEach(b => b.onclick = () => { const k = +b.dataset.k; pick.has(k) ? pick.delete(k) : pick.add(k); drawDays(); });
+  $('dayHint').textContent = pick.size === perWeek ? `${perWeek} day${perWeek > 1 ? 's' : ''} a week, as your programme says.` : `Your programme says ${perWeek} day${perWeek > 1 ? 's' : ''} a week; you've picked ${pick.size}.`;
+  $('calGo').disabled = !pick.size;
+}
+$('calOpen').onclick = () => { const open = $('calForm').hidden; $('calForm').hidden = !open; $('calOpen').setAttribute('aria-expanded', open); if (open) drawDays(); };
+function icsText(){
+  const p2 = n => String(n).padStart(2, '0'), [hh, mm] = ($('calTime').value || '18:00').split(':').map(Number);
+  const loc = d => `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}T${p2(d.getHours())}${p2(d.getMinutes())}00`;
+  const days = [...pick].sort(), now = new Date();
+  // the first session: the next chosen day at that time (today if it's still ahead)
+  let start = null;
+  for (let i = 0; i < 8 && !start; i++){ const d = new Date(now); d.setDate(now.getDate() + i); d.setHours(hh, mm, 0, 0);
+    if (days.includes((d.getDay() + 6) % 7) && d > now) start = d; }
+  const end = new Date(start.getTime() + 30*60000), until = new Date(start); until.setDate(until.getDate() + 6*7 - 1); until.setHours(23, 59, 59);
+  const esc2 = t => String(t).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const link = new URL('program.html#p=' + hp.get('p'), location.href).href, name = P.t || 'Your exercise programme';
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Myotrek//Exercise reminders//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    'UID:' + Date.now().toString(36) + Math.random().toString(36).slice(2) + '@myotrek', 'DTSTAMP:' + now.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+    'DTSTART:' + loc(start), 'DTEND:' + loc(end), `RRULE:FREQ=WEEKLY;BYDAY=${days.map(k => DAYS[k][0]).join(',')};UNTIL=${loc(until).slice(0, 9)}235959`,
+    'SUMMARY:' + esc2('Exercises: ' + name), 'DESCRIPTION:' + esc2(`Time for your exercise session${P.ph ? ' from ' + P.ph : ''}.\nOpen your programme: ${link}`), 'URL:' + link,
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:' + esc2('Exercises: ' + name),'TRIGGER:-PT10M','END:VALARM','END:VEVENT','END:VCALENDAR'];
+  // fold long lines at 74 bytes (the link is long)
+  const enc = new TextEncoder();
+  return lines.map(l => { const out = []; let cur = '';
+    for (const ch of l){ if (enc.encode(cur + ch).length > (out.length ? 73 : 74)){ out.push(cur); cur = ''; } cur += ch; }
+    out.push(cur); return out.join('\r\n '); }).join('\r\n') + '\r\n';
+}
+$('calGo').onclick = () => {
+  const url = URL.createObjectURL(new Blob([icsText()], { type:'text/calendar;charset=utf-8' }));
+  const a = Object.assign(document.createElement('a'), { href:url, download:'exercise-reminders.ics' }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  $('calMsg').textContent = 'Downloaded. Open the file to add it to your calendar.';
+};
+
 if (R && Array.isArray(R.log)){
   // a progress report sent by the patient: read-only view for the physio
-  $('session').hidden = $('historyBox').hidden = true;
+  $('session').hidden = $('historyBox').hidden = $('remindBox').hidden = true;
   const sessions = R.log, last = sessions[sessions.length - 1];
   $('reportBox').hidden = false;
   $('reportBox').innerHTML = `<section class="panelbox report"><span class="kicker">Progress report</span>

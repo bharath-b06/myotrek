@@ -62,7 +62,7 @@ Exercises for item 10:
 | 17 | Per session: optional pain score (0–10) and effort score (RPE), included in the summary sent to the physio. A pain-over-time chart in "Your progress". | Done: pain 0–10 and effort (modified Borg CR10) sliders, both optional; in the summary and report, pain ≥7 flagged; pain and effort chart in progress and report |
 | 18 | A rest timer that starts after ticking a set (uses Rest (s)). A countdown for exercises with a hold time. | Done: rest bar under the exercise after each set (skip, "next set" at zero); "Start hold" gives 3-2-1, counts the hold, ticks the set and starts rest; beep + vibrate with a sound switch |
 | 19 | "Show me how" plays the 3D loop inline instead of navigating away. | Picked |
-| 20 | Reminders: "Add to calendar" (.ics) for the weekly sessions. | Picked |
+| 20 | Reminders: "Add to calendar" (.ics) for the weekly sessions. | Done: the patient picks days (suggested from the programme's × a week) and a time; weekly for 6 weeks, 30 min, reminder 10 min before, link in the notes |
 | 21 | Installable PWA: manifest, icons, service worker for offline use of program.html and its exercises. | Picked |
 
 ## P2: Builder for physios
@@ -92,3 +92,4 @@ Exercises for item 10:
 - **Builder preview:** add an exercise, tap **Preview patient page**. It opens in the same tab with a teal Preview bar. Tick a set and finish; nothing is saved. Tap **← Back to editing**; the builder shows the same exercises.
 - **Pain and effort:** on a programme, set pain 8 and effort 6, then finish. The scores reset to "Not recorded". Progress shows "pain 8/10, effort 6/10" in bold, and the chart appears after 2 sessions with scores. The WhatsApp text ends the line with ⚠. Open the Details link: the row is highlighted and has Pain/Effort columns.
 - **Timers:** tick set 1 of an exercise with rest → a rest bar counts down, then "Rest over: next set". On a hold exercise, tap **Start hold** → get ready 3-2-1 → hold countdown → the set is ticked and rest starts. **Sound on/off** is remembered.
+- **Calendar:** on a programme, tap **Add to calendar…**. The days are pre-picked (3× a week → Mon/Wed/Fri). Pick a time and download. Open the .ics on a phone: the event repeats weekly for 6 weeks with the programme link.
