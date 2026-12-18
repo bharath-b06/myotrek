@@ -404,6 +404,7 @@ const JOINTS = {
 /* ------------------------------------------------------------------ setup */
 const params = new URLSearchParams(location.search);
 if (!params.get('j') || params.get('j') === 'wrist') location.replace('wrist.html' + (params.get('side') ? '?side=' + params.get('side') : ''));
+if (params.get('j') === 'neck') location.replace('neck.html');
 const JID = JOINTS[params.get('j')] ? params.get('j') : 'wrist', J = JOINTS[JID];
 const SIDE = J.paired ? (params.get('side') === 'left' ? 'left' : 'right') : null;
 document.title = `${J.name} in 3D (first draft) · Myotrek`;

@@ -1,0 +1,1443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Neck in 3D: muscles and movements · Myotrek</title>
+<meta name="description" content="See the neck in 3D: which muscles nod, turn and tilt your head, shown shortening, lengthening and holding as the head's weight moves.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0B6B70">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Myotrek">
+<meta property="og:title" content="Neck in 3D: muscles and movements">
+<meta property="og:description" content="See the neck in 3D: which muscles nod, turn and tilt your head, shown shortening, lengthening and holding as the head's weight moves.">
+<meta property="og:url" content="https://bharath-b06.github.io/myotrek/neck.html">
+<meta property="og:image" content="https://bharath-b06.github.io/myotrek/img/og-default.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Myotrek: a 3D arm with the biceps shortening during a curl">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: full-bleed 3D stage, floating control panel left, info panel right, live caption bottom. Clinical light-box feel. */
+:root{
+  --bg:#E9EEF1; --bg-2:#F7FAFB; --panel:rgba(255,255,255,.82); --panel-solid:#FFFFFF;
+  --line:rgba(22,44,60,.11); --fg:#16222C; --fg-2:#4C5B68; --fg-3:#7C8994;
+  --accent:#0B6B70; --accent-soft:#D6EBEB; --accent-fg:#FFFFFF;
+  --con:#D9472B; --ecc:#4F55D0; --iso:#C88A10; --rest:#C49590;
+  --bone:#ECE5D5; --skin:#E6C2AC; --shadow:0 10px 30px -12px rgba(20,40,60,.25), 0 1px 2px rgba(20,40,60,.06);
+  --font-display:"Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body:"Atkinson Hyperlegible", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1318; --bg-2:#1A222B; --panel:rgba(22,29,37,.84); --panel-solid:#18202A;
+  --line:rgba(255,255,255,.09); --fg:#E6ECF1; --fg-2:#A7B3BE; --fg-3:#76838F;
+  --accent:#4FC2C3; --accent-soft:rgba(79,194,195,.15); --accent-fg:#06272A;
+  --con:#FF6A4D; --ecc:#8C90FF; --iso:#F0B43C; --rest:#A97F7B;
+  --bone:#D6CEBD; --skin:#C9A28C; --shadow:0 14px 34px -14px rgba(0,0,0,.6); color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0E1318; --bg-2:#1A222B; --panel:rgba(22,29,37,.84); --panel-solid:#18202A;
+  --line:rgba(255,255,255,.09); --fg:#E6ECF1; --fg-2:#A7B3BE; --fg-3:#76838F;
+  --accent:#4FC2C3; --accent-soft:rgba(79,194,195,.15); --accent-fg:#06272A;
+  --con:#FF6A4D; --ecc:#8C90FF; --iso:#F0B43C; --rest:#A97F7B;
+  --bone:#D6CEBD; --skin:#C9A28C; --shadow:0 14px 34px -14px rgba(0,0,0,.6); color-scheme:dark }
+
+html,body{height:100%}
+body{background:var(--bg); color:var(--fg); font:15px/1.5 var(--font-body); overflow:hidden}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+.app{position:relative; height:100%; background:radial-gradient(ellipse 60% 70% at 52% 46%, var(--bg-2), var(--bg) 75%)}
+#stage{position:absolute; inset:0}
+#stage canvas{display:block; width:100%; height:100%; touch-action:none}
+.labels{position:absolute; inset:0; pointer-events:none; z-index:1}   /* own stacking layer: the 3D library gives each label its own z-index */
+
+/* header */
+.top{position:absolute; top:16px; left:16px; right:16px; display:flex; align-items:center; justify-content:space-between; gap:12px; pointer-events:none; z-index:5}
+.top > *{pointer-events:auto}
+.brand{display:flex; align-items:center; gap:10px}
+.brand svg{width:30px; height:30px}
+.brand b{font:700 21px/1 var(--font-display); letter-spacing:-.01em}
+.backlink{display:inline-flex; align-items:center; gap:4px; padding:6px 11px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--fg); font-weight:700; font-size:13px; text-decoration:none}
+.backlink:hover{border-color:var(--accent); color:var(--accent)}
+.crumb{color:var(--fg-3); font-size:13px; margin-left:4px}
+.crumb strong{color:var(--fg-2); font-weight:700}
+.top-right{display:flex; gap:8px; align-items:center}
+
+.seg{display:inline-flex; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:3px; backdrop-filter:blur(12px)}
+.seg button{border:0; background:transparent; padding:6px 12px; border-radius:999px; cursor:pointer; font-size:13px; color:var(--fg-2); line-height:1.2}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--accent-fg); font-weight:700}
+.seg.block{display:flex; border-radius:10px}
+.seg.block button{flex:1; border-radius:8px; padding:7px 6px; display:flex; flex-direction:column; align-items:center; gap:1px}
+.seg.block small{font-size:11px; opacity:.8; font-weight:400}
+.iconbtn{width:36px; height:36px; display:grid; place-items:center; border-radius:999px; border:1px solid var(--line); background:var(--panel); cursor:pointer; backdrop-filter:blur(12px)}
+.iconbtn svg{width:18px; height:18px}
+
+/* panels */
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); backdrop-filter:blur(16px) saturate(1.15); -webkit-backdrop-filter:blur(16px) saturate(1.15)}
+.controls{position:absolute; left:16px; top:72px; width:290px; max-height:calc(100% - 88px); overflow:auto; padding:16px; display:flex; flex-direction:column; gap:18px; z-index:4}
+.info{position:absolute; right:16px; top:72px; bottom:16px; width:350px; overflow:auto; padding:0; z-index:4; display:flex; flex-direction:column}
+h3{margin:0 0 8px; font:700 11px/1.2 var(--font-body); letter-spacing:.09em; text-transform:uppercase; color:var(--fg-3)}
+
+.readout{display:flex; align-items:baseline; gap:8px; margin-bottom:6px}
+.readout .num{font:500 40px/1 var(--font-mono); letter-spacing:-.03em; font-variant-numeric:tabular-nums}
+.readout .deg{font:500 22px/1 var(--font-mono); color:var(--fg-3); margin-left:-6px}
+.pill{display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:700; background:var(--accent-soft); color:var(--fg)}
+.pill i{width:8px; height:8px; border-radius:50%; background:var(--fg-3); display:block}
+
+input[type=range]{width:100%; accent-color:var(--accent); margin:6px 0 2px}
+.scale{display:flex; justify-content:space-between; font-size:11.5px; color:var(--fg-3)}
+.btnrow{display:flex; gap:6px; margin-top:10px}
+.btn{flex:1; border:1px solid var(--line); background:var(--panel-solid); padding:8px 6px; border-radius:10px; cursor:pointer; font-size:13.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn[aria-pressed="true"]{background:var(--accent); color:var(--accent-fg); border-color:transparent}
+.btn svg{width:14px; height:14px}
+.hint{margin:8px 0 0; font-size:12.5px; color:var(--fg-3)}
+.toggles{display:flex; flex-wrap:wrap; gap:6px}
+.chk{display:inline-flex; align-items:center; gap:6px; font-size:13px; padding:5px 10px; border:1px solid var(--line); border-radius:999px; cursor:pointer; background:var(--panel-solid)}
+.chk input{accent-color:var(--accent); margin:0}
+.linkbtn{border:0; background:none; color:var(--accent); font-weight:700; cursor:pointer; padding:4px 0; font-size:13px}
+
+/* info panel */
+.tabs{display:flex; gap:4px; padding:12px 12px 0; position:sticky; top:0; background:var(--panel); backdrop-filter:blur(16px); z-index:1; border-bottom:1px solid var(--line)}
+.tabs button{border:0; background:none; padding:8px 10px 10px; cursor:pointer; color:var(--fg-3); font-weight:700; font-size:14px; border-bottom:2px solid transparent; margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--fg); border-color:var(--accent)}
+.pane{padding:14px 16px 18px; display:flex; flex-direction:column; gap:14px}
+.group-h{display:flex; justify-content:space-between; align-items:baseline; margin-top:2px}
+.mlist{display:flex; flex-direction:column; gap:6px}
+.mrow{display:grid; grid-template-columns:12px 1fr auto; gap:4px 10px; align-items:center; text-align:left; padding:9px 10px; border:1px solid var(--line); border-radius:11px; background:var(--panel-solid); cursor:pointer; width:100%}
+.mrow:hover{border-color:var(--accent)}
+.mrow .dot{width:12px; height:12px; border-radius:50%; background:var(--rest); grid-row:span 2; transition:background .2s}
+.mrow .nm{font-weight:700; font-size:14px}
+.mrow .role{font-size:11.5px; color:var(--fg-2); justify-self:end; white-space:nowrap}
+.mrow .st{font-size:12.5px; color:var(--fg-2)}
+.mrow .bar{grid-column:2 / 4; height:4px; border-radius:2px; background:var(--line); overflow:hidden}
+.mrow .bar span{display:block; height:100%; width:0; background:var(--fg-3); border-radius:2px; transition:width .12s linear, background .2s}
+.legend{display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:12.5px; color:var(--fg-2); padding-top:12px; border-top:1px solid var(--line)}
+.legend span{display:flex; align-items:center; gap:7px}
+.legend i{width:10px; height:10px; border-radius:50%; flex:none}
+.note{font-size:12.5px; color:var(--fg-3); margin:0}
+
+.detail h2{font:700 24px/1.15 var(--font-display); margin:0; letter-spacing:-.01em; text-wrap:balance}
+.detail .lede{margin:0; font-size:15.5px}
+.kv{display:grid; gap:10px}
+.kv div{display:grid; gap:2px}
+.kv dt{font:700 11px/1.3 var(--font-body); letter-spacing:.08em; text-transform:uppercase; color:var(--fg-3)}
+.kv dd{margin:0; font-size:14px}
+.kv ul{margin:0; padding-left:18px}
+.kv li{margin:2px 0}
+.roots{font-family:var(--font-mono); font-size:12.5px; background:var(--accent-soft); padding:1px 6px; border-radius:6px; margin-left:4px; white-space:nowrap}
+.statusbox{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--accent-soft); font-size:13.5px}
+.statusbox i{width:12px; height:12px; border-radius:50%; flex:none}
+.back{align-self:flex-start}
+
+/* caption */
+.caption{position:absolute; left:322px; right:382px; bottom:16px; display:flex; flex-direction:column; align-items:center; gap:8px; z-index:6; pointer-events:none}
+.caption .panel{pointer-events:auto; padding:10px 14px; display:flex; gap:14px; align-items:center; width:100%; max-width:640px; position:relative}
+.caption p{margin:0; font-size:14px; line-height:1.4; text-wrap:pretty}
+.why{font-size:12.5px!important; color:var(--fg-2)}
+.capB .headline{flex:1; font-weight:700; font-size:15px!important}
+/* caption: one fixed-size line; "More" lists every phase of the exercise and highlights the live one */
+.capB{height:52px}
+.capB .headline{flex:1; min-width:0; font-weight:700; font-size:15px!important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.why{font-size:12.5px!important; color:var(--fg-2)}
+.more-h{display:flex; justify-content:space-between; align-items:center}
+.phases{list-style:none; margin:0; padding:0; display:grid; gap:4px}
+.phases li{padding:6px 10px; border-radius:9px; border:1px solid transparent; font-size:13.5px; line-height:1.4}
+.phases li b{display:flex; align-items:center; gap:6px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--fg-3)}
+.phases li b i{width:8px; height:8px; border-radius:50%}
+.phases li.on{border-color:var(--accent); background:var(--accent-soft)}
+.phases li.on b{color:var(--fg)}
+.morebox{max-height:min(60vh, 460px); overflow:auto; position:absolute; left:0; right:0; bottom:calc(100% + 8px); padding:12px 14px; border-radius:14px; background:var(--panel-solid); border:1px solid var(--line); box-shadow:var(--shadow); display:grid; gap:6px}
+/* view toggles */
+.viewtools{position:absolute; left:322px; top:72px; right:440px; display:flex; flex-direction:column; align-items:flex-start; gap:8px; z-index:4; pointer-events:none}
+.viewtools > *{pointer-events:auto}
+.viewmenu{position:relative; display:flex; align-items:center; gap:6px}
+.viewmenu .iconbtn{width:40px; height:40px; box-shadow:var(--shadow)}
+.viewpop{position:absolute; left:0; top:calc(100% + 6px); padding:8px; display:grid; gap:2px; min-width:150px}
+.vrow{display:flex; align-items:center; gap:8px; font-size:13px; padding:5px 6px; border-radius:6px; cursor:pointer}
+.vrow:hover{background:var(--accent-soft)}
+.vrow input{accent-color:var(--accent); margin:0}
+.effort{flex:none; width:96px; display:grid; gap:4px}
+.effort small{font-size:11px; color:var(--fg-3); letter-spacing:.06em; text-transform:uppercase; font-weight:700}
+.effort .bar{height:6px; border-radius:3px; background:var(--line); overflow:hidden}
+.effort .bar span{display:block; height:100%; width:0; background:var(--accent); transition:width .15s}
+
+/* 3D labels */
+.tag{pointer-events:auto; cursor:pointer; border:1px solid var(--line); background:var(--panel); color:var(--fg); font:700 11.5px/1 var(--font-body); padding:5px 8px; border-radius:999px; white-space:nowrap; box-shadow:var(--shadow); backdrop-filter:blur(8px)}
+.tag:hover,.tag.on{border-color:var(--accent); color:var(--accent)}
+.tag.dim{opacity:.35}
+.tag.clash{opacity:0; pointer-events:none}
+.deglabel{font:500 12px/1 var(--font-mono); color:var(--accent); background:var(--panel); padding:3px 6px; border-radius:6px; border:1px solid var(--line)}
+.ticklabel{font:500 10.5px/1 var(--font-mono); color:var(--fg-3)}
+
+.seg.block.sub{margin-top:6px; background:transparent; border-style:dashed}
+.seg.block.sub button{font-size:12px; padding:5px 4px}
+.seg.block.sub small{font-size:10px}
+.seg.block.sub button[aria-pressed="true"]{background:var(--accent-soft); color:var(--accent)}
+.slider90{position:relative}
+.slider90 input{position:relative; z-index:1}
+/* centre of the range thumb at 90/145 of the track (thumb ≈ 16px) */
+.mark90{position:absolute; left:calc(8px + (100% - 16px) * 90 / 145); top:100%; transform:translate(-50%, 2px); z-index:2;
+  border:1px solid var(--accent); background:var(--panel-solid); color:var(--accent); font:700 11px/1 var(--font-mono); padding:3px 6px; border-radius:999px; cursor:pointer}
+.mark90::before{content:""; position:absolute; left:50%; bottom:100%; width:1px; height:9px; background:var(--accent); transform:translateX(-50%)}
+.mark90:hover{background:var(--accent); color:var(--accent-fg)}
+.zoom{position:absolute; right:382px; top:72px; display:flex; flex-direction:column; gap:6px; z-index:4}
+.zoom .iconbtn{width:40px; height:40px; box-shadow:var(--shadow)}
+.readout.sm .num{font-size:28px}
+.readout.sm .deg{font-size:16px; margin-left:-6px}
+.echart{margin:12px 0 0; padding:10px 10px 8px; border:1px solid var(--line); border-radius:12px; background:var(--panel-solid)}
+.echart figcaption{font:700 11px/1.2 var(--font-body); letter-spacing:.08em; text-transform:uppercase; color:var(--fg-3); margin-bottom:4px}
+.echart svg{display:block; width:100%; height:auto; touch-action:none; cursor:crosshair}
+.echart .grid{stroke:var(--line); stroke-width:1}
+.echart .zero{stroke:var(--fg-3); stroke-width:1}
+.echart .tick{font:500 10px var(--font-mono); fill:var(--fg-3)}
+.echart .ser{fill:none; stroke:var(--fg-3); stroke-width:1.5; opacity:.45; stroke-linecap:round; stroke-linejoin:round}
+.echart .ser.on{stroke:var(--accent); stroke-width:2.5; opacity:1}
+.echart .lbl{font:700 10.5px var(--font-body); fill:var(--fg-3)}
+.echart .lbl.on{fill:var(--fg)}
+.echart .dot{fill:var(--accent); stroke:var(--panel-solid); stroke-width:2}
+.echart .guide{stroke:var(--fg-3); stroke-width:1; stroke-dasharray:2 3}
+.echart-key{display:flex; justify-content:space-between; gap:6px; font-size:10.5px; color:var(--fg-3); margin-top:2px}
+.echart-read{font-size:12px; line-height:1.4; color:var(--fg-2); height:2.8em; overflow:hidden; margin-top:4px}   /* always two lines tall, so the chart never resizes */
+.heads{display:grid; gap:6px; padding:8px 10px 2px 32px}
+.hrow{display:grid; grid-template-columns:1fr auto; gap:3px 8px; font-size:12px; color:var(--fg-2); align-items:center}
+.hrow .hl{font-family:var(--font-mono); font-size:11px; color:var(--fg-3)}
+.hrow .bar{grid-column:1 / 3; height:3px; border-radius:2px; background:var(--line); overflow:hidden}
+.hrow .bar span{display:block; height:100%; width:0; border-radius:2px; transition:width .12s linear}
+.rotlbl{font-size:13px; color:var(--fg-2); font-weight:700; white-space:nowrap}
+.readout{flex-wrap:wrap}
+.pill{white-space:nowrap}
+.loading{position:absolute; inset:0; display:grid; place-items:center; color:var(--fg-3); font-size:14px; pointer-events:none}
+
+@media (max-width: 900px){
+  body{overflow:auto}
+  .app{height:auto; min-height:100%}
+  #stage{position:relative; height:58vh; min-height:340px}
+  .top{position:absolute}
+  .crumb{display:none}
+  .controls,.info{position:static; width:auto; max-height:none; margin:0 16px 12px}
+  .info{overflow:visible}
+  .caption{position:static; margin:0 16px 12px}
+  .caption .panel{width:100%}
+  .zoom{right:12px; top:auto; bottom:12px}
+  .viewtools{left:12px; right:12px; top:60px}
+  .caption{gap:12px}
+}
+.backlink{white-space:nowrap}
+@media (max-width: 480px){ .brand b{display:none} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+.kvt{width:100%; border-collapse:collapse; font-size:13px; margin-top:4px}
+.kvt th,.kvt td{text-align:left; vertical-align:top; padding:5px 8px 5px 0; border-bottom:1px solid var(--line)}
+.kvt thead th{font:700 10.5px/1.3 var(--font-body); color:var(--fg-3); padding-top:0}
+.kvt tbody th{font-weight:700}
+.kvt tr:last-child > *{border-bottom:0}
+.special{border:1px solid var(--accent); background:var(--accent-soft); border-radius:12px; padding:12px 14px; display:grid; gap:4px}
+.special b{font-size:13px; color:var(--accent)}
+.special p{margin:0; font-size:13.5px}
+.special a{color:var(--accent); font-weight:700}
+.conds{display:grid; gap:10px}
+.mark0{position:absolute; left:calc(8px + (100% - 16px) * var(--at)); top:100%; transform:translate(-50%, 2px); z-index:2;
+  border:1px solid var(--accent); background:var(--panel-solid); color:var(--accent); font:700 11px/1 var(--font-body); padding:3px 7px; border-radius:999px; cursor:pointer}
+.mark0::before{content:""; position:absolute; left:50%; bottom:100%; width:1px; height:9px; background:var(--accent); transform:translateX(-50%)}
+.mark0:hover{background:var(--accent); color:var(--accent-fg)}
+.dirlbl{font-size:13px; color:var(--fg-2); font-weight:700; white-space:nowrap}
+.mrow.two{grid-template-columns:1fr auto}
+.sides{grid-column:1 / 3; display:grid; gap:5px; margin-top:2px}
+.srow{display:grid; grid-template-columns:12px 44px 1fr auto; gap:2px 8px; align-items:center; font-size:12.5px; color:var(--fg-2)}
+.srow .dot{width:10px; height:10px; border-radius:50%; background:var(--rest); transition:background .2s}
+.srow .sd{font-weight:700; color:var(--fg-3); font-size:11.5px}
+.srow .rl{font-size:11.5px; justify-self:end; white-space:nowrap}
+.srow .bar{grid-column:2 / 5; height:3px; border-radius:2px; background:var(--line); overflow:hidden}
+.srow .bar span{display:block; height:100%; width:0; border-radius:2px; transition:width .12s linear}
+.viewbtn{display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:var(--panel); box-shadow:var(--shadow); font-weight:700; font-size:13px; cursor:pointer; backdrop-filter:blur(12px)}
+.viewbtn:hover{border-color:var(--accent); color:var(--accent)}
+.viewbtn svg{width:16px; height:16px}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <div id="stage"><div class="loading" id="loading"></div><script src="loader.js"></script>
+    <div class="viewtools">
+      <div class="viewmenu">
+        <button class="iconbtn" id="viewMenuBtn" aria-expanded="false" aria-controls="viewMenu" title="Show / hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
+        <div class="panel viewpop" id="viewMenu" hidden>
+          <label class="vrow"><input type="checkbox" data-t="labels" checked> Labels</label>
+          <label class="vrow"><input type="checkbox" data-t="bones" checked> Bones</label>
+          <label class="vrow"><input type="checkbox" data-t="arc" checked> Angle arc</label>
+          <label class="vrow"><input type="checkbox" data-t="body" checked> Body</label>
+        </div>
+        <button class="viewbtn" id="viewSwap" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span id="viewSwapTxt">Back view</span></button>
+      </div>
+    </div>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button class="iconbtn" id="zoomIn" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="iconbtn" id="zoomOut" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+      <button class="iconbtn" id="resetView" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    </div>
+  </div>
+
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--accent)"/><path d="M11 6v10a5 5 0 0 0 5 5h9" stroke="var(--accent-fg)" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="11" cy="16" r="2.6" fill="var(--accent-fg)"/></svg>
+      <a class="backlink" href="body.html">← Body</a>
+      <b>Myotrek</b>
+      <span class="crumb">Spine / <strong>Neck</strong></span>
+    </div>
+    <div class="top-right">
+      <div class="seg" role="group" aria-label="Explanation level">
+        <button id="modePatient" aria-pressed="true">Simple</button>
+        <button id="modeLearner" aria-pressed="false">Clinical</button>
+      </div>
+      <button class="iconbtn" id="themeBtn" aria-label="Switch light or dark theme" title="Light / dark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <aside class="controls panel" aria-label="Controls">
+    <section>
+      <h3>Movement</h3>
+      <div class="seg block" role="group" aria-label="Movement">
+        <button id="mv-fe" aria-pressed="true">Nod<small data-l="Flexion / extension">forward &amp; back</small></button>
+        <button id="mv-rot" aria-pressed="false">Turn<small data-l="Rotation">look over a shoulder</small></button>
+        <button id="mv-lat" aria-pressed="false">Tilt<small data-l="Side flexion">ear to shoulder</small></button>
+      </div>
+      <p class="hint" id="poseHint">Sitting upright, moving freely, with no weight.</p>
+    </section>
+    <section>
+      <h3>Head angle</h3>
+      <div class="readout"><span class="num" id="angleVal">0</span><span class="deg">°</span><span class="dirlbl" id="dirLbl">upright</span><span class="pill" id="phasePill"><i></i><span>Upright</span></span></div>
+      <div class="slider90">
+        <input type="range" id="angle" min="-60" max="50" step="1" value="0" aria-label="Head angle in degrees">
+        <button class="mark0" id="go0" title="Back to upright" aria-label="Back to upright">Upright</button>
+      </div>
+      <div class="scale" style="margin-top:22px"><span id="scaleL"></span><span id="scaleR"></span></div>
+      <figure class="echart" id="echart" hidden>
+        <figcaption>Load from the head's weight, by angle</figcaption>
+        <svg id="echartSvg" viewBox="0 0 258 132" role="img" aria-label="Gravity torque from the head about the lower neck across the range of motion"></svg>
+        <div class="echart-key"><span id="keyUp"></span><span id="keyDown"></span></div>
+        <div class="echart-read" id="echartRead" aria-live="polite"></div>
+      </figure>
+      <div class="btnrow">
+        <button class="btn" id="btnNeg"><span id="negTxt">Tilt back</span></button>
+        <button class="btn" id="btnPos"><span id="posTxt">Nod forward</span></button>
+        <button class="btn" id="btnLoop" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>Repeat</button>
+      </div>
+      <p class="hint" id="hint">You can also drag the head in the 3D view.</p>
+    </section>
+  </aside>
+
+  <aside class="info panel" aria-label="Information">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabMuscles" aria-selected="true">Muscles</button>
+      <button role="tab" id="tabJoint" aria-selected="false">Neck joints</button>
+    </div>
+    <div class="pane" id="paneMuscles"></div>
+    <div class="pane" id="paneDetail" hidden></div>
+    <div class="pane" id="paneJoint" hidden></div>
+  </aside>
+
+  <div class="caption">
+    <div class="panel capB">
+      <p class="headline" id="headTxt"></p>
+      <button class="linkbtn" id="moreBtn" aria-expanded="false" aria-controls="moreBox">More</button>
+      <div class="effort"><small>Effort</small><div class="bar"><span id="effortBar"></span></div></div>
+      <div class="morebox" id="moreBox" hidden>
+        <div class="more-h"><b id="moreTitle"></b><button class="linkbtn" id="moreClose">Close</button></div>
+        <ol class="phases" id="morePhases"></ol>
+        <p class="why" id="moreWhy"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const V3 = THREE.Vector3, DEG = Math.PI / 180, { clamp, lerp } = THREE.MathUtils;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// head angles: fe flexion + / extension −; rot to the right + / left −; lat side bend right + / left −
+const RANGE = { fe:[-60, 50], rot:[-80, 80], lat:[-45, 45] };
+const LOOP = { fe:[-35, 40], rot:[-70, 70], lat:[-35, 35] };
+
+/* ------------------------------------------------------------------ content
+   Draft clinical content, to be reviewed by a physiotherapist.
+   Shares are for the RIGHT muscle; the left one has the same fx and opposite rt and lb.
+   fx: flexes (+) or extends (−) the head and neck. rt: turns the face to the right (+) or left (−).
+   lb: bends the head to the right (+) or left (−).
+   Tube points are tagged with the bone they ride on: T trunk, C7…C1 vertebrae, S skull.
+   World frame: x forward, y up, z to the person's right; 1 = 10 cm; the C7/T1 disc near the origin.        */
+const MUSCLES = [
+  { id:'scm', name:'Sternocleidomastoid', short:'SCM', group:'front', fx:.6, rt:-1, lb:.7,
+    plain:'The strap muscle on each side of the front of your neck, from behind the ear to the top of the breastbone and collarbone. One side turns your face the other way; both together bend your neck forward.',
+    where:'Runs diagonally across the side of the neck, from the bony bump behind your ear to the top of your breastbone.',
+    everyday:'Lifting your head off the pillow, looking over your shoulder, holding your head forward at a screen.',
+    feel:'Turn your head to the left and press your chin down against your hand. The strap that stands out on the right side of your neck is the right SCM.',
+    origin:['Sternal head: front of the manubrium','Clavicular head: medial third of the clavicle'],
+    insertion:['Mastoid process and lateral half of the superior nuchal line'],
+    nerve:'Spinal accessory nerve (CN XI); C2–C3 for sensation', roots:'CN XI, C2–C3',
+    actions:['One side: side flexion to the same side, rotation to the opposite side','Both: flexion of the lower neck and forward poke of the head','Accessory muscle of breathing in'],
+    palpation:'Resisted rotation to the opposite side; both heads are easy to see in thin necks.',
+    clinical:['Congenital muscular torticollis: a short SCM tilts the head to that side and turns it away.','Often overworks when the deep neck flexors are weak: watch for it in the craniocervical flexion test.','CN XI can be injured in the posterior triangle during surgery.'],
+    tubes:[ { pts:[['T',.74,-.33,.1],['T',.66,-.1,.2],['C5',.52,.45,.36],['C3',.34,.95,.44],['S',.12,1.45,.47],['S',-.01,1.62,.47]], r:.085, w:1.45, t0:.03, t1:.97, peak:.5, rt:.04 },
+            { pts:[['T',.6,-.27,.36],['C6',.45,.22,.43],['C4',.34,.72,.47],['S',.07,1.5,.49]], r:.075, w:1.35, t0:.04, t1:.95, peak:.45, rt:.035 } ],
+    label:.55 },
+  { id:'scal', name:'Scalenes', short:'Scalenes', group:'front', fx:.4, rt:-.3, lb:1,
+    plain:'Three muscles on the side of your neck, from the neck bones to the top ribs. They bend your neck to the side and lift the top ribs when you breathe hard.',
+    where:'Deep at the side of the neck, behind the SCM, running down to the first two ribs.',
+    everyday:'Tilting your ear to your shoulder, breathing hard after running, holding a phone between ear and shoulder.',
+    feel:'Put your fingers just above the middle of your collarbone, behind the SCM, and sniff in hard.',
+    origin:['Anterior: anterior tubercles of the transverse processes of C3–C6','Middle: posterior tubercles of C2–C7','Posterior: posterior tubercles of C4–C6'],
+    insertion:['Anterior and middle: first rib','Posterior: second rib'],
+    nerve:'Ventral rami of the cervical nerves', roots:'C3–C8',
+    actions:['Side flexion of the neck to the same side','Anterior: helps flexion and turns to the opposite side','Raise the first and second ribs in forced breathing in'],
+    palpation:'Posterior triangle above the clavicle, lateral to SCM, with side flexion against resistance or a sniff.',
+    clinical:['The brachial plexus and subclavian artery pass between anterior and middle scalene: thoracic outlet syndrome.','Overactive in upper-chest breathing patterns.','Site of the interscalene nerve block.'],
+    tubes:[ { pts:[['C4',.12,.66,.24],['C6',.2,.28,.36],['T',.36,-.1,.47],['T',.4,-.38,.5]], r:.055, w:1.3, t0:.06, t1:.94, peak:.5, rt:.028 },
+            { pts:[['C3',.05,.86,.29],['C5',.04,.47,.39],['T',.1,0,.52],['T',.13,-.37,.57]], r:.06, w:1.3, t0:.06, t1:.94, peak:.45, rt:.028 },
+            { pts:[['C5',-.03,.47,.29],['C7',-.08,.1,.42],['T',-.1,-.2,.56],['T',-.13,-.42,.62]], r:.05, w:1.25, t0:.06, t1:.94, peak:.45, rt:.026 } ],
+    label:.5 },
+  { id:'dnf', name:'Deep neck flexors (longus colli and longus capitis)', short:'Deep flexors', group:'front', fx:1, rt:0, lb:.3,
+    plain:'Thin muscles lying right on the front of the neck bones. They make the small nodding movement, like saying a quiet "yes", and keep the neck steady. They often get weak and lazy in people with neck pain.',
+    where:'Deep at the front of the neck, behind the throat, on the front of the vertebrae from the skull to the upper back.',
+    everyday:'Holding your head steady and tall, the first part of lifting your head off a pillow.',
+    feel:'Too deep to feel. Lie on your back and gently nod your chin as if saying "yes", without lifting your head. That is them working.',
+    origin:['Longus capitis: anterior tubercles of the transverse processes of C3–C6','Longus colli: anterior bodies and transverse processes of C3–T3'],
+    insertion:['Longus capitis: basilar part of the occipital bone','Longus colli: anterior arch of C1, bodies of C2–C4, transverse processes of C5–C6'],
+    nerve:'Ventral rami of the cervical nerves', roots:'C1–C6',
+    actions:['Craniocervical flexion (the upper-neck nod)','Flexion of the cervical spine','Support the cervical lordosis segment by segment'],
+    palpation:'Not palpable in practice; assessed with the craniocervical flexion test (pressure biofeedback, 22–30 mmHg).',
+    clinical:['Reduced endurance and delayed activation are common in neck pain, with the SCM and scalenes working more instead.','Low-load craniocervical flexion training reduces neck pain and headache in many people.'],
+    tubes:[ { pts:[['C5',.27,.47,.12],['C4',.29,.66,.11],['C3',.29,.86,.1],['C2',.27,1.05,.09],['C1',.31,1.28,.08],['S',.27,1.43,.07]], r:.045, w:1.5, t0:.04, t1:.96, peak:.4, rt:.024 },
+            { pts:[['T',.06,-.28,.06],['C7',.17,.06,.07],['C5',.28,.47,.06],['C3',.3,.85,.05],['C1',.32,1.27,.03]], r:.045, w:1.5, t0:.04, t1:.96, peak:.5, rt:.024 } ],
+    label:.6 },
+  { id:'utrap', name:'Upper trapezius', short:'Upper trap', group:'back', fx:-.5, rt:-.5, lb:.7,
+    plain:'The top of the big diamond-shaped muscle on your upper back. It runs from the back of your skull to the tip of your shoulder, holds up your shoulders and helps tilt and turn your head.',
+    where:'The sloping ridge between your neck and your shoulder, on each side.',
+    everyday:'Shrugging, carrying bags, holding your arms up at a keyboard, tilting your head.',
+    feel:'Shrug your shoulders up to your ears. The ridge between your neck and shoulder goes hard.',
+    origin:['External occipital protuberance and medial third of the superior nuchal line','Ligamentum nuchae','Spinous process of C7'],
+    insertion:['Lateral third of the clavicle'],
+    nerve:'Spinal accessory nerve (CN XI); C3–C4 for sensation', roots:'CN XI, C3–C4',
+    actions:['Elevates and upwardly rotates the scapula','One side: side flexion to the same side, rotation of the head to the opposite side','Both: extension of the head and neck'],
+    palpation:'Superior border of the shoulder during a shrug.',
+    clinical:['A very common site of tenderness and "knots" in neck pain.','Stretched by side flexion away from it, with slight flexion.','CN XI palsy: shoulder drop and lateral scapular winging.'],
+    tubes:[ { pts:[['S',-.66,1.88,.1],['C2',-.62,1.05,.24],['C5',-.6,.5,.38],['C7',-.52,.1,.6],['T',-.32,-.08,.98],['T',.02,-.04,1.38]], r:.075, w:2.4, t0:.04, t1:.96, peak:.62, rt:.04 } ],
+    label:.58 },
+  { id:'lev', name:'Levator scapulae', short:'Levator scapulae', group:'back', fx:-.2, rt:.4, lb:.6,
+    plain:'A strap from the top of your neck bones to the top corner of your shoulder blade. It lifts the shoulder blade and helps tilt and turn the neck. It is often where a "stiff neck" hurts.',
+    where:'The side and back of the neck, under the upper trapezius, ending at the top inner corner of the shoulder blade.',
+    everyday:'Shrugging, carrying a heavy bag on one shoulder, turning to look over your shoulder.',
+    feel:'Put your fingers at the top inner corner of your shoulder blade and shrug slightly.',
+    origin:['Posterior tubercles of the transverse processes of C1–C4'],
+    insertion:['Medial border of the scapula, from the superior angle to the root of the spine'],
+    nerve:'Dorsal scapular nerve and cervical nerves', roots:'C3–C5',
+    actions:['Elevates and downwardly rotates the scapula','Side flexion and rotation of the neck to the same side'],
+    palpation:'Just above the superior angle of the scapula, deep to the upper trapezius.',
+    clinical:['A common source of pain at the top of the shoulder blade ("stiff neck", torticollis after sleeping awkwardly).','Stretched by flexion, side flexion and rotation away (nose towards the opposite armpit).'],
+    tubes:[ { pts:[['C1',-.01,1.27,.38],['C3',-.1,.85,.43],['C6',-.28,.3,.56],['T',-.55,-.15,.8],['T',-.72,-.42,.93]], r:.075, w:1.3, t0:.05, t1:.95, peak:.5, rt:.035 } ],
+    label:.45 },
+  { id:'splen', name:'Splenius capitis', short:'Splenius', group:'back', fx:-.8, rt:.8, lb:.5,
+    plain:'A flat band at the back of the neck that runs up and out to just behind the ear. It tilts your head back and turns it to the same side.',
+    where:'Back of the neck, under the trapezius, from the lower neck bones up to behind the ear.',
+    everyday:'Looking up, turning to look over your shoulder (with the opposite SCM).',
+    feel:'Put your fingers just below and behind the bump behind your ear, then turn your head towards that side against your hand.',
+    origin:['Lower half of the ligamentum nuchae','Spinous processes of C7–T3'],
+    insertion:['Mastoid process and lateral third of the superior nuchal line (deep to SCM)'],
+    nerve:'Dorsal rami of the middle cervical nerves', roots:'C3–C4',
+    actions:['Both: extension of the head and neck','One side: side flexion and rotation to the same side'],
+    palpation:'Floor of the upper posterior triangle, between SCM and upper trapezius.',
+    clinical:['Works with the opposite SCM to turn the head.','Commonly strained in whiplash.'],
+    tubes:[ { pts:[['T',-.62,-.28,.04],['C7',-.53,.08,.1],['C5',-.47,.5,.22],['C3',-.42,.9,.32],['S',-.22,1.5,.42],['S',-.05,1.66,.44]], r:.075, w:1.6, t0:.04, t1:.96, peak:.5, rt:.035 } ],
+    label:.6 },
+  { id:'semi', name:'Semispinalis capitis', short:'Semispinalis', group:'back', fx:-1, rt:-.15, lb:.3,
+    plain:'The thick muscle running straight up each side of the back of the neck to the skull. It is the main muscle that holds your head up and tilts it back.',
+    where:'The two thick columns at the back of your neck, either side of the middle.',
+    everyday:'Holding your head up all day, looking up, reading with your head bent forward.',
+    feel:'Put your fingers either side of the middle of the back of your neck and tilt your head back slightly against your hand.',
+    origin:['Transverse processes of C7–T6','Articular processes of C4–C6'],
+    insertion:['Occipital bone between the superior and inferior nuchal lines'],
+    nerve:'Dorsal rami of the cervical nerves, including the greater occipital nerve', roots:'C1–C6',
+    actions:['Extension of the head (the strongest head extensor)','Slight side flexion; slight rotation to the opposite side'],
+    palpation:'Paraspinal columns of the posterior neck during resisted extension.',
+    clinical:['The greater occipital nerve (C2) pierces it: occipital neuralgia and cervicogenic headache.','Works harder the further the head sits forward.'],
+    tubes:[ { pts:[['T',-.36,-.5,.14],['C7',-.33,.06,.14],['C5',-.35,.5,.13],['C3',-.36,.88,.13],['C2',-.38,1.1,.13],['S',-.52,1.68,.12]], r:.085, w:1.25, t0:.04, t1:.96, peak:.55, rt:.04 } ],
+    label:.5 },
+  { id:'subocc', name:'Suboccipital muscles', short:'Suboccipitals', group:'back', fx:-.6, rt:.6, lb:.2,
+    plain:'Four small muscles right under the back of the skull. They make the fine nodding and turning movements of the head on the top two neck bones, and they are packed with sensors that help your eyes and balance.',
+    where:'Deep, just below the bony ridge at the back of your skull.',
+    everyday:'Tiny head adjustments when you look around, keeping your eyes level as you walk.',
+    feel:'Put your fingertips in the soft hollow just under the back of your skull and look up with your eyes only. You may feel them tighten.',
+    origin:['Rectus capitis posterior major: spinous process of C2','Rectus capitis posterior minor: posterior tubercle of C1','Obliquus capitis inferior: spinous process of C2','Obliquus capitis superior: transverse process of C1'],
+    insertion:['Rectus major and minor: inferior nuchal line','Obliquus inferior: transverse process of C1','Obliquus superior: occipital bone between the nuchal lines'],
+    nerve:'Suboccipital nerve (dorsal ramus of C1)', roots:'C1',
+    actions:['Extension of the head on C1 (upper-neck nod back)','Rotation at C1–C2 to the same side (obliquus inferior, rectus major)','Proprioception: a very high density of muscle spindles'],
+    palpation:'Deep in the suboccipital triangle; tenderness with upper-neck extension.',
+    clinical:['Held short in forward head posture (upper neck extended).','Often tender in cervicogenic headache.','Their spindles link to eye and balance reflexes: relevant in neck-related dizziness.'],
+    tubes:[ { pts:[['C2',-.36,1.02,.03],['C1',-.35,1.25,.08],['S',-.42,1.55,.14]], r:.045, w:1.3, t0:.08, t1:.92, peak:.5, rt:.025 },
+            { pts:[['C2',-.34,1.03,.04],['C1',-.18,1.21,.24],['C1',-.02,1.27,.36]], r:.045, w:1.3, t0:.08, t1:.92, peak:.5, rt:.025 },
+            { pts:[['C1',-.02,1.29,.36],['S',-.2,1.47,.32],['S',-.32,1.6,.24]], r:.038, w:1.3, t0:.08, t1:.92, peak:.5, rt:.022 } ],
+    label:.5 },
+];
+
+const JOINT = {
+  patient: [
+    ['Seven neck bones','Your neck has seven bones, stacked with a soft disc between most of them. Each pair moves only a little; together they give the whole movement.'],
+    ['The top two are special','The top bone (the atlas) is a ring that the skull rocks on, for nodding. The second (the axis) has a peg that the atlas turns around: about half of turning your head happens there.'],
+    ['How far it moves',{ head:['Movement','Usual range'], rows:[['Chin down','about 50°'],['Head back','about 60°'],['Turning, each way','about 80°'],['Ear to shoulder, each way','about 45°']] }],
+    ['Your head is heavy','An adult head weighs about 5 kg, and its weight sits a little in front of the neck. So the muscles at the back of your neck are always working gently, and work harder the further your head goes forward.'],
+    ['It slowly stiffens','Range usually reduces gradually with age, especially turning and tilting back. That is normal.'],
+  ],
+  learner: [
+    ['Articulations','Atlanto-occipital, atlanto-axial (median and two lateral), and C2–C7 zygapophyseal (facet), uncovertebral and intervertebral disc joints'],
+    ['Normal ROM and end feel',{ head:['Movement','ROM','End feel'], rows:[['Flexion','0–50°','Firm'],['Extension','0–60°','Firm (can be hard)'],['Rotation','0–80° each way','Firm'],['Side flexion','0–45° each way','Firm']] }],
+    ['Where it happens',{ head:['Level','Mainly'], rows:[['C0–C1','Nodding: ~15–25° flexion/extension'],['C1–C2','Rotation: ~40° each way, about half of the total'],['C2–C7','Flexion/extension, side flexion and the rest of rotation; most motion at C4–C6']] }],
+    ['Coupling','Below C2, side flexion and rotation go to the same side (facets angled about 45°). At C1–C2, side flexion couples with rotation to the opposite side'],
+    ['Facet joints','Close-packed position: full extension. Resting position: slight extension'],
+    ['Capsular pattern','Side flexion and rotation equally limited, then extension'],
+    ['Head posture','The head\'s centre of mass lies anterior to the spine, so the extensors carry a constant low load in upright sitting; the moment arm grows with forward head posture and flexion'],
+    ['Nerves','Eight cervical nerve roots; each exits above the vertebra of the same number (C8 between C7 and T1). The vertebral artery runs through the transverse foramina of C6–C1'],
+    ['Screening','Red flags include myelopathy (clumsy hands, unsteady gait, Hoffmann\'s sign), cervical arterial dysfunction, fracture after trauma (Canadian C-spine rule), and systemic signs'],
+  ],
+};
+
+const CONDITIONS = [
+  { title:['Neck pain and posture','Non-specific neck pain and forward head posture'],
+    text:['Most neck pain has no single damaged part and settles within weeks. Keeping moving helps more than resting. Sitting with your head poked forward makes the back-of-neck muscles work harder, and the deep front muscles often get lazy. Gentle chin-nod exercises and regular movement breaks help many people.',
+      'Usually non-specific and favourable. Associated findings (not causes in every case): reduced deep neck flexor endurance, increased SCM/scalene activity on the craniocervical flexion test, and forward head posture increasing the extensor moment. Best evidence supports exercise (motor control, endurance, strength), often combined with manual therapy, and education. Posture is one factor among many: avoid fear-based messages.'] },
+  { title:['Nerve pain (a "trapped nerve")','Cervical radiculopathy'],
+    text:['A nerve root in the neck gets irritated, often by a disc bulge or wear of the joints. It causes pain, pins and needles or weakness down the arm, in a pattern that depends on the nerve. Most people improve over weeks to months. See someone urgently if both hands become clumsy, walking gets unsteady, or bladder or bowel control changes.',
+      'Nerve root irritation or compression, most often C6 and C7, from foraminal narrowing or disc herniation. Clusters: Spurling\'s, ULTT A (median), distraction relief and cervical rotation &lt;60° towards the side. Most improve with conservative care (education, exercise, mobilisation, neural mobility). Screen for myelopathy.<br>' +
+      '<table class="kvt"><thead><tr><th>Root</th><th>Weakness</th><th>Sensation</th><th>Reflex</th></tr></thead><tbody>' +
+      '<tr><th>C5</th><td>Shoulder abduction</td><td>Lateral arm</td><td>Biceps</td></tr>' +
+      '<tr><th>C6</th><td>Elbow flexion, wrist extension</td><td>Thumb, index</td><td>Brachioradialis</td></tr>' +
+      '<tr><th>C7</th><td>Elbow extension, wrist flexion</td><td>Middle finger</td><td>Triceps</td></tr>' +
+      '<tr><th>C8</th><td>Finger flexion</td><td>Ring, little finger</td><td>None</td></tr></tbody></table>'] },
+];
+
+const WORDS = {
+  patient:{ prime:'Main mover', syn:'Helper', ant:'Opposite side', stab:'Holding the head up', con:'Shortening', ecc:'Lengthening to control', iso:'Holding', rel:'Resting',
+    coact:'Lightly on, steadying', front:'Front and sides of neck', back:'Back of neck', hold:'Holding', rest:'Upright', R:'Right', L:'Left' },
+  learner:{ prime:'Prime mover', syn:'Synergist', ant:'Antagonist', stab:'Postural (isometric)', con:'Concentric', ecc:'Eccentric', iso:'Isometric', rel:'Relaxed',
+    coact:'Low-level co-activation', front:'Flexors and side flexors', back:'Extensors', hold:'Isometric hold', rest:'Neutral', R:'Right', L:'Left' },
+};
+const MOVE_TITLE = { fe:['Nodding forward and back','Flexion and extension'], rot:['Turning the head','Rotation'], lat:['Tilting ear to shoulder','Side flexion'] };
+// live caption keys and their text: [simple, clinical]
+const CAPTIONS = {
+  fe:{
+    neutral:['Head balanced on top of your neck. Its weight sits a little in front, so the back-of-neck muscles work gently all the time.','Neutral: the head\'s centre of mass is slightly anterior, so the extensors hold a low isometric load.'],
+    fwdMove:['Your head\'s weight is in front of your neck, so the back-of-neck muscles do the work: they lengthen to let your head nod forward and shorten to lift it back up. The deep front muscles only start the nod.','With the centre of mass anterior, gravity flexes the neck: the extensors control flexion eccentrically and return it concentrically. The deep neck flexors initiate the craniocervical nod.'],
+    fwdHold:['Holding your head forward: the back-of-neck muscles hold its weight. The further forward, the harder they work, which is why looking down at a phone for a long time tires your neck.','Isometric extensor demand rises with flexion as the head\'s moment arm grows.'],
+    backMove:['Tilted back past about {B}°, the head\'s weight falls behind your neck, so the muscles at the front take over: lengthening to let your head back, shortening to bring it up.','Beyond about {B}° of extension the centre of mass passes posterior and the moment reverses: the flexors (deep flexors, SCM, scalenes) work eccentrically, then concentrically on return.'],
+    backHold:['Holding your head tilted back: the front neck muscles hold it.','Isometric flexor contraction against an extension moment.'],
+  },
+  rot:{
+    neutral:['Facing forward. Turning has almost no weight to lift, so it needs little effort.','Neutral. Rotation is about a vertical axis, so gravity adds almost no load.'],
+    turn:['Turning: the SCM on the opposite side and the splenius on the same side pull together. About half the turn happens between the top two neck bones.','Rotation: contralateral SCM with ipsilateral splenius capitis, assisted by ipsilateral levator scapulae and obliquus capitis inferior and contralateral upper trapezius. About half occurs at C1–C2.'],
+    hold:['Holding the turn: the same muscles stay lightly on, and the back-of-neck muscles keep holding your head up.','Low-level isometric hold; the extensors keep their postural load.'],
+  },
+  lat:{
+    neutral:['Head upright and level.','Neutral.'],
+    start:['Starting the tilt: the muscles on that side shorten to pull your head over.','Initiation: ipsilateral side flexors (scalenes, SCM, upper trapezius, levator) contract concentrically.'],
+    tiltMove:['Once your head is tilted, its weight pulls it further over. Now the muscles on the other side do the work: lengthening to lower your head, shortening to bring it back up.','Past neutral, gravity side-flexes the neck: the contralateral side flexors control it eccentrically and return it concentrically.'],
+    tiltHold:['Holding the tilt: the muscles on the high side hold your head\'s weight.','Isometric contralateral side flexors.'],
+  },
+};
+const WHY = {
+  fe:['The front and back muscles swap roles depending on where your head\'s weight is, not just which way you move.','Which group works depends on the direction of the gravitational moment, not the direction of movement.'],
+  rot:['Below the top two neck bones, turning comes with a little tilt to the same side, because of how the small joints are angled.','Below C2, rotation is coupled with ipsilateral side flexion because of the 45° facet orientation.'],
+  lat:['Tilting your head stretches the muscles on the other side: the stretch you feel in the upper trapezius when you tilt away.','Side flexion lengthens the contralateral upper trapezius, levator and scalenes; this is the basis of their stretches.'],
+};
+
+/* ------------------------------------------------------------------ state */
+const state = {
+  move:'fe', mode:'patient', view:'front',
+  ang:{ fe:0, rot:0, lat:0 }, goal:{ fe:0, rot:0, lat:0 }, vel:0,
+  anim:null, loop:false, hold:0, loopDir:1,
+  key:'neutral', phase:'rest', demand:0, selected:null, hovered:null, workSide:null, workType:'iso', tau:0,
+};
+
+/* ------------------------------------------------------------------ renderer */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+stage.appendChild(renderer.domElement);
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.domElement.className = 'labels';
+stage.appendChild(labelRenderer.domElement);
+document.getElementById('loading').remove();
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa8b2, 0.9));
+const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(7, 8, 6); scene.add(key);
+const rim = new THREE.DirectionalLight(0xdfefff, 0.9); rim.position.set(-7, 4, -5); scene.add(rim);
+
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .08;
+controls.minDistance = 3; controls.maxDistance = 26;
+let homeDist = 10;
+
+const C = {};
+function readTokens(){
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ['con','ecc','iso','rest','bone','skin','accent','fg-3']) C[k] = new THREE.Color(cs.getPropertyValue('--'+k).trim());
+  boneMat.color.copy(C.bone); ghostMat.color.copy(C.bone); silMat.color.copy(C.skin);
+  arcMat.color.copy(C.accent); arcLineMat.color.copy(C['fg-3']);
+}
+const boneMat = new THREE.MeshPhysicalMaterial({ roughness:.55, clearcoat:.15, clearcoatRoughness:.6, envMapIntensity:.6, side:THREE.DoubleSide });
+const ghostMat = new THREE.MeshPhysicalMaterial({ roughness:.6, transparent:true, opacity:.3, depthWrite:false, envMapIntensity:.5 });
+const silMat = new THREE.MeshPhysicalMaterial({ roughness:.6, transparent:true, opacity:.12, depthWrite:false, envMapIntensity:.4 });
+const arcMat = new THREE.MeshBasicMaterial({ transparent:true, opacity:.14, side:THREE.DoubleSide, depthWrite:false });
+const arcLineMat = new THREE.LineDashedMaterial({ dashSize:.07, gapSize:.05, transparent:true, opacity:.6 });
+
+function muscleMaterial(){
+  const m = new THREE.MeshPhysicalMaterial({ roughness:.42, clearcoat:.35, clearcoatRoughness:.35, sheen:.4, envMapIntensity:.55, transparent:true });
+  m.userData.u = { uTime:{value:0}, uFlow:{value:0}, uActive:{value:0}, uStripe:{value:new THREE.Color()} };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, m.userData.u);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', 'attribute float along;\nvarying float vAlong;\n#include <common>')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlong = along;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', 'uniform float uTime; uniform float uFlow; uniform float uActive; uniform vec3 uStripe;\nvarying float vAlong;\n#include <common>')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float dC = abs(vAlong - 0.5);
+        float stripe = smoothstep(0.35, 0.95, 0.5 + 0.5 * sin(dC * 46.0 + uTime * uFlow * 5.0));
+        float pulse = 0.5 + 0.5 * sin(uTime * 3.5);
+        float glow = (abs(uFlow) < 0.5) ? (0.18 + 0.22 * pulse) : (0.12 + 0.5 * stripe);
+        totalEmissiveRadiance += uStripe * uActive * glow;`);
+  };
+  return m;
+}
+
+/* ------------------------------------------------------------------ geometry helpers */
+function capsule(a, b, r, mat){
+  const A = new V3(...a), B = new V3(...b);
+  const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, A.distanceTo(B), 8, 18), mat);
+  m.position.copy(A).add(B).multiplyScalar(.5);
+  m.quaternion.setFromUnitVectors(new V3(0,1,0), B.clone().sub(A).normalize());
+  return m;
+}
+function ellip(c, s, mat, seg=28){ const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg, Math.round(seg*.75)), mat); m.position.set(...c); m.scale.set(...s); return m; }
+function lathe(profile, mat, pos=[0,0,0]){ const m = new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r,y]) => new THREE.Vector2(r,y)), 40), mat); m.position.set(...pos); return m; }
+function makeTubeGeometry(segs, radial){
+  const g = new THREE.BufferGeometry(), n = (segs+1)*(radial+1);
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n*3), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n*3), 3));
+  const along = new Float32Array(n), idx = [];
+  for (let i=0;i<=segs;i++) for (let j=0;j<=radial;j++) along[i*(radial+1)+j] = i/segs;
+  for (let i=0;i<segs;i++) for (let j=0;j<radial;j++){
+    const a = i*(radial+1)+j, b = a+radial+1, c = b+1, d = a+1;
+    idx.push(a,d,b, d,c,b);
+  }
+  g.setAttribute('along', new THREE.BufferAttribute(along, 1));
+  g.setIndex(idx);
+  return g;
+}
+const _T = new V3(), _N = new V3(), _B = new V3(), _ref2 = new V3(1,0,0);
+// sections stay flat across the forearm: the wide axis follows the tube's own "thumb side" (ref), so they turn with the radius
+function updateTube(g, curve, segs, radial, rFn, w = 1, ref){
+  const pos = g.attributes.position.array, nor = g.attributes.normal.array;
+  const pts = curve.getSpacedPoints(segs);
+  let k = 0;
+  for (let i=0;i<=segs;i++){
+    const u = i/segs; curve.getTangentAt(u, _T);
+    _N.crossVectors(ref(u), _T); if (_N.lengthSq() < 1e-6) _N.crossVectors(_ref2, _T); _N.normalize();
+    _B.crossVectors(_T, _N);
+    const r = rFn(u), P = pts[i];
+    for (let j=0;j<=radial;j++){
+      const a = j/radial*Math.PI*2, c = Math.cos(a), s = Math.sin(a);
+      const px = c*_N.x+s*w*_B.x, py = c*_N.y+s*w*_B.y, pz = c*_N.z+s*w*_B.z, mx = c*_N.x+s/w*_B.x, my = c*_N.y+s/w*_B.y, mz = c*_N.z+s/w*_B.z, ml = Math.hypot(mx, my, mz);
+      pos[k*3] = P.x+r*px; pos[k*3+1] = P.y+r*py; pos[k*3+2] = P.z+r*pz;
+      nor[k*3] = mx/ml; nor[k*3+1] = my/ml; nor[k*3+2] = mz/ml; k++;
+    }
+  }
+  g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true;
+  g.computeBoundingSphere();
+}
+// a smooth body along a path with oval sections [u, a, b] (a = across the path's bend, b = sideways)
+function loftGeometry(path, secs, cap = .12, radial = 22, segs = 36, refAxis = new V3(0,0,1)){
+  const curve = new THREE.CatmullRomCurve3(path.map(p => new V3(...p)), false, 'centripetal');
+  const rad = u => { let i = 0; while (i < secs.length - 2 && u > secs[i+1][0]) i++;
+    const [u0, a0, b0] = secs[i], [u1, a1, b1] = secs[i+1], t = clamp((u - u0) / ((u1 - u0) || 1), 0, 1), s = t*t*(3 - 2*t);
+    let f = 1; if (u < cap) f = Math.sqrt(1 - (1 - u/cap)**2); else if (u > 1 - cap) f = Math.sqrt(1 - (1 - (1-u)/cap)**2);
+    return [lerp(a0, a1, s) * f, lerp(b0, b1, s) * f]; };
+  const pos = [], idx = [], T = new V3(), N = new V3(), B = new V3();
+  for (let i = 0; i <= segs; i++){
+    const u = i / segs, P = curve.getPointAt(u); curve.getTangentAt(u, T);
+    N.crossVectors(Math.abs(T.dot(refAxis)) > .9 ? _ref2 : refAxis, T).normalize(); B.crossVectors(T, N);
+    const [a, b] = rad(u);
+    for (let j = 0; j < radial; j++){ const q = j / radial * Math.PI * 2, c = Math.cos(q), s = Math.sin(q);
+      pos.push(P.x + a*c*N.x + b*s*B.x, P.y + a*c*N.y + b*s*B.y, P.z + a*c*N.z + b*s*B.z); }
+  }
+  for (let i = 0; i < segs; i++) for (let j = 0; j < radial; j++){ const a = i*radial + j, b = i*radial + (j+1)%radial, c = a + radial, d = b + radial; idx.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+const loft = (path, secs, mat, cap, ref) => new THREE.Mesh(loftGeometry(path, secs, cap, 22, 36, ref), mat);
+function profile(u, t, belly){
+  if (u <= t.t0 || u >= t.t1) return t.rt;
+  let s = (u - t.t0) / (t.t1 - t.t0);
+  s = Math.pow(s, Math.log(.5) / Math.log(t.peak));
+  return t.rt + (belly - t.rt) * Math.pow(Math.sin(Math.PI * s), .5);
+}
+
+
+// muscle tubes for the neck: the thin side faces out from the neck (or up, over the shoulders), so flat muscles lie on the body
+const _n = new V3();
+function surfaceNormal(P){ return _n.set(P.x + .05, clamp(-P.y*1.6 + .15, 0, 1.6), P.z).normalize(); }
+function updateTubeN(g, curve, segs, radial, rFn, w){
+  const pos = g.attributes.position.array, nor = g.attributes.normal.array;
+  const pts = curve.getSpacedPoints(segs);
+  let k = 0;
+  for (let i=0;i<=segs;i++){
+    const u = i/segs; curve.getTangentAt(u, _T);
+    const P = pts[i]; surfaceNormal(P);
+    _N.copy(_n).addScaledVector(_T, -_n.dot(_T)); if (_N.lengthSq() < 1e-4) _N.crossVectors(_ref2, _T); _N.normalize();
+    _B.crossVectors(_T, _N);
+    const r = rFn(u);
+    for (let j=0;j<=radial;j++){
+      const a = j/radial*Math.PI*2, c = Math.cos(a), s = Math.sin(a);
+      const px = c*_N.x+s*w*_B.x, py = c*_N.y+s*w*_B.y, pz = c*_N.z+s*w*_B.z, mx = c*_N.x+s/w*_B.x, my = c*_N.y+s/w*_B.y, mz = c*_N.z+s/w*_B.z, ml = Math.hypot(mx, my, mz);
+      pos[k*3] = P.x+r*px; pos[k*3+1] = P.y+r*py; pos[k*3+2] = P.z+r*pz;
+      nor[k*3] = mx/ml; nor[k*3+1] = my/ml; nor[k*3+2] = mz/ml; k++;
+    }
+  }
+  g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true;
+  g.computeBoundingSphere();
+}
+
+/* ------------------------------------------------------------------ skeleton
+   Each bone group is placed by a matrix built from the joint angles below it; its meshes are drawn in
+   neutral world positions. Movement is shared across the levels in the proportions in SHARE.          */
+const SEG = ['T','C7','C6','C5','C4','C3','C2','C1','S'];
+const PIVOT = { C7:new V3(-.02,-.06,0), C6:new V3(.06,.165,0), C5:new V3(.125,.37,0), C4:new V3(.16,.565,0), C3:new V3(.165,.755,0), C2:new V3(.14,.945,0), C1:new V3(.13,1.18,0), S:new V3(.05,1.38,0) };
+const SHARE = {
+  fe: { C7:.08, C6:.13, C5:.14, C4:.13, C3:.12, C2:.1, C1:.08, S:.22 },     // nodding mostly at C0–C1 and C4–C6
+  rot:{ C7:.07, C6:.07, C5:.08, C4:.08, C3:.08, C2:.08, C1:.5, S:.04 },     // about half of turning at C1–C2
+  lat:{ C7:.13, C6:.15, C5:.16, C4:.16, C3:.16, C2:.14, C1:.02, S:.08 },
+};
+const HEAD_COM = new V3(.28, 2.02, 0), NOSE = new V3(1.15, 1.95, 0);
+const G = {}, M = {};
+for (const k of SEG){ G[k] = new THREE.Group(); G[k].matrixAutoUpdate = false; scene.add(G[k]); M[k] = new THREE.Matrix4(); }
+const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _m1 = new THREE.Matrix4(), _m2 = new THREE.Matrix4();
+const X1 = new V3(1,0,0), Y1 = new V3(0,1,0), Z1 = new V3(0,0,1);
+// flexion turns the face down (about −z), right rotation turns it toward +z (about −y), right side bend tips the head toward +z (about +x)
+function chain(fe, rot, lat, out){
+  out.T.identity();
+  for (let i = 1; i < SEG.length; i++){
+    const k = SEG[i], P = PIVOT[k];
+    _qa.setFromAxisAngle(Y1, -rot*SHARE.rot[k]*DEG); _qb.setFromAxisAngle(Z1, -fe*SHARE.fe[k]*DEG); _qc.setFromAxisAngle(X1, lat*SHARE.lat[k]*DEG);
+    _qa.multiply(_qb).multiply(_qc);
+    out[k].copy(out[SEG[i-1]]).multiply(_m1.makeTranslation(P.x, P.y, P.z)).multiply(_m2.makeRotationFromQuaternion(_qa)).multiply(_m1.makeTranslation(-P.x, -P.y, -P.z));
+  }
+  return out;
+}
+
+const boneParts = [], headParts = [];
+const add = (seg, mesh) => { G[seg].add(mesh); if (mesh.material === boneMat) boneParts.push(mesh); if (seg === 'S') headParts.push(mesh); return mesh; };
+const both = f => { f(1); f(-1); };
+// a typical vertebra from C2 to T4: body, articular pillars, transverse processes, laminae and spinous process
+function vertebra(seg, [bx, by], [sx, sy], size = 1){
+  add(seg, ellip([bx, by, 0], [.115*size, .055, .14*size], boneMat, 24));
+  both(s => {
+    add(seg, ellip([bx-.18, by+.01, s*.16*size], [.075, .065, .065], boneMat, 16));
+    add(seg, capsule([bx-.05, by, s*.13*size], [bx-.03, by-.015, s*.3*size], .03, boneMat));
+    add(seg, capsule([bx-.2, by, s*.15*size], [bx-.31, by-.01, s*.04], .03, boneMat));
+  });
+  add(seg, capsule([bx-.31, by-.01, 0], [sx, sy, 0], .034, boneMat));
+  add(seg, ellip([sx, sy, 0], [.045, .04, .05], boneMat, 14));
+}
+vertebra('C7', [.02,.06], [-.6,-.06], 1.05);
+vertebra('C6', [.1,.27], [-.47,.16]);
+vertebra('C5', [.15,.47], [-.41,.37], .97);
+vertebra('C4', [.17,.66], [-.39,.57], .95);
+vertebra('C3', [.16,.85], [-.39,.77], .93);
+// C2: body, the peg (dens), facets for C1 and a big spinous process
+add('C2', ellip([.12,1.02,0],[.11,.08,.13], boneMat, 24));
+add('C2', capsule([.13,1.1,0],[.13,1.31,0], .045, boneMat));
+both(s => { add('C2', ellip([.05,1.12,s*.16],[.08,.04,.08], boneMat, 16)); add('C2', capsule([-.15,1.03,s*.15],[-.35,1.0,s*.05], .035, boneMat)); add('C2', capsule([.04,1.03,s*.15],[.04,1.02,s*.26], .028, boneMat)); });
+add('C2', capsule([-.35,1.0,0],[-.42,.96,0], .045, boneMat)); both(s => add('C2', ellip([-.44,.955,s*.035],[.04,.035,.035], boneMat, 12)));
+// C1 (atlas): a ring with big side masses and wide transverse processes
+add('C1', ellip([.25,1.27,0],[.045,.05,.07], boneMat, 16));
+both(s => {
+  add('C1', capsule([.24,1.27,s*.06],[.13,1.27,s*.19], .03, boneMat));
+  add('C1', ellip([.05,1.26,s*.2],[.09,.06,.08], boneMat, 18));
+  add('C1', capsule([-.03,1.27,s*.22],[-.3,1.28,s*.07], .028, boneMat));
+  add('C1', capsule([0,1.27,s*.25],[0,1.27,s*.38], .038, boneMat));
+});
+add('C1', ellip([-.33,1.28,0],[.045,.04,.07], boneMat, 14));
+// skull
+add('S', ellip([.12,2.33,0],[.92,.86,.76], boneMat, 40));                // cranium
+add('S', ellip([-.3,1.88,0],[.48,.38,.56], boneMat, 28));               // occiput
+add('S', ellip([-.72,1.92,0],[.06,.06,.08], boneMat, 12));              // external occipital protuberance
+add('S', ellip([.78,1.96,0],[.38,.48,.44], boneMat, 28));                // face
+add('S', ellip([.98,1.6,0],[.2,.13,.3], boneMat, 20));                  // upper jaw
+add('S', capsule([1.03,2.24,-.3],[1.03,2.24,.3], .07, boneMat));         // brow
+add('S', capsule([1.13,2.05,0],[1.2,1.82,0], .06, boneMat));             // nose
+const socketMat = new THREE.MeshStandardMaterial({ color:0x5d554e, roughness:.9 });
+both(s => add('S', ellip([1.0,2.06,s*.19],[.1,.11,.12], socketMat, 18)));   // eye sockets
+add('S', loft([[.42,1.55,-.44],[.8,1.38,-.32],[1.07,1.3,0],[.8,1.38,.32],[.42,1.55,.44]], [[0,.06,.06],[.5,.075,.07],[1,.06,.06]], boneMat, .05, new V3(0,1,0)));   // jaw
+both(s => {
+  add('S', ellip([.68,2.0,s*.42],[.22,.12,.13], boneMat, 18));          // cheekbone
+  add('S', capsule([.42,1.55,s*.44],[.38,1.86,s*.47], .05, boneMat));    // jaw ramus
+  add('S', ellip([-.01,1.63,s*.46],[.06,.11,.06], boneMat, 14));         // mastoid
+  add('S', ellip([.05,1.4,s*.15],[.07,.04,.06], boneMat, 14));           // occipital condyle
+});
+// upper back, ribs, collarbones and shoulder blades (fixed)
+[[-.08,-.17,-.7,-.33],[-.2,-.4,-.8,-.56],[-.31,-.63,-.9,-.79],[-.42,-.86,-1.0,-1.02]].forEach(([bx,by,sx,sy]) => vertebra('T', [bx,by], [sx,sy], 1.15));
+add('T', ellip([.78,-.48,0],[.1,.25,.27], boneMat, 20));                 // manubrium
+both(s => {
+  add('T', loft([[.74,-.3,s*.16],[.6,-.26,s*.6],[.25,-.12,s*1.1],[.02,-.03,s*1.42]], [[0,.05,.05],[.5,.04,.042],[1,.055,.06]], boneMat, .06));   // clavicle
+  add('T', loft([[-.06,-.2,s*.2],[-.03,-.27,s*.47],[.22,-.39,s*.63],[.5,-.42,s*.52],[.72,-.37,s*.2]], [[0,.035,.035],[1,.03,.035]], boneMat, .05));   // 1st rib
+  add('T', loft([[-.18,-.43,s*.22],[-.14,-.52,s*.62],[.18,-.66,s*.84],[.55,-.7,s*.66],[.8,-.64,s*.2]], [[0,.035,.035],[1,.03,.035]], boneMat, .05)); // 2nd rib
+  const sc = add('T', ellip([-.82,-1.2,s*1.05],[.05,.8,.5], ghostMat)); sc.rotation.y = s*.35;
+  add('T', capsule([-.86,-.62,s*.75],[-.1,-.06,s*1.4], .05, ghostMat));   // spine of the scapula
+  add('T', ellip([.02,-.03,s*1.5],[.13,.05,.14], ghostMat, 16));          // acromion
+});
+// body outline
+const silhouette = new THREE.Group(); scene.add(silhouette);
+{ const torso = lathe([[.001,-5.2],[1.05,-5.1],[1.0,-3.2],[1.1,-1.6],[1.18,-.7],[.95,-.2],[.5,-.02],[.001,0]], silMat, [0,0,0]);
+  torso.scale.set(.62, 1, 1.55); torso.position.set(-.2, -.1, 0); silhouette.add(torso);
+  both(s => silhouette.add(capsule([-.05,-.5,s*1.72],[0,-3.4,s*1.85], .38, silMat))); }
+
+/* ------------------------------------------------------------------ muscles: a right and a left of each */
+const SEGS = 56, RAD = 16;
+const muscleMeshes = [];
+const SIDES = [['R', 1], ['L', -1]];
+for (const m of MUSCLES){
+  m.side = {};
+  for (const [sd, s] of SIDES){
+    const inst = m.side[sd] = { sd, s, act:0, contraction:'rel', role:null };
+    inst.tubeObjs = m.tubes.map(t => {
+      const mat = muscleMaterial(), geo = makeTubeGeometry(SEGS, RAD), mesh = new THREE.Mesh(geo, mat);
+      mesh.userData.muscle = m; scene.add(mesh); muscleMeshes.push(mesh);
+      return { t, mat, geo, mesh, pts: t.pts.map(() => new V3()), curve:null, L0:1, act:0 };
+    });
+  }
+  m.labSide = 'R';
+  const el = document.createElement('button'); el.className = 'tag'; el.textContent = m.short;
+  el.addEventListener('click', e => { e.stopPropagation(); select(m); });
+  m.labelEl = el; m.label3d = new CSS2DObject(el); scene.add(m.label3d);
+}
+const resolve = (p, s, out) => out.set(p[1], p[2], p[3]*s).applyMatrix4(M[p[0]]);
+function updateMuscleGeometry(){
+  for (const m of MUSCLES){
+    for (const [sd] of SIDES){ const inst = m.side[sd];
+      for (const o of inst.tubeObjs){
+        o.t.pts.forEach((p,i) => resolve(p, inst.s, o.pts[i]));
+        o.curve = new THREE.CatmullRomCurve3(o.pts, false, 'centripetal');
+        const L = o.curve.getLength(), passive = Math.pow(o.L0 / L, .8);
+        const active = 1 + .16 * o.act * (inst.contraction === 'rel' ? 0 : 1);
+        const belly = o.t.r * clamp(passive, .82, 1.35) * active;
+        updateTubeN(o.geo, o.curve, SEGS, RAD, u => profile(u, o.t, belly), o.t.w || 1);
+      }
+    }
+    m.label3d.position.copy(m.side[m.labSide].tubeObjs[0].curve.getPointAt(m.label));
+  }
+}
+function updateTransforms(){ chain(state.ang.fe, state.ang.rot, state.ang.lat, M); for (const k of SEG) G[k].matrix.copy(M[k]); }
+updateTransforms();
+for (const m of MUSCLES) for (const [sd] of SIDES) for (const o of m.side[sd].tubeObjs){ o.t.pts.forEach((p,i) => resolve(p, m.side[sd].s, o.pts[i])); o.L0 = new THREE.CatmullRomCurve3(o.pts,false,'centripetal').getLength(); }
+
+/* ------------------------------------------------------------------ physiology model (simplified, for teaching) */
+const OPPOSITE = { con:'ecc', ecc:'con', iso:'iso' };
+const Mx = Object.fromEntries(SEG.map(k => [k, new THREE.Matrix4()]));
+const _com = new V3(), LEVER = HEAD_COM.clone().sub(PIVOT.C7).length();
+// the head's weight about the lower neck, as a share of its value with the head held horizontal:
+// fe > 0 pulls the head forward (extensors work); lat > 0 pulls it toward the right (left side works)
+function headTorque(fe, rot, lat){
+  chain(fe, rot, lat, Mx); _com.copy(HEAD_COM).applyMatrix4(Mx.S).sub(PIVOT.C7);
+  return { fe:_com.x / LEVER, lat:_com.z / LEVER };
+}
+// extension angle where the head's weight passes behind the lower neck
+let BALANCE = 0; for (let a = 0; a >= -60; a -= .5) if (headTorque(a, 0, 0).fe < 0){ BALANCE = -a; break; }
+const shareOf = (m, inst, k) => k === 'fe' ? m.fx : k === 'rot' ? m.rt*inst.s : m.lb*inst.s;
+function plan(){
+  const k = state.move, v = state.vel, th = state.ang[k], moving = Math.abs(v) > 4;
+  const tq = headTorque(state.ang.fe, state.ang.rot, state.ang.lat), out = new Map();
+  const tau = k === 'fe' ? tq.fe : k === 'lat' ? tq.lat : 0; state.tau = tau;
+  let s = 0, type = 'iso', demand = 0, key = 'neutral';
+  if (k === 'rot'){
+    if (moving){ s = Math.sign(v); type = 'con'; demand = .28 + .25*Math.min(1, Math.abs(v)/60); key = 'turn'; }
+    else if (Math.abs(th) > 3){ s = Math.sign(th); demand = .14; key = 'hold'; }
+  } else if (k === 'lat' && Math.abs(tau) < .045){
+    if (moving){ s = Math.sign(v); type = 'con'; demand = .24; key = 'start'; }
+  } else {
+    s = tau > 0 ? -1 : 1;                                // the side that works pulls against the head's weight
+    type = moving ? (Math.sign(v) === s ? 'con' : 'ecc') : 'iso';
+    demand = .1 + .9*Math.min(1, Math.abs(tau)*1.35);
+    if (type === 'ecc') demand *= .75;                   // eccentric work needs fewer motor units for the same load
+    if (k === 'fe') key = s < 0 ? (moving ? 'fwdMove' : Math.abs(th) < 4 ? 'neutral' : 'fwdHold') : (moving ? 'backMove' : 'backHold');
+    else key = moving ? 'tiltMove' : 'tiltHold';
+  }
+  const coact = .05 + .05*Math.min(1, Math.abs(v)/100) + .03*demand;
+  if (s) for (const m of MUSCLES) for (const [sd] of SIDES){
+    const inst = m.side[sd], sh = shareOf(m, inst, k) * s;
+    if (sh > .15) out.set(inst, [demand*sh, type, key === 'neutral' ? 'stab' : sh >= .7 ? 'prime' : 'syn']);
+    else if (sh < -.15 && type !== 'iso') out.set(inst, [coact, OPPOSITE[type], 'ant']);
+  }
+  // turning and tilting: the back-of-neck muscles still hold the head up
+  if (k !== 'fe'){ const pd = .08 + .7*Math.max(0, tq.fe);
+    for (const m of MUSCLES) if (m.fx <= -.5) for (const [sd] of SIDES){ const inst = m.side[sd]; if (!out.has(inst)) out.set(inst, [pd, 'iso', 'stab']); } }
+  state.key = key; state.workSign = s; state.workType = type;
+  state.phase = moving ? 'move' : key === 'neutral' ? 'rest' : 'hold';
+  return [out, demand];
+}
+function updatePhysiology(dt){
+  const [p, demand] = plan();
+  state.demand += (demand - state.demand) * (1 - Math.exp(-dt*8));
+  for (const m of MUSCLES){
+    for (const [sd] of SIDES){ const inst = m.side[sd];
+      const [target, type, role] = p.get(inst) || [.02, 'rel', null];
+      inst.act += (target - inst.act) * (1 - Math.exp(-dt*8));
+      inst.contraction = type; inst.role = role;
+      for (const o of inst.tubeObjs) o.act = inst.act;
+    }
+    // label the side you can see: the right in side view, else the busier side
+    const R = m.side.R.act, L = m.side.L.act;
+    if (activeView() === 'side') m.labSide = 'R'; else if (L > R + .08) m.labSide = 'L'; else if (R > L + .08) m.labSide = 'R';
+  }
+}
+
+/* ------------------------------------------------------------------ appearance */
+const _col = new THREE.Color();
+const _camDir = new V3();
+function updateAppearance(time){
+  const sel = state.selected;
+  for (const m of MUSCLES){
+    const faded = sel && sel !== m;
+    for (const [sd] of SIDES){ const inst = m.side[sd], sc = inst.contraction === 'rel' ? C.rest : C[inst.contraction];
+      for (const o of inst.tubeObjs){
+        const mat = o.mat, u = mat.userData.u;
+        mat.color.copy(_col.copy(C.rest).lerp(sc, Math.min(1, o.act*1.25) * .9));
+        u.uTime.value = reduceMotion ? 0 : time;
+        u.uFlow.value = inst.contraction === 'con' ? 1 : inst.contraction === 'ecc' ? -1 : 0;
+        u.uActive.value = inst.contraction === 'rel' ? 0 : Math.min(1, o.act*1.2);
+        u.uStripe.value.copy(sc);
+        mat.opacity = faded ? .14 : 1; mat.depthWrite = !faded;
+        mat.emissive.setScalar(state.hovered === m && !faded ? .07 : 0);
+      }
+    }
+    m.labelEl.classList.toggle('dim', !!faded);
+    m.labelEl.classList.toggle('on', sel === m);
+    const cx = _camDir.subVectors(camera.position, controls.target).normalize().x;
+    const hidden = (cx > .6 && m.group === 'back') || (cx < -.6 && m.group === 'front');
+    m.label3d.visible = (showLabels && !hidden) || sel === m;
+  }
+  silhouette.visible = showBody;
+}
+
+/* ------------------------------------------------------------------ angle arc, in the plane of the current movement */
+// zero direction U, positive direction V and centre, per movement
+const ARCS = {
+  fe: { c:new V3(-.02,-.06,0), U:new V3(0,1,0), V:new V3(1,0,0), r:3.25 },
+  rot:{ c:new V3(.13,3.35,0), U:new V3(1,0,0), V:new V3(0,0,1), r:1.15 },
+  lat:{ c:new V3(-.02,-.06,0), U:new V3(0,1,0), V:new V3(0,0,1), r:3.25 },
+};
+const arcGroup = new THREE.Group(); scene.add(arcGroup);
+const sector = new THREE.Mesh(new THREE.BufferGeometry(), arcMat);
+const degEl = document.createElement('div'); degEl.className = 'deglabel';
+const degLabel = new CSS2DObject(degEl);
+const arcDir = a => new V3(Math.cos(a*DEG), Math.sin(a*DEG), 0);
+let arcKey = '', sectorTheta = NaN;
+function buildArc(){
+  if (arcKey === state.move) return; arcKey = state.move;
+  for (const o of [...arcGroup.children]){ arcGroup.remove(o); o.geometry?.dispose(); }
+  const A = ARCS[state.move]; arcGroup.position.copy(A.c);
+  arcGroup.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(A.U, A.V, new V3().crossVectors(A.U, A.V)));
+  const [lo, hi] = RANGE[state.move], pts = [];
+  for (let a = lo; a <= hi; a += 2.5) pts.push(arcDir(a).multiplyScalar(A.r));
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), arcLineMat); l.computeLineDistances(); arcGroup.add(l);
+  for (const a of [lo, 0, hi]){
+    const d = arcDir(a);
+    arcGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([d.clone().multiplyScalar(A.r-.07), d.clone().multiplyScalar(A.r+.07)]), arcLineMat));
+    const el = document.createElement('div'); el.className = 'ticklabel'; el.textContent = Math.abs(a) + '°';
+    const o = new CSS2DObject(el); o.position.copy(d.multiplyScalar(A.r + .25)); arcGroup.add(o);
+  }
+  arcGroup.add(sector, degLabel); sectorTheta = NaN;
+  arcGroup.traverse(o => { if (o === arcGroup || o.isCSS2DObject) o.visible = showArc; });
+}
+function updateArc(){
+  buildArc();
+  const th = state.ang[state.move], A = ARCS[state.move];
+  if (Math.abs(sectorTheta - th) < .2) return;
+  sectorTheta = th; sector.geometry.dispose();
+  const a0 = Math.min(0, th), a1 = Math.max(0, th);
+  sector.geometry = new THREE.CircleGeometry(A.r, 40, a0*DEG, Math.max(.001, (a1 - a0)*DEG));
+  degLabel.position.copy(arcDir(th/2 || .001).multiplyScalar(A.r*.8));
+  degEl.textContent = Math.round(Math.abs(th)) + '°';
+}
+
+/* ------------------------------------------------------------------ motion */
+function stopAnim(){ state.anim = null; state.loop = false; syncButtons(); }
+function playTo(to){ state.anim = { to }; state.hold = 0; }
+function stepMotion(dt){
+  const k = state.move;
+  if (state.hold > 0){ state.hold -= dt; }
+  else if (state.anim){
+    const d = state.anim.to - state.goal[k];
+    const sp = (k === 'rot' ? 60 : 38) * clamp(.3 + Math.abs(d)/30, .3, 1) * dt;
+    if (Math.abs(d) <= sp){
+      state.goal[k] = state.anim.to;
+      if (state.loop){ const [a, b] = LOOP[k]; state.loopDir *= -1; state.anim = { to: state.loopDir > 0 ? b : a }; state.hold = .8; }
+      else { state.anim = null; syncButtons(); }
+    } else state.goal[k] += Math.sign(d) * sp;
+  }
+  for (const a of ['fe','rot','lat']) if (a !== k) state.goal[a] = 0;
+  const prev = state.ang[k];
+  for (const a of ['fe','rot','lat']) state.ang[a] += (state.goal[a] - state.ang[a]) * (1 - Math.exp(-dt*11));
+  state.vel += ((state.ang[k] - prev) / Math.max(dt, 1e-3) - state.vel) * (1 - Math.exp(-dt*12));
+}
+
+/* ------------------------------------------------------------------ picking + dragging the head (works in any view) */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let dragging = null, down = null;
+function setRay(e){
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left)/r.width)*2 - 1, -((e.clientY - r.top)/r.height)*2 + 1);
+  ray.setFromCamera(ndc, camera);
+}
+function pick(){
+  const objs = [...muscleMeshes.filter(m => !state.selected || m.userData.muscle === state.selected), ...(showBones ? boneParts : headParts)];
+  return ray.intersectObjects(objs, false)[0] || null;
+}
+const onHead = hit => !!hit && headParts.includes(hit.object);
+// screen pixels moved by the nose per degree of the current movement
+function screenPerDegree(){
+  const k = state.move, a = state.ang, r = renderer.domElement.getBoundingClientRect(), p = [];
+  for (const d of [-2, 2]){
+    chain(k === 'fe' ? a.fe + d : a.fe, k === 'rot' ? a.rot + d : a.rot, k === 'lat' ? a.lat + d : a.lat, Mx);
+    const v = NOSE.clone().applyMatrix4(Mx.S).project(camera); p.push(new THREE.Vector2(v.x*r.width/2, -v.y*r.height/2));
+  }
+  return p[1].sub(p[0]).divideScalar(4);
+}
+stage.addEventListener('pointerdown', e => {
+  if (e.target !== renderer.domElement) return;
+  setRay(e); const hit = pick();
+  down = { x:e.clientX, y:e.clientY, hit };
+  if (onHead(hit)){
+    const d = screenPerDegree(); if (d.lengthSq() < .05) return;
+    dragging = { x:e.clientX, y:e.clientY, a0:state.goal[state.move], d };
+    controls.enabled = false; stopAnim(); renderer.domElement.setPointerCapture(e.pointerId); renderer.domElement.style.cursor = 'grabbing';
+  }
+}, true);
+renderer.domElement.addEventListener('pointermove', e => {
+  setRay(e);
+  if (dragging){ const D = dragging.d, dx = e.clientX - dragging.x, dy = e.clientY - dragging.y, [lo, hi] = RANGE[state.move];
+    state.goal[state.move] = clamp(dragging.a0 + (dx*D.x + dy*D.y) / D.lengthSq(), lo, hi); return; }
+  if (e.buttons) return;
+  const hit = pick(), m = hit?.object.userData.muscle || null;
+  state.hovered = m;
+  renderer.domElement.style.cursor = onHead(hit) ? 'grab' : m ? 'pointer' : '';
+});
+renderer.domElement.addEventListener('pointerup', e => {
+  const moved = down ? Math.hypot(e.clientX - down.x, e.clientY - down.y) : 99;
+  if (moved < 5 && down){ const m = down.hit?.object.userData.muscle; if (m) select(m); else if (!down.hit) select(null); }
+  if (dragging){ dragging = null; controls.enabled = true; renderer.domElement.style.cursor = ''; }
+  down = null;
+});
+
+/* ------------------------------------------------------------------ camera */
+const VIEWS = {
+  side: { target:new V3(.1, 1.0, 0), dir:new V3(.32, .14, 1) },
+  front:{ target:new V3(.25, .95, 0), dir:new V3(1, .38, .2) },
+  back: { target:new V3(-.2, .95, 0), dir:new V3(-1, .38, .2) },
+};
+const activeView = () => state.move === 'fe' ? 'side' : state.view;
+let tween = null;
+function flyTo(target, dist, dur=.9){
+  tween = { t:0, dur, t0:controls.target.clone(), t1:target.clone(), dir:camera.position.clone().sub(controls.target).normalize(), d0:camera.position.distanceTo(controls.target), d1:dist };
+}
+function zoom(f){
+  const d = clamp((tween ? tween.d1 : camera.position.distanceTo(controls.target)) * f, controls.minDistance, controls.maxDistance);
+  flyTo(tween ? tween.t1 : controls.target, d, .35);
+}
+const homeTarget = () => VIEWS[activeView()].target;
+const homeDir = () => VIEWS[activeView()].dir.clone().normalize();
+function flyHome(){ tween = { t:0, dur:1.1, t0:controls.target.clone(), t1:homeTarget().clone(), dir:camera.position.clone().sub(controls.target).normalize(), dir1:homeDir(), d0:camera.position.distanceTo(controls.target), d1:homeDist }; }
+function stepTween(dt){
+  if (!tween) return;
+  tween.t = Math.min(1, tween.t + dt/(tween.dur || .9));
+  const e = tween.t < .5 ? 4*tween.t**3 : 1 - Math.pow(-2*tween.t + 2, 3)/2;
+  controls.target.lerpVectors(tween.t0, tween.t1, e);
+  const dir = tween.dir1 ? tween.dir.clone().lerp(tween.dir1, e).normalize() : tween.dir;
+  camera.position.copy(controls.target).addScaledVector(dir, lerp(tween.d0, tween.d1, e));
+  if (tween.t >= 1) tween = null;
+}
+
+/* ------------------------------------------------------------------ UI */
+const $ = id => document.getElementById(id);
+const words = () => WORDS[state.mode];
+const Li = () => state.mode === 'learner' ? 1 : 0;
+let showBones = true, showBody = true, showLabels = true, showArc = true;
+
+function select(m){
+  state.selected = m;
+  if (m){
+    const p = m.side[m.labSide].tubeObjs[0].curve.getPointAt(m.label).clone();
+    flyTo(p.lerp(homeTarget(), .5), Math.min(camera.position.distanceTo(controls.target), 8));
+    showTab('detail');
+  } else if (activeTab === 'detail') showTab('muscles');
+  renderDetail();
+}
+let activeTab = 'muscles';
+function showTab(t){
+  activeTab = t;
+  $('paneMuscles').hidden = t !== 'muscles'; $('paneDetail').hidden = t !== 'detail'; $('paneJoint').hidden = t !== 'joint';
+  $('tabMuscles').setAttribute('aria-selected', t !== 'joint'); $('tabJoint').setAttribute('aria-selected', t === 'joint');
+}
+$('tabMuscles').onclick = () => { showTab(state.selected ? 'detail' : 'muscles'); };
+$('tabJoint').onclick = () => showTab('joint');
+
+const colorVar = i => i.contraction === 'rel' || (i.role === 'ant' && i.act <= .04) ? 'var(--rest)' : `var(--${i.contraction})`;
+function statusText(i){
+  const w = words();
+  if (!i.role) return w.rel;
+  if (i.role === 'ant') return i.act > .04 ? w.coact : w.rel;
+  if (i.role === 'stab') return state.mode === 'patient' ? w.stab : w.iso;
+  return w[i.contraction];
+}
+const roleText = i => !i.role ? '' : i.role === 'stab' ? (state.mode === 'patient' ? '' : words().stab) : words()[i.role];
+const sideRows = m => SIDES.map(([sd]) => `<span class="srow" data-s="${sd}"><i class="dot"></i><span class="sd">${words()[sd]}</span><span class="st"></span><span class="rl"></span><span class="bar"><span></span></span></span>`).join('');
+function renderMuscleList(){
+  const w = words(), pane = $('paneMuscles');
+  const grp = g => `
+    <div class="group-h"><h3>${w[g]}</h3></div>
+    <div class="mlist">${MUSCLES.filter(m => m.group === g).map(m => `
+      <button class="mrow two" data-id="${m.id}"><span class="nm">${m.name}</span><span></span><span class="sides">${sideRows(m)}</span></button>`).join('')}</div>`;
+  pane.innerHTML = `
+    <div>
+      <h3 style="margin-bottom:4px">Working right now</h3>
+      <p class="note">${state.mode === 'patient' ? 'Each muscle has a right and a left. Tap one to learn about it.' : 'Right and left shown separately. Select a muscle for attachments, innervation and clinical notes.'}</p>
+    </div>
+    ${grp('front')}${grp('back')}
+    <div class="legend" aria-label="Colour key">
+      <span><i style="background:var(--con)"></i>${w.con}</span>
+      <span><i style="background:var(--ecc)"></i>${w.ecc}</span>
+      <span><i style="background:var(--iso)"></i>${w.iso}</span>
+      <span><i style="background:var(--rest)"></i>${w.rel}</span>
+    </div>
+    <p class="note">${state.mode === 'patient' ? 'Moving stripes show the direction: inward when a muscle shortens, outward when it lengthens.' : 'Stripe flow: inward for concentric, outward for eccentric, pulsing for isometric. Activation levels are illustrative, not EMG data.'}</p>`;
+  pane.querySelectorAll('.mrow').forEach(b => b.onclick = () => select(MUSCLES.find(m => m.id === b.dataset.id)));
+}
+function paintSides(root, m){
+  for (const [sd] of SIDES){ const i = m.side[sd], row = root.querySelector(`.srow[data-s="${sd}"]`); if (!row) continue;
+    row.querySelector('.dot').style.background = colorVar(i);
+    row.querySelector('.st').textContent = statusText(i);
+    row.querySelector('.rl').textContent = roleText(i);
+    const b = row.querySelector('.bar span'); b.style.width = Math.round(Math.min(1, i.act) * 100) + '%'; b.style.background = colorVar(i);
+  }
+}
+function updateMuscleList(){ for (const m of MUSCLES){ const row = document.querySelector(`.mrow[data-id="${m.id}"]`); if (row) paintSides(row, m); } }
+function neckNote(m){
+  const L = Li(), p = [];
+  if (Math.abs(m.fx) >= .3) p.push(m.fx > 0 ? ['bends your neck forward','flexion'][L] : ['tilts your head back','extension'][L]);
+  if (Math.abs(m.rt) >= .3) p.push(m.rt > 0 ? ['turns your face to the same side','rotation to the same side'][L] : ['turns your face to the other side','rotation to the opposite side'][L]);
+  if (Math.abs(m.lb) >= .3) p.push(['tilts your head to its own side','side flexion to the same side'][L]);
+  return L ? p.join('; ') : 'It ' + p.join(', ').replace(/, ([^,]*)$/, ' and $1') + '.';
+}
+function renderDetail(){
+  const m = state.selected, pane = $('paneDetail');
+  if (!m){ pane.innerHTML = ''; return; }
+  const L = state.mode === 'learner', list = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  pane.innerHTML = `
+    <button class="linkbtn back" id="backBtn">← All muscles</button>
+    <div class="detail" style="display:grid;gap:8px"><h2>${m.name}</h2><p class="lede">${m.plain}</p></div>
+    <div class="statusbox" style="display:grid" id="detailStatus"><span class="sides">${sideRows(m)}</span></div>
+    <dl class="kv">
+      ${L ? `
+      <div><dt>Origin</dt><dd>${list(m.origin)}</dd></div>
+      <div><dt>Insertion</dt><dd>${list(m.insertion)}</dd></div>
+      <div><dt>Innervation</dt><dd>${m.nerve} <span class="roots">${m.roots}</span></dd></div>
+      <div><dt>Actions</dt><dd>${list(m.actions)}</dd></div>
+      <div><dt>Palpation</dt><dd>${m.palpation}</dd></div>
+      <div><dt>Clinical notes</dt><dd>${list(m.clinical)}</dd></div>` : `
+      <div><dt>Where it is</dt><dd>${m.where}</dd></div>
+      <div><dt>You use it for</dt><dd>${m.everyday}</dd></div>
+      <div><dt>Feel it yourself</dt><dd>${m.feel}</dd></div>
+      <div><dt>What one side does</dt><dd>${neckNote(m)}</dd></div>`}
+    </dl>
+    <p class="note">Draft content for physiotherapist review.</p>`;
+  $('backBtn').onclick = () => select(null);
+  updateDetailStatus();
+}
+function updateDetailStatus(){ const m = state.selected, box = $('detailStatus'); if (m && box) paintSides(box, m); }
+
+function kvValue(v){
+  if (typeof v === 'string') return v;
+  return `<table class="kvt"><thead><tr>${v.head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+    <tbody>${v.rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function renderJoint(){
+  const L = state.mode === 'learner', i = L ? 1 : 0;
+  $('paneJoint').innerHTML = `
+    <div class="detail" style="display:grid;gap:6px"><h2>The neck</h2>
+      <p class="lede">${L ? 'The cervical spine: the craniovertebral junction (C0–C2) and the subaxial spine (C2–C7).' : 'Seven small bones between your skull and your upper back.'}</p></div>
+    <dl class="kv">${JOINT[L ? 'learner' : 'patient'].map(([k,v]) => `<div><dt>${k}</dt><dd>${kvValue(v)}</dd></div>`).join('')}</dl>
+    <div style="border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px">
+      <h3 style="margin:0">${L ? 'Common conditions' : 'Common problems'}</h3>
+      <div class="conds">${CONDITIONS.map(c => `<div class="special"><b>${c.title[i]}</b><p>${c.text[i]}</p></div>`).join('')}</div>
+    </div>
+    <p class="note">Draft content for physiotherapist review.</p>`;
+}
+
+/* ------------------------------------------------------------------ load chart (learner): the head's weight vs angle */
+const CH = { w:258, h:132, l:8, r:8, t:16, b:22 };
+const rangeOf = () => RANGE[state.move];
+const cx = th => { const [lo, hi] = rangeOf(); return CH.l + (th - lo) / (hi - lo) * (CH.w - CH.l - CH.r); };
+const cy = v => CH.t + (1 - clamp(v, -1, 1)) / 2 * (CH.h - CH.t - CH.b);
+const loadAt = th => { const t = headTorque(state.move === 'fe' ? th : 0, 0, state.move === 'lat' ? th : 0); return state.move === 'fe' ? t.fe : t.lat; };
+function drawChart(){
+  const svg = $('echartSvg'); if (!svg || $('echart').hidden) return;
+  const [lo, hi] = rangeOf(); let d = '';
+  for (let th = lo; th <= hi; th += 2) d += (th === lo ? 'M' : 'L') + cx(th).toFixed(1) + ' ' + cy(loadAt(th)).toFixed(1);
+  svg.innerHTML = `
+    <line class="grid" x1="${cx(0)}" x2="${cx(0)}" y1="${CH.t}" y2="${CH.h - CH.b}"/>
+    <line class="zero" x1="${CH.l}" x2="${CH.w - CH.r}" y1="${cy(0)}" y2="${cy(0)}"/>
+    ${[lo, 0, hi].map(a => `<text class="tick" x="${cx(a)}" y="${CH.h - 6}" text-anchor="${a === lo ? 'start' : a === hi ? 'end' : 'middle'}">${a > 0 ? '+' : ''}${a}°</text>`).join('')}
+    <path class="ser on" d="${d}"/>
+    <line class="guide" id="chGuide" y1="${CH.t}" y2="${CH.h - CH.b}" visibility="hidden"/>
+    <circle class="dot" id="chDot" r="4.5"/>`;
+  const fe = state.move === 'fe';
+  $('keyUp').textContent = fe ? 'Above the line: extensors working' : 'Above: left side working';
+  $('keyDown').textContent = fe ? 'Below: flexors' : 'Below: right side';
+  updateChartDot();
+}
+function updateChartDot(){
+  const dot = $('chDot'); if (!dot || $('echart').hidden) return;
+  const th = state.ang[state.move]; dot.setAttribute('cx', cx(th)); dot.setAttribute('cy', cy(loadAt(th)));
+  if (!chartHover) $('echartRead').textContent = chartText(th, 'Now');
+}
+function chartText(th, prefix){
+  const v = loadAt(th), pct = Math.round(Math.abs(v) * 100), fe = state.move === 'fe';
+  if (pct < 3) return `${prefix} at ${Math.round(th)}°: the head is balanced`;
+  return `${prefix} at ${Math.round(th)}°: ${pct}% of the load with the head horizontal; ${v > 0 ? (fe ? 'extensors' : 'left side flexors') : (fe ? 'flexors' : 'right side flexors')} working`;
+}
+let chartHover = false;
+function chartAngle(e){
+  const r = $('echartSvg').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * CH.w, [lo, hi] = rangeOf();
+  return clamp(lo + (x - CH.l) / (CH.w - CH.l - CH.r) * (hi - lo), lo, hi);
+}
+$('echartSvg').addEventListener('pointermove', e => {
+  const th = chartAngle(e), g = $('chGuide'); chartHover = true;
+  g.setAttribute('x1', cx(th)); g.setAttribute('x2', cx(th)); g.setAttribute('visibility', 'visible');
+  $('echartRead').textContent = chartText(th, 'Hover');
+  if (e.buttons){ stopAnim(); state.goal[state.move] = th; }
+});
+$('echartSvg').addEventListener('pointerdown', e => { stopAnim(); state.goal[state.move] = chartAngle(e); });
+$('echartSvg').addEventListener('pointerleave', () => { chartHover = false; $('chGuide')?.setAttribute('visibility', 'hidden'); });
+
+/* ------------------------------------------------------------------ caption */
+const KEY_TITLE = {
+  neutral:['Upright','Neutral'], fwdMove:['Head in front: moving','Anterior load: moving'], fwdHold:['Head forward: holding','Anterior load: holding'],
+  backMove:['Past the balance point: moving','Posterior load: moving'], backHold:['Tilted back: holding','Posterior load: holding'],
+  turn:['Turning','Rotating'], hold:['Holding the turn','Holding'], start:['Starting the tilt','Initiation'], tiltMove:['Tilted: moving','Gravity-assisted: moving'], tiltHold:['Tilted: holding','Holding'],
+};
+const KEY_TYPE = { neutral:'iso', fwdMove:'ecc', fwdHold:'iso', backMove:'ecc', backHold:'iso', turn:'con', hold:'iso', start:'con', tiltMove:'ecc', tiltHold:'iso' };
+const capText = (k, key) => CAPTIONS[k][key][Li()].replaceAll('{B}', Math.round(BALANCE));
+function dirName(){
+  const k = state.move, th = state.ang[k], v = state.vel, L = Li(), back = Math.sign(v) !== Math.sign(th) && Math.abs(th) > 2;
+  if (k === 'fe') return v > 0 ? (back ? ['Coming back up','Flexion'] : ['Nodding forward','Flexion'])[L] : (back ? ['Lifting your head','Extension'] : ['Tilting back','Extension'])[L];
+  if (k === 'rot') return back ? ['Turning back','Rotation'][L] : v > 0 ? ['Turning right','Right rotation'][L] : ['Turning left','Left rotation'][L];
+  return back ? ['Coming back up','Side flexion'][L] : v > 0 ? ['Tilting right','Right side flexion'][L] : ['Tilting left','Left side flexion'][L];
+}
+function whoText(){
+  const k = state.move, s = state.workSign, L = Li();
+  if (k === 'fe') return s < 0 ? ['back-of-neck muscles','extensors'][L] : ['front neck muscles','flexors'][L];
+  if (k === 'rot') return s > 0 ? ['left SCM and right splenius','left SCM, right splenius'][L] : ['right SCM and left splenius','right SCM, left splenius'][L];
+  return s > 0 ? ['right-side muscles','right side flexors'][L] : ['left-side muscles','left side flexors'][L];
+}
+let moreKey = '';
+function updateCaption(){
+  const w = words(), k = state.move;
+  let short;
+  if (state.key === 'neutral') short = k === 'fe' ? (Li() ? 'Neutral · extensors low-level isometric' : 'Upright · back-of-neck muscles lightly holding') : (Li() ? 'Neutral' : 'Upright, facing forward');
+  else if (state.phase === 'hold') short = `${w.hold} · ${whoText()} ${w.iso.toLowerCase()}`;
+  else short = `${dirName()} · ${whoText()} ${w[state.workType].toLowerCase()}`;
+  if ($('headTxt').textContent !== short) $('headTxt').textContent = short;
+  if (!$('moreBox').hidden) renderMore();
+}
+function renderMore(){
+  const k = state.move, mk = state.mode + '|' + k;
+  if (mk !== moreKey){
+    moreKey = mk;
+    $('moreTitle').textContent = MOVE_TITLE[k][Li()];
+    $('morePhases').innerHTML = Object.keys(CAPTIONS[k]).map(key => `<li data-k="${key}"><b><i style="background:var(--${KEY_TYPE[key]})"></i>${KEY_TITLE[key][Li()]}</b>${capText(k, key)}</li>`).join('');
+    $('moreWhy').textContent = WHY[k][Li()];
+  }
+  $('morePhases').querySelectorAll('li').forEach(li => li.classList.toggle('on', li.dataset.k === state.key));
+}
+function openMore(){ moreKey = ''; $('moreBox').hidden = false; renderMore(); $('moreBtn').setAttribute('aria-expanded', true); }
+function closeMore(){ $('moreBox').hidden = true; $('moreBtn').setAttribute('aria-expanded', false); }
+$('moreBtn').onclick = () => $('moreBox').hidden ? openMore() : closeMore();
+$('moreClose').onclick = closeMore;
+
+function declutterLabels(){
+  const placed = [], act = m => Math.max(m.side.R.act, m.side.L.act);
+  for (const m of [...MUSCLES].sort((a,b) => (b === state.selected) - (a === state.selected) || act(b) - act(a))){
+    if (!m.label3d.visible) continue;
+    const r = m.labelEl.getBoundingClientRect();
+    const hit = placed.some(q => r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 2 && r.bottom > q.top - 2);
+    m.labelEl.classList.toggle('clash', hit); if (!hit) placed.push(r);
+  }
+}
+function dirText(th){
+  const L = Li(), k = state.move;
+  if (Math.abs(th) < 2) return L ? 'neutral' : (k === 'rot' ? 'facing forward' : 'upright');
+  if (k === 'fe') return th > 0 ? (L ? 'flexion' : 'chin down') : (L ? 'extension' : 'head back');
+  if (k === 'rot') return th > 0 ? (L ? 'right' : 'to the right') : (L ? 'left' : 'to the left');
+  return th > 0 ? (L ? 'right' : 'to the right') : (L ? 'left' : 'to the left');
+}
+function updateHUD(){
+  const w = words(), th = state.ang[state.move];
+  $('angleVal').textContent = Math.abs(Math.round(th));
+  $('dirLbl').textContent = dirText(th);
+  if (document.activeElement !== $('angle')) $('angle').value = Math.round(state.goal[state.move]);
+  const pill = $('phasePill');
+  pill.querySelector('i').style.background = state.phase === 'rest' ? 'var(--rest)' : `var(--${state.workType})`;
+  pill.querySelector('span').textContent = state.phase === 'move' ? dirName() : state.phase === 'hold' ? w.hold : w.rest;
+  updateCaption();
+  $('effortBar').style.width = Math.round(Math.min(1, state.demand) * 100) + '%';
+  updateMuscleList(); updateDetailStatus(); declutterLabels(); updateChartDot();
+}
+
+function syncButtons(){ $('btnLoop').setAttribute('aria-pressed', state.loop); }
+function setPressed(ids, on){ ids.forEach(id => $(id).setAttribute('aria-pressed', id === on)); }
+$('angle').addEventListener('input', e => { stopAnim(); state.goal[state.move] = +e.target.value; });
+$('btnPos').onclick = () => { state.loop = false; syncButtons(); playTo(RANGE[state.move][1]); };
+$('btnNeg').onclick = () => { state.loop = false; syncButtons(); playTo(RANGE[state.move][0]); };
+$('go0').onclick = () => { state.loop = false; syncButtons(); playTo(0); };
+function startLoop(){
+  const [a, b] = LOOP[state.move], g = state.goal[state.move];
+  state.loop = true; state.loopDir = Math.abs(g - a) < Math.abs(g - b) ? 1 : -1;
+  playTo(state.loopDir > 0 ? b : a); syncButtons();
+}
+$('btnLoop').onclick = () => state.loop ? stopAnim() : startLoop();
+
+const LABELS = {
+  fe: { l:['60° head back','60° extension'], r:['50° chin down','50° flexion'], neg:['Tilt back','Extend'], pos:['Nod forward','Flex'] },
+  rot:{ l:['80° left','80° left rotation'], r:['80° right','80° right rotation'], neg:['Turn left','Left'], pos:['Turn right','Right'] },
+  lat:{ l:['45° left','45° left side flexion'], r:['45° right','45° right side flexion'], neg:['Tilt left','Left'], pos:['Tilt right','Right'] },
+};
+function syncControls(){
+  const k = state.move, L = Li(), [lo, hi] = RANGE[k], T = LABELS[k];
+  setPressed(['mv-fe','mv-rot','mv-lat'], 'mv-' + k);
+  const sl = $('angle'); sl.min = lo; sl.max = hi;
+  $('go0').style.setProperty('--at', (0 - lo) / (hi - lo));
+  $('scaleL').textContent = T.l[L]; $('scaleR').textContent = T.r[L];
+  $('negTxt').textContent = T.neg[L]; $('posTxt').textContent = T.pos[L];
+  $('viewSwap').hidden = k === 'fe';
+  $('viewSwapTxt').textContent = state.view === 'front' ? 'Back view' : 'Front view';
+  $('hint').textContent = k === 'fe' ? 'You can also drag the head in the 3D view.' : `Seen from the ${state.view}: the person's right is on your ${state.view === 'front' ? 'left' : 'right'}. You can also drag the head.`;
+  $('echart').hidden = !L || k === 'rot';
+  drawChart();
+}
+function setMove(k){
+  if (k === state.move) return;
+  state.move = k; select(null); closeMore(); syncControls(); flyHome(); stopAnim(); startLoop();
+}
+for (const k of ['fe','rot','lat']) $('mv-' + k).onclick = () => setMove(k);
+$('viewSwap').onclick = () => { state.view = state.view === 'front' ? 'back' : 'front'; syncControls(); flyHome(); };
+$('zoomIn').onclick = () => zoom(.8);
+$('zoomOut').onclick = () => zoom(1.25);
+addEventListener('keydown', e => {
+  if (e.target.closest('input')) return;
+  if (e.key === '+' || e.key === '=') zoom(.8);
+  else if (e.key === '-' || e.key === '_') zoom(1.25);
+});
+const TOGGLES = {
+  labels: on => { showLabels = on; },
+  bones:  on => { showBones = on; boneParts.forEach(b => b.visible = on); G.T.children.forEach(b => b.visible = on); },
+  arc:    on => { showArc = on; arcGroup.traverse(o => { if (o === arcGroup || o.isCSS2DObject) o.visible = on; }); },
+  body:   on => { showBody = on; },
+};
+document.querySelectorAll('input[data-t]').forEach(inp => inp.onchange = () => TOGGLES[inp.dataset.t](inp.checked));
+function setViewMenu(open){ $('viewMenu').hidden = !open; $('viewMenuBtn').setAttribute('aria-expanded', open); }
+$('viewMenuBtn').onclick = e => { e.stopPropagation(); setViewMenu($('viewMenu').hidden); };
+addEventListener('pointerdown', e => { if (!e.target.closest('.viewmenu')) setViewMenu(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape'){ setViewMenu(false); closeMore(); } });
+$('resetView').onclick = () => { select(null); flyHome(); };
+
+function setMode(mode){
+  state.mode = mode;
+  setPressed(['modePatient','modeLearner'], mode === 'patient' ? 'modePatient' : 'modeLearner');
+  const L = mode === 'learner';
+  document.querySelectorAll('small[data-l]').forEach(s => { s.dataset.p ??= s.textContent; s.textContent = L ? s.dataset.l : s.dataset.p; });
+  moreKey = '';
+  renderMuscleList(); renderDetail(); renderJoint(); syncControls();
+  if (!$('moreBox').hidden) renderMore();
+}
+$('modePatient').onclick = () => setMode('patient');
+$('modeLearner').onclick = () => setMode('learner');
+
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('myotrek-theme', t); } catch {}
+  readTokens();
+}
+$('themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+let savedTheme = null; try { savedTheme = localStorage.getItem('myotrek-theme'); } catch {}
+applyTheme(savedTheme || 'light');
+
+/* ------------------------------------------------------------------ resize + loop */
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); labelRenderer.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  const wide = innerWidth > 900;
+  homeDist = (wide ? 12 : 13) * Math.max(1, (wide ? 1.1 : .85) / camera.aspect);
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+const qm = new URLSearchParams(location.search).get('move');
+if (RANGE[qm]) state.move = qm;
+camera.position.copy(homeTarget()).addScaledVector(homeDir(), homeDist);
+controls.target.copy(homeTarget());
+setMode('patient');
+if (!reduceMotion) startLoop();
+
+window.myotrek = { state, MUSCLES, camera, controls, headTorque, BALANCE, G };
+const clock = new THREE.Clock();
+let hudT = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  stepMotion(dt);
+  updateTransforms();
+  updatePhysiology(dt);
+  updateMuscleGeometry();
+  updateAppearance(t);
+  updateArc();
+  stepTween(dt);
+  controls.update();
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+  if ((hudT += dt) > .08){ hudT = 0; updateHUD(); }
+});
+</script>
+
+</body></html>

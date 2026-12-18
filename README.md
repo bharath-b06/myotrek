@@ -6,8 +6,8 @@ Pages:
 
 - `index.html`: landing page
 - `body.html`: the whole skeleton; tap a joint to open it
-- `elbow.html`, `knee.html`, `shoulder.html`, `hip.html`, `ankle.html`, `wrist.html`: in depth (exercises, every muscle working, Simple and Clinical levels)
-- `joint.html?j=…`: first drafts of the neck and lower back (the old wrist draft now opens `wrist.html`)
+- `elbow.html`, `knee.html`, `shoulder.html`, `hip.html`, `ankle.html`, `wrist.html`, `neck.html`: in depth (exercises, or free movement for the neck, every muscle working, Simple and Clinical levels)
+- `joint.html?j=…`: first draft of the lower back (the old wrist and neck drafts now open `wrist.html` and `neck.html`)
 - `exercises.html`: the exercise library (arms: biceps, triceps and compound exercises)
 - `exercise.html?e=…`: one exercise in 3D, with how-to steps, sets and reps, and its progression ladder
 - `builder.html`: programme builder for physios; the programme travels inside the link it makes
@@ -33,5 +33,6 @@ Clinical content is a draft and is being reviewed by a physiotherapist.
 ## Roadmap
 
 - More of the exercise library: shoulders, legs (squats, leg raises, Nordics) and trunk
-- In-depth neck and lower back
+- In-depth lower back
+- Neck exercises
 - Quiz mode
