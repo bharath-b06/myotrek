@@ -1,0 +1,1542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Wrist and hand in 3D: muscles and movements · Myotrek</title>
+<meta name="description" content="See the wrist and hand in 3D: which muscles bend the wrist forward, back and side to side, shown shortening, lengthening and holding in real exercises.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0B6B70">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Myotrek">
+<meta property="og:title" content="Wrist and hand in 3D: muscles and movements">
+<meta property="og:description" content="See the wrist and hand in 3D: which muscles bend the wrist forward, back and side to side, shown shortening, lengthening and holding in real exercises.">
+<meta property="og:url" content="https://bharath-b06.github.io/myotrek/wrist.html">
+<meta property="og:image" content="https://bharath-b06.github.io/myotrek/img/og-default.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Myotrek: a 3D arm with the biceps shortening during a curl">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: full-bleed 3D stage, floating control panel left, info panel right, live caption bottom. Clinical light-box feel. */
+:root{
+  --bg:#E9EEF1; --bg-2:#F7FAFB; --panel:rgba(255,255,255,.82); --panel-solid:#FFFFFF;
+  --line:rgba(22,44,60,.11); --fg:#16222C; --fg-2:#4C5B68; --fg-3:#7C8994;
+  --accent:#0B6B70; --accent-soft:#D6EBEB; --accent-fg:#FFFFFF;
+  --con:#D9472B; --ecc:#4F55D0; --iso:#C88A10; --rest:#C49590;
+  --bone:#ECE5D5; --skin:#E6C2AC; --shadow:0 10px 30px -12px rgba(20,40,60,.25), 0 1px 2px rgba(20,40,60,.06);
+  --font-display:"Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body:"Atkinson Hyperlegible", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1318; --bg-2:#1A222B; --panel:rgba(22,29,37,.84); --panel-solid:#18202A;
+  --line:rgba(255,255,255,.09); --fg:#E6ECF1; --fg-2:#A7B3BE; --fg-3:#76838F;
+  --accent:#4FC2C3; --accent-soft:rgba(79,194,195,.15); --accent-fg:#06272A;
+  --con:#FF6A4D; --ecc:#8C90FF; --iso:#F0B43C; --rest:#A97F7B;
+  --bone:#D6CEBD; --skin:#C9A28C; --shadow:0 14px 34px -14px rgba(0,0,0,.6); color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0E1318; --bg-2:#1A222B; --panel:rgba(22,29,37,.84); --panel-solid:#18202A;
+  --line:rgba(255,255,255,.09); --fg:#E6ECF1; --fg-2:#A7B3BE; --fg-3:#76838F;
+  --accent:#4FC2C3; --accent-soft:rgba(79,194,195,.15); --accent-fg:#06272A;
+  --con:#FF6A4D; --ecc:#8C90FF; --iso:#F0B43C; --rest:#A97F7B;
+  --bone:#D6CEBD; --skin:#C9A28C; --shadow:0 14px 34px -14px rgba(0,0,0,.6); color-scheme:dark }
+
+html,body{height:100%}
+body{background:var(--bg); color:var(--fg); font:15px/1.5 var(--font-body); overflow:hidden}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+.app{position:relative; height:100%; background:radial-gradient(ellipse 60% 70% at 52% 46%, var(--bg-2), var(--bg) 75%)}
+#stage{position:absolute; inset:0}
+#stage canvas{display:block; width:100%; height:100%; touch-action:none}
+.labels{position:absolute; inset:0; pointer-events:none; z-index:1}   /* own stacking layer: the 3D library gives each label its own z-index */
+
+/* header */
+.top{position:absolute; top:16px; left:16px; right:16px; display:flex; align-items:center; justify-content:space-between; gap:12px; pointer-events:none; z-index:5}
+.top > *{pointer-events:auto}
+.brand{display:flex; align-items:center; gap:10px}
+.brand svg{width:30px; height:30px}
+.brand b{font:700 21px/1 var(--font-display); letter-spacing:-.01em}
+.backlink{display:inline-flex; align-items:center; gap:4px; padding:6px 11px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--fg); font-weight:700; font-size:13px; text-decoration:none}
+.backlink:hover{border-color:var(--accent); color:var(--accent)}
+.crumb{color:var(--fg-3); font-size:13px; margin-left:4px}
+.crumb strong{color:var(--fg-2); font-weight:700}
+.top-right{display:flex; gap:8px; align-items:center}
+
+.seg{display:inline-flex; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:3px; backdrop-filter:blur(12px)}
+.seg button{border:0; background:transparent; padding:6px 12px; border-radius:999px; cursor:pointer; font-size:13px; color:var(--fg-2); line-height:1.2}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--accent-fg); font-weight:700}
+.seg.block{display:flex; border-radius:10px}
+.seg.block button{flex:1; border-radius:8px; padding:7px 6px; display:flex; flex-direction:column; align-items:center; gap:1px}
+.seg.block small{font-size:11px; opacity:.8; font-weight:400}
+.iconbtn{width:36px; height:36px; display:grid; place-items:center; border-radius:999px; border:1px solid var(--line); background:var(--panel); cursor:pointer; backdrop-filter:blur(12px)}
+.iconbtn svg{width:18px; height:18px}
+
+/* panels */
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); backdrop-filter:blur(16px) saturate(1.15); -webkit-backdrop-filter:blur(16px) saturate(1.15)}
+.controls{position:absolute; left:16px; top:72px; width:290px; max-height:calc(100% - 88px); overflow:auto; padding:16px; display:flex; flex-direction:column; gap:18px; z-index:4}
+.info{position:absolute; right:16px; top:72px; bottom:16px; width:350px; overflow:auto; padding:0; z-index:4; display:flex; flex-direction:column}
+h3{margin:0 0 8px; font:700 11px/1.2 var(--font-body); letter-spacing:.09em; text-transform:uppercase; color:var(--fg-3)}
+
+.readout{display:flex; align-items:baseline; gap:8px; margin-bottom:6px}
+.readout .num{font:500 40px/1 var(--font-mono); letter-spacing:-.03em; font-variant-numeric:tabular-nums}
+.readout .deg{font:500 22px/1 var(--font-mono); color:var(--fg-3); margin-left:-6px}
+.pill{display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:700; background:var(--accent-soft); color:var(--fg)}
+.pill i{width:8px; height:8px; border-radius:50%; background:var(--fg-3); display:block}
+
+input[type=range]{width:100%; accent-color:var(--accent); margin:6px 0 2px}
+.scale{display:flex; justify-content:space-between; font-size:11.5px; color:var(--fg-3)}
+.btnrow{display:flex; gap:6px; margin-top:10px}
+.btn{flex:1; border:1px solid var(--line); background:var(--panel-solid); padding:8px 6px; border-radius:10px; cursor:pointer; font-size:13.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn[aria-pressed="true"]{background:var(--accent); color:var(--accent-fg); border-color:transparent}
+.btn svg{width:14px; height:14px}
+.hint{margin:8px 0 0; font-size:12.5px; color:var(--fg-3)}
+.toggles{display:flex; flex-wrap:wrap; gap:6px}
+.chk{display:inline-flex; align-items:center; gap:6px; font-size:13px; padding:5px 10px; border:1px solid var(--line); border-radius:999px; cursor:pointer; background:var(--panel-solid)}
+.chk input{accent-color:var(--accent); margin:0}
+.linkbtn{border:0; background:none; color:var(--accent); font-weight:700; cursor:pointer; padding:4px 0; font-size:13px}
+
+/* info panel */
+.tabs{display:flex; gap:4px; padding:12px 12px 0; position:sticky; top:0; background:var(--panel); backdrop-filter:blur(16px); z-index:1; border-bottom:1px solid var(--line)}
+.tabs button{border:0; background:none; padding:8px 10px 10px; cursor:pointer; color:var(--fg-3); font-weight:700; font-size:14px; border-bottom:2px solid transparent; margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--fg); border-color:var(--accent)}
+.pane{padding:14px 16px 18px; display:flex; flex-direction:column; gap:14px}
+.group-h{display:flex; justify-content:space-between; align-items:baseline; margin-top:2px}
+.mlist{display:flex; flex-direction:column; gap:6px}
+.mrow{display:grid; grid-template-columns:12px 1fr auto; gap:4px 10px; align-items:center; text-align:left; padding:9px 10px; border:1px solid var(--line); border-radius:11px; background:var(--panel-solid); cursor:pointer; width:100%}
+.mrow:hover{border-color:var(--accent)}
+.mrow .dot{width:12px; height:12px; border-radius:50%; background:var(--rest); grid-row:span 2; transition:background .2s}
+.mrow .nm{font-weight:700; font-size:14px}
+.mrow .role{font-size:11.5px; color:var(--fg-2); justify-self:end; white-space:nowrap}
+.mrow .st{font-size:12.5px; color:var(--fg-2)}
+.mrow .bar{grid-column:2 / 4; height:4px; border-radius:2px; background:var(--line); overflow:hidden}
+.mrow .bar span{display:block; height:100%; width:0; background:var(--fg-3); border-radius:2px; transition:width .12s linear, background .2s}
+.legend{display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:12.5px; color:var(--fg-2); padding-top:12px; border-top:1px solid var(--line)}
+.legend span{display:flex; align-items:center; gap:7px}
+.legend i{width:10px; height:10px; border-radius:50%; flex:none}
+.note{font-size:12.5px; color:var(--fg-3); margin:0}
+
+.detail h2{font:700 24px/1.15 var(--font-display); margin:0; letter-spacing:-.01em; text-wrap:balance}
+.detail .lede{margin:0; font-size:15.5px}
+.kv{display:grid; gap:10px}
+.kv div{display:grid; gap:2px}
+.kv dt{font:700 11px/1.3 var(--font-body); letter-spacing:.08em; text-transform:uppercase; color:var(--fg-3)}
+.kv dd{margin:0; font-size:14px}
+.kv ul{margin:0; padding-left:18px}
+.kv li{margin:2px 0}
+.roots{font-family:var(--font-mono); font-size:12.5px; background:var(--accent-soft); padding:1px 6px; border-radius:6px; margin-left:4px; white-space:nowrap}
+.statusbox{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--accent-soft); font-size:13.5px}
+.statusbox i{width:12px; height:12px; border-radius:50%; flex:none}
+.back{align-self:flex-start}
+
+/* caption */
+.caption{position:absolute; left:322px; right:382px; bottom:16px; display:flex; flex-direction:column; align-items:center; gap:8px; z-index:6; pointer-events:none}
+.caption .panel{pointer-events:auto; padding:10px 14px; display:flex; gap:14px; align-items:center; width:100%; max-width:640px; position:relative}
+.caption p{margin:0; font-size:14px; line-height:1.4; text-wrap:pretty}
+.why{font-size:12.5px!important; color:var(--fg-2)}
+.capB .headline{flex:1; font-weight:700; font-size:15px!important}
+/* caption: one fixed-size line; "More" lists every phase of the exercise and highlights the live one */
+.capB{height:52px}
+.capB .headline{flex:1; min-width:0; font-weight:700; font-size:15px!important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.why{font-size:12.5px!important; color:var(--fg-2)}
+.more-h{display:flex; justify-content:space-between; align-items:center}
+.phases{list-style:none; margin:0; padding:0; display:grid; gap:4px}
+.phases li{padding:6px 10px; border-radius:9px; border:1px solid transparent; font-size:13.5px; line-height:1.4}
+.phases li b{display:flex; align-items:center; gap:6px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--fg-3)}
+.phases li b i{width:8px; height:8px; border-radius:50%}
+.phases li.on{border-color:var(--accent); background:var(--accent-soft)}
+.phases li.on b{color:var(--fg)}
+.morebox{max-height:min(60vh, 460px); overflow:auto; position:absolute; left:0; right:0; bottom:calc(100% + 8px); padding:12px 14px; border-radius:14px; background:var(--panel-solid); border:1px solid var(--line); box-shadow:var(--shadow); display:grid; gap:6px}
+/* view toggles */
+.viewtools{position:absolute; left:322px; top:72px; right:440px; display:flex; flex-direction:column; align-items:flex-start; gap:8px; z-index:4; pointer-events:none}
+.viewtools > *{pointer-events:auto}
+.viewmenu{position:relative; display:flex; align-items:center; gap:6px}
+.viewmenu .iconbtn{width:40px; height:40px; box-shadow:var(--shadow)}
+.viewpop{position:absolute; left:0; top:calc(100% + 6px); padding:8px; display:grid; gap:2px; min-width:150px}
+.vrow{display:flex; align-items:center; gap:8px; font-size:13px; padding:5px 6px; border-radius:6px; cursor:pointer}
+.vrow:hover{background:var(--accent-soft)}
+.vrow input{accent-color:var(--accent); margin:0}
+.effort{flex:none; width:96px; display:grid; gap:4px}
+.effort small{font-size:11px; color:var(--fg-3); letter-spacing:.06em; text-transform:uppercase; font-weight:700}
+.effort .bar{height:6px; border-radius:3px; background:var(--line); overflow:hidden}
+.effort .bar span{display:block; height:100%; width:0; background:var(--accent); transition:width .15s}
+
+/* 3D labels */
+.tag{pointer-events:auto; cursor:pointer; border:1px solid var(--line); background:var(--panel); color:var(--fg); font:700 11.5px/1 var(--font-body); padding:5px 8px; border-radius:999px; white-space:nowrap; box-shadow:var(--shadow); backdrop-filter:blur(8px)}
+.tag:hover,.tag.on{border-color:var(--accent); color:var(--accent)}
+.tag.dim{opacity:.35}
+.tag.clash{opacity:0; pointer-events:none}
+.deglabel{font:500 12px/1 var(--font-mono); color:var(--accent); background:var(--panel); padding:3px 6px; border-radius:6px; border:1px solid var(--line)}
+.ticklabel{font:500 10.5px/1 var(--font-mono); color:var(--fg-3)}
+
+.seg.block.sub{margin-top:6px; background:transparent; border-style:dashed}
+.seg.block.sub button{font-size:12px; padding:5px 4px}
+.seg.block.sub small{font-size:10px}
+.seg.block.sub button[aria-pressed="true"]{background:var(--accent-soft); color:var(--accent)}
+.slider90{position:relative}
+.slider90 input{position:relative; z-index:1}
+/* centre of the range thumb at 90/145 of the track (thumb ≈ 16px) */
+.mark90{position:absolute; left:calc(8px + (100% - 16px) * 90 / 145); top:100%; transform:translate(-50%, 2px); z-index:2;
+  border:1px solid var(--accent); background:var(--panel-solid); color:var(--accent); font:700 11px/1 var(--font-mono); padding:3px 6px; border-radius:999px; cursor:pointer}
+.mark90::before{content:""; position:absolute; left:50%; bottom:100%; width:1px; height:9px; background:var(--accent); transform:translateX(-50%)}
+.mark90:hover{background:var(--accent); color:var(--accent-fg)}
+.zoom{position:absolute; right:382px; top:72px; display:flex; flex-direction:column; gap:6px; z-index:4}
+.zoom .iconbtn{width:40px; height:40px; box-shadow:var(--shadow)}
+.readout.sm .num{font-size:28px}
+.readout.sm .deg{font-size:16px; margin-left:-6px}
+.echart{margin:12px 0 0; padding:10px 10px 8px; border:1px solid var(--line); border-radius:12px; background:var(--panel-solid)}
+.echart figcaption{font:700 11px/1.2 var(--font-body); letter-spacing:.08em; text-transform:uppercase; color:var(--fg-3); margin-bottom:4px}
+.echart svg{display:block; width:100%; height:auto; touch-action:none; cursor:crosshair}
+.echart .grid{stroke:var(--line); stroke-width:1}
+.echart .zero{stroke:var(--fg-3); stroke-width:1}
+.echart .tick{font:500 10px var(--font-mono); fill:var(--fg-3)}
+.echart .ser{fill:none; stroke:var(--fg-3); stroke-width:1.5; opacity:.45; stroke-linecap:round; stroke-linejoin:round}
+.echart .ser.on{stroke:var(--accent); stroke-width:2.5; opacity:1}
+.echart .lbl{font:700 10.5px var(--font-body); fill:var(--fg-3)}
+.echart .lbl.on{fill:var(--fg)}
+.echart .dot{fill:var(--accent); stroke:var(--panel-solid); stroke-width:2}
+.echart .guide{stroke:var(--fg-3); stroke-width:1; stroke-dasharray:2 3}
+.echart-key{display:flex; justify-content:space-between; gap:6px; font-size:10.5px; color:var(--fg-3); margin-top:2px}
+.echart-read{font-size:12px; line-height:1.4; color:var(--fg-2); height:2.8em; overflow:hidden; margin-top:4px}   /* always two lines tall, so the chart never resizes */
+.heads{display:grid; gap:6px; padding:8px 10px 2px 32px}
+.hrow{display:grid; grid-template-columns:1fr auto; gap:3px 8px; font-size:12px; color:var(--fg-2); align-items:center}
+.hrow .hl{font-family:var(--font-mono); font-size:11px; color:var(--fg-3)}
+.hrow .bar{grid-column:1 / 3; height:3px; border-radius:2px; background:var(--line); overflow:hidden}
+.hrow .bar span{display:block; height:100%; width:0; border-radius:2px; transition:width .12s linear}
+.rotlbl{font-size:13px; color:var(--fg-2); font-weight:700; white-space:nowrap}
+.readout{flex-wrap:wrap}
+.pill{white-space:nowrap}
+.loading{position:absolute; inset:0; display:grid; place-items:center; color:var(--fg-3); font-size:14px; pointer-events:none}
+
+@media (max-width: 900px){
+  body{overflow:auto}
+  .app{height:auto; min-height:100%}
+  #stage{position:relative; height:58vh; min-height:340px}
+  .top{position:absolute}
+  .crumb{display:none}
+  .controls,.info{position:static; width:auto; max-height:none; margin:0 16px 12px}
+  .info{overflow:visible}
+  .caption{position:static; margin:0 16px 12px}
+  .caption .panel{width:100%}
+  .zoom{right:12px; top:auto; bottom:12px}
+  .viewtools{left:12px; right:12px; top:60px}
+  .caption{gap:12px}
+}
+.backlink{white-space:nowrap}
+@media (max-width: 480px){ .brand b{display:none} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+.kvt{width:100%; border-collapse:collapse; font-size:13px; margin-top:4px}
+.kvt th,.kvt td{text-align:left; vertical-align:top; padding:5px 8px 5px 0; border-bottom:1px solid var(--line)}
+.kvt thead th{font:700 10.5px/1.3 var(--font-body); color:var(--fg-3); padding-top:0}
+.kvt tbody th{font-weight:700}
+.kvt tr:last-child > *{border-bottom:0}
+.kvt td:nth-child(2){white-space:nowrap}
+.special{border:1px solid var(--accent); background:var(--accent-soft); border-radius:12px; padding:12px 14px; display:grid; gap:4px}
+.special b{font-size:13px; color:var(--accent)}
+.special p{margin:0; font-size:13.5px}
+.special a{color:var(--accent); font-weight:700}
+.conds{display:grid; gap:10px}
+.mark0{position:absolute; left:calc(8px + (100% - 16px) * var(--at)); top:100%; transform:translate(-50%, 2px); z-index:2;
+  border:1px solid var(--accent); background:var(--panel-solid); color:var(--accent); font:700 11px/1 var(--font-body); padding:3px 7px; border-radius:999px; cursor:pointer}
+.mark0::before{content:""; position:absolute; left:50%; bottom:100%; width:1px; height:9px; background:var(--accent); transform:translateX(-50%)}
+.mark0:hover{background:var(--accent); color:var(--accent-fg)}
+.dirlbl{font-size:13px; color:var(--fg-2); font-weight:700; white-space:nowrap}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <div id="stage"><div class="loading" id="loading"></div><script src="loader.js"></script>
+    <div class="viewtools">
+      <div class="viewmenu">
+        <button class="iconbtn" id="viewMenuBtn" aria-expanded="false" aria-controls="viewMenu" title="Show / hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
+        <div class="panel viewpop" id="viewMenu" hidden>
+          <label class="vrow"><input type="checkbox" data-t="labels" checked> Labels</label>
+          <label class="vrow"><input type="checkbox" data-t="bones" checked> Bones</label>
+          <label class="vrow"><input type="checkbox" data-t="load" checked> Weight</label>
+          <label class="vrow"><input type="checkbox" data-t="arc" checked> Angle arc</label>
+          <label class="vrow"><input type="checkbox" data-t="body" checked> Body</label>
+        </div>
+      </div>
+    </div>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button class="iconbtn" id="zoomIn" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="iconbtn" id="zoomOut" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+      <button class="iconbtn" id="resetView" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    </div>
+  </div>
+
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--accent)"/><path d="M11 6v10a5 5 0 0 0 5 5h9" stroke="var(--accent-fg)" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="11" cy="16" r="2.6" fill="var(--accent-fg)"/></svg>
+      <a class="backlink" href="body.html">← Body</a>
+      <b>Myotrek</b>
+      <span class="crumb">Upper limb / <strong>Wrist &amp; hand</strong> <span id="sideTxt"></span></span>
+    </div>
+    <div class="top-right">
+      <div class="seg" role="group" aria-label="Explanation level">
+        <button id="modePatient" aria-pressed="true">Simple</button>
+        <button id="modeLearner" aria-pressed="false">Clinical</button>
+      </div>
+      <button class="iconbtn" id="themeBtn" aria-label="Switch light or dark theme" title="Light / dark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <aside class="controls panel" aria-label="Controls">
+    <section>
+      <h3>Movement</h3>
+      <div class="seg block" role="group" aria-label="Movement">
+        <button id="mvFe" aria-pressed="true">Forward &amp; back<small data-l="Flexion / extension">bending the wrist</small></button>
+        <button id="mvDev" aria-pressed="false">Side to side<small data-l="Radial / ulnar deviation">thumb or little finger</small></button>
+      </div>
+    </section>
+    <section>
+      <h3>Exercise</h3>
+      <div class="seg block" role="group" aria-label="Forward and back exercises" id="subFe">
+        <button data-ex="curl">Wrist curl<small data-l="Supinated · flexors">palm up</small></button>
+        <button data-ex="rev">Reverse curl<small data-l="Pronated · extensors">palm down</small></button>
+      </div>
+      <div class="seg block" role="group" aria-label="Side to side exercises" id="subDev" hidden>
+        <button data-ex="radial">Thumb-side lift<small data-l="Seated · radial deviators">sitting, thumb up</small></button>
+        <button data-ex="ulnar">Little-finger lift<small data-l="Standing · ulnar deviators">standing, arm down</small></button>
+      </div>
+    </section>
+    <section>
+      <h3>Wrist angle</h3>
+      <div class="readout"><span class="num" id="angleVal">0</span><span class="deg">°</span><span class="dirlbl" id="dirLbl">straight</span><span class="pill" id="phasePill"><i></i><span>Resting</span></span></div>
+      <div class="slider90">
+        <input type="range" id="angle" min="-70" max="80" step="1" value="0" aria-label="Wrist angle in degrees">
+        <button class="mark0" id="go0" title="Straighten the wrist" aria-label="Straighten the wrist">Straight</button>
+      </div>
+      <div class="scale" style="margin-top:22px"><span id="scaleL">70° bent back</span><span id="scaleR">80° bent forward</span></div>
+      <figure class="echart" id="echart" hidden>
+        <figcaption>Load on the wrist by angle</figcaption>
+        <svg id="echartSvg" viewBox="0 0 258 132" role="img" aria-label="Gravity torque about the wrist across the range of motion for each exercise"></svg>
+        <div class="echart-key"><span id="keyUp"></span><span id="keyDown"></span></div>
+        <div class="echart-read" id="echartRead" aria-live="polite"></div>
+      </figure>
+      <div class="btnrow">
+        <button class="btn" id="btnPos"><span id="posTxt">Bend forward</span></button>
+        <button class="btn" id="btnNeg"><span id="negTxt">Bend back</span></button>
+        <button class="btn" id="btnLoop" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>Repeat</button>
+      </div>
+      <p class="hint" id="hint">You can also drag the hand in the 3D view.</p>
+    </section>
+  </aside>
+
+  <aside class="info panel" aria-label="Information">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabMuscles" aria-selected="true">Muscles</button>
+      <button role="tab" id="tabJoint" aria-selected="false">Wrist joint</button>
+    </div>
+    <div class="pane" id="paneMuscles"></div>
+    <div class="pane" id="paneDetail" hidden></div>
+    <div class="pane" id="paneJoint" hidden></div>
+  </aside>
+
+  <div class="caption">
+    <div class="panel capB">
+      <p class="headline" id="headTxt"></p>
+      <button class="linkbtn" id="moreBtn" aria-expanded="false" aria-controls="moreBox">More</button>
+      <div class="effort"><small>Effort</small><div class="bar"><span id="effortBar"></span></div></div>
+      <div class="morebox" id="moreBox" hidden>
+        <div class="more-h"><b id="moreTitle"></b><button class="linkbtn" id="moreClose">Close</button></div>
+        <ol class="phases" id="morePhases"></ol>
+        <p class="why" id="moreWhy"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const V3 = THREE.Vector3, DEG = Math.PI / 180, { clamp, lerp } = THREE.MathUtils;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// wrist angles: flexion +, extension −; radial deviation +, ulnar deviation −
+const RANGE = { fe:[-70, 80], dev:[-30, 20] };
+
+/* ------------------------------------------------------------------ content
+   Draft clinical content, to be reviewed by a physiotherapist.
+   fx: share of the muscle's pull that flexes (+) or extends (−) the wrist.
+   dv: share that bends it to the thumb side (+, radial) or little-finger side (−, ulnar).
+   Tube points: E humerus · U ulna (fixed forearm frame) · R radius (f = how much it turns with the radius)
+   · X crossing the wrist (f = how much it follows the hand) · H hand.
+   Forearm frame: x toward the fingers, y palm side, z thumb side; wrist at the origin, elbow at x = −2.55.  */
+const MUSCLES = [
+  { id:'fcr', name:'Flexor carpi radialis', short:'FCR', group:'flexor', fx:1, dv:.5,
+    plain:'Runs down the palm side of your forearm to the base of the index finger. It bends the wrist forward and helps tip it to the thumb side.',
+    where:'Palm side of the forearm, from the bony bump on the inside of the elbow to the base of the index finger.',
+    everyday:'Pulling a door towards you, lifting a shopping bag with a bent wrist, throwing a ball.',
+    feel:'Make a loose fist and bend your wrist forward against your other hand. The tendon nearest the thumb side of the middle of your wrist is FCR.',
+    origin:['Medial epicondyle of the humerus (common flexor origin)'],
+    insertion:['Palmar bases of the 2nd and 3rd metacarpals'],
+    nerve:'Median nerve', roots:'C6–C7', blood:'Ulnar and radial arteries',
+    actions:['Wrist flexion','Radial deviation (with ECRL)'],
+    palpation:'Its tendon is radial to palmaris longus at the wrist crease during resisted flexion. The radial pulse is felt just lateral to it.',
+    clinical:['Its tendon passes in its own tunnel in the trapezium, outside the carpal tunnel.','FCR tendinopathy can mimic scaphoid or thumb-base pain.'],
+    tubes:[ { pts:[['E',.02,.12,-.44],['U',-2.2,.24,-.22],['R',-1.45,.3,-.04,.4],['R',-.6,.2,.12,.85],['R',-.12,.16,.15,1],['X',.1,.17,.14,.5],['H',.42,.1,.12]], r:0.135, w:1.3, t0:.02, t1:.5, peak:.32, rt:.028 } ],
+    label:.28 },
+  { id:'pl', name:'Palmaris longus', short:'Palmaris longus', group:'flexor', fx:.45, dv:0,
+    plain:'A thin muscle with a long tendon into the palm. It helps bend the wrist. Many people do not have one, and that is normal.',
+    where:'The middle of the palm side of the forearm, ending in the tough layer under the skin of the palm.',
+    everyday:'Helps cup the palm and grip.',
+    feel:'Touch your thumb to your little finger and bend your wrist slightly. If you have one, a thin tendon stands out in the middle of the wrist.',
+    origin:['Medial epicondyle of the humerus (common flexor origin)'],
+    insertion:['Flexor retinaculum and palmar aponeurosis'],
+    nerve:'Median nerve', roots:'C7–C8', blood:'Ulnar artery',
+    actions:['Weak wrist flexion','Tenses the palmar aponeurosis'],
+    palpation:'Central tendon at the wrist with resisted flexion and thumb–little finger opposition.',
+    clinical:['Absent on one or both sides in roughly 10–20% of people.','A common tendon graft donor.','The median nerve lies just deep and slightly radial to its tendon at the wrist.'],
+    tubes:[ { pts:[['E',.03,.15,-.42],['U',-2.15,.3,-.15],['R',-1.6,.33,-.06,.35],['R',-.9,.27,.02,.7],['R',-.15,.2,.02,1],['X',.12,.2,.02,.5],['H',.48,.18,0]], r:0.085, w:1.2, t0:.03, t1:.42, peak:.4, rt:.018 } ],
+    label:.22 },
+  { id:'fcu', name:'Flexor carpi ulnaris', short:'FCU', group:'flexor', fx:1, dv:-1,
+    plain:'Runs down the little-finger side of the palm side of your forearm. It bends the wrist forward and tips it to the little-finger side.',
+    where:'Along the little-finger edge of the forearm, from the inside of the elbow to the small bone at the heel of the hand.',
+    everyday:'Swinging a hammer down, a golf swing, wiping a table towards you.',
+    feel:'Bend your wrist forward and towards your little finger against resistance. The cord at the little-finger edge of your wrist is FCU.',
+    origin:['Humeral head: medial epicondyle (common flexor origin)','Ulnar head: olecranon and posterior border of the ulna'],
+    insertion:['Pisiform, then the hook of the hamate and the base of the 5th metacarpal'],
+    nerve:'Ulnar nerve', roots:'C7–T1', blood:'Ulnar artery',
+    actions:['Wrist flexion','Ulnar deviation (with ECU)','Stabilises the pisiform for abductor digiti minimi'],
+    palpation:'Proximal to the pisiform during resisted flexion with ulnar deviation.',
+    clinical:['The ulnar nerve enters the forearm between its two heads (cubital tunnel).','Often the strongest wrist flexor.'],
+    tubes:[ { pts:[['E',0,.06,-.5],['U',-2.15,.12,-.36],['U',-1.4,.15,-.33],['U',-.7,.12,-.3],['R',-.15,.12,-.28,.4],['X',.06,.14,-.28,.5],['H',.13,.13,-.22]], r:0.13, w:1.25, t0:.02, t1:.62, peak:.38, rt:.03 } ],
+    label:.4 },
+  { id:'fds', name:'Flexor digitorum superficialis', short:'FDS', group:'flexor', fx:.5, dv:0, grip:true,
+    plain:'A finger-bending muscle in the middle layer of the forearm. It grips and helps bend the wrist.',
+    where:'Under the surface muscles on the palm side, with four tendons that pass through the wrist to the middle bones of the fingers.',
+    everyday:'Any grip: carrying a bag, holding a cup, holding a weight.',
+    feel:'Make a fist and squeeze. The middle of the palm side of your forearm goes firm.',
+    origin:['Humero-ulnar head: medial epicondyle and coronoid process','Radial head: anterior oblique line of the radius'],
+    insertion:['Sides of the middle phalanges of fingers 2–5'],
+    nerve:'Median nerve', roots:'C7–T1', blood:'Ulnar and radial arteries',
+    actions:['Flexes the PIP (and MCP) joints of fingers 2–5','Assists wrist flexion'],
+    palpation:'Mid forearm, deep to palmaris longus, during finger flexion with the DIP joints relaxed.',
+    clinical:['Its tendons run through the carpal tunnel with FDP, FPL and the median nerve.','Testing: hold the other fingers straight and flex one PIP joint.'],
+    tubes:[ { pts:[['E',.04,.1,-.38],['U',-2.05,.2,-.08],['R',-1.3,.2,.04,.45],['R',-.6,.14,.04,.8],['R',-.12,.12,0,1],['X',.14,.12,0,.5],['H',.6,.12,0],['H',.95,.15,0]], r:0.15, w:1.4, t0:.03, t1:.55, peak:.42, rt:.035 } ],
+    label:.32 },
+  { id:'fdp', name:'Flexor digitorum profundus', short:'FDP', group:'flexor', fx:.4, dv:0, grip:true,
+    plain:'The deepest finger-bending muscle. It curls the tips of the fingers and helps bend the wrist.',
+    where:'Deep on the palm side, lying on the ulna, with tendons to the fingertips.',
+    everyday:'Holding something heavy with a hook grip, like a shopping bag handle.',
+    feel:'Too deep to feel on its own. Bend only the tip of a finger while holding the middle part still.',
+    origin:['Proximal two-thirds of the anterior and medial ulna','Interosseous membrane'],
+    insertion:['Bases of the distal phalanges of fingers 2–5'],
+    nerve:'Medial part: ulnar nerve. Lateral part: anterior interosseous nerve (median)', roots:'C8–T1', blood:'Ulnar and anterior interosseous arteries',
+    actions:['Flexes the DIP joints, then the PIP and MCP joints of fingers 2–5','Assists wrist flexion'],
+    palpation:'Deep to FDS and FCU over the anteromedial ulna.',
+    clinical:['Split nerve supply: ulnar nerve lesions weaken ring and little fingertip flexion.','Jersey finger: avulsion of the FDP tendon, often the ring finger.'],
+    tubes:[ { pts:[['U',-2.2,.04,-.2],['U',-1.5,.07,-.17],['R',-.75,.07,-.08,.6],['R',-.12,.07,-.02,1],['X',.14,.08,-.02,.5],['H',.6,.08,-.02],['H',.97,.11,-.02]], r:0.15, w:1.3, t0:.02, t1:.55, peak:.4, rt:.035 } ],
+    label:.3 },
+  { id:'ecrl', name:'Extensor carpi radialis longus', short:'ECRL', group:'extensor', fx:-.75, dv:1,
+    plain:'Runs from above the outside of the elbow to the base of the index finger, on the back of the hand. It lifts the wrist back and is the main muscle that tips it to the thumb side.',
+    where:'Thumb side of the back of the forearm, starting a little above the elbow.',
+    everyday:'Gripping firmly (it keeps the wrist back), lifting a jug, hammering.',
+    feel:'Make a fist and lift it back and towards your thumb. Feel the muscle bulge just below the outside of your elbow.',
+    origin:['Lower third of the lateral supracondylar ridge of the humerus'],
+    insertion:['Dorsal base of the 2nd metacarpal'],
+    nerve:'Radial nerve', roots:'C6–C7', blood:'Radial and radial recurrent arteries',
+    actions:['Wrist extension','Radial deviation','Weak elbow flexion'],
+    palpation:'Lateral forearm below the elbow, next to brachioradialis; its tendon in the 2nd dorsal compartment.',
+    clinical:['Runs in the 2nd dorsal compartment with ECRB.','Intersection syndrome: where APL and EPB cross over ECRL and ECRB, a few centimetres above the wrist.'],
+    tubes:[ { pts:[['E',-.28,-.02,.36],['E',-.03,-.05,.42],['U',-2.1,-.06,.34],['R',-1.5,-.16,.27,.35],['R',-.7,-.18,.22,.8],['R',-.12,-.16,.22,1],['X',.1,-.15,.2,.5],['H',.4,-.12,.2]], r:0.135, w:1.25, t0:.07, t1:.5, peak:.33, rt:.03 } ],
+    label:.3 },
+  { id:'ecrb', name:'Extensor carpi radialis brevis', short:'ECRB', group:'extensor', fx:-1, dv:.45,
+    plain:'Runs from the outside of the elbow to the base of the middle finger. It is the main muscle that lifts the wrist straight back, and the one usually involved in tennis elbow.',
+    where:'Back of the forearm, thumb side, just under ECRL.',
+    everyday:'Steadying the wrist whenever you grip: shaking hands, using a mouse, carrying a bag, a backhand in tennis.',
+    feel:'Make a fist and lift it straight back. The muscle just below the outside of your elbow tightens.',
+    origin:['Lateral epicondyle of the humerus (common extensor origin)'],
+    insertion:['Dorsal base of the 3rd metacarpal'],
+    nerve:'Deep branch of the radial nerve', roots:'C7–C8', blood:'Radial artery',
+    actions:['Wrist extension (pure, near the centre of the wrist)','Weak radial deviation','Stabilises the wrist in extension for a strong grip'],
+    palpation:'Just distal to the lateral epicondyle, deep to ECRL; resisted extension of the middle finger loads it.',
+    clinical:['Lateral epicondylalgia ("tennis elbow") is mostly a tendinopathy of its origin.','Resisted wrist extension (Cozen\'s test) and resisted middle-finger extension reproduce lateral elbow pain.'],
+    tubes:[ { pts:[['E',.0,-.08,.38],['U',-2.15,-.16,.24],['R',-1.45,-.22,.17,.4],['R',-.7,-.2,.14,.8],['R',-.12,-.17,.12,1],['X',.1,-.16,.1,.5],['H',.42,-.14,.05]], r:0.13, w:1.3, t0:.02, t1:.5, peak:.35, rt:.03 } ],
+    label:.42 },
+  { id:'ed', name:'Extensor digitorum', short:'Finger extensors', group:'extensor', fx:-.5, dv:0,
+    plain:'Straightens the fingers and helps lift the wrist back.',
+    where:'The middle of the back of the forearm, with four tendons over the back of the hand to the fingers.',
+    everyday:'Opening your hand to let go of something, typing, spreading your fingers.',
+    feel:'Lift your fingers off a table one at a time. The tendons move on the back of your hand.',
+    origin:['Lateral epicondyle of the humerus (common extensor origin)'],
+    insertion:['Extensor expansions (hoods) of fingers 2–5, to the middle and distal phalanges'],
+    nerve:'Posterior interosseous nerve', roots:'C7–C8', blood:'Posterior interosseous artery',
+    actions:['Extends fingers 2–5','Assists wrist extension'],
+    palpation:'Mid posterior forearm and the tendons on the dorsum of the hand during finger extension.',
+    clinical:['Its tendons share the 4th dorsal compartment with extensor indicis.','Mallet finger: the terminal slip of the extensor mechanism is torn at the fingertip.'],
+    tubes:[ { pts:[['E',.02,-.1,.36],['U',-2.1,-.26,.06],['R',-1.4,-.29,0,.4],['R',-.7,-.24,0,.8],['R',-.12,-.18,.02,1],['X',.14,-.17,.02,.5],['H',.6,-.16,.02],['H',1.0,-.12,.02]], r:0.125, w:1.35, t0:.02, t1:.55, peak:.4, rt:.03 } ],
+    label:.3 },
+  { id:'ecu', name:'Extensor carpi ulnaris', short:'ECU', group:'extensor', fx:-.7, dv:-1,
+    plain:'Runs along the little-finger side of the back of your forearm. It lifts the wrist back and tips it to the little-finger side.',
+    where:'Back of the forearm, little-finger side, along the ulna to the base of the little finger.',
+    everyday:'Hammering, wringing a cloth, a backhand, holding the wrist steady when you grip.',
+    feel:'Tip your hand towards your little finger. A tendon stands out just beyond the bony bump on the little-finger side of the back of your wrist.',
+    origin:['Lateral epicondyle of the humerus (common extensor origin)','Posterior border of the ulna'],
+    insertion:['Ulnar side of the base of the 5th metacarpal'],
+    nerve:'Posterior interosseous nerve', roots:'C7–C8', blood:'Posterior interosseous and ulnar arteries',
+    actions:['Wrist extension','Ulnar deviation (with FCU)'],
+    palpation:'In the groove beside the ulnar head during resisted ulnar deviation.',
+    clinical:['Its tendon sits in a groove on the ulnar head (6th dorsal compartment) and can sublux with forearm rotation.','Part of the stabilising complex of the TFCC.'],
+    tubes:[ { pts:[['E',.03,-.12,.3],['U',-2.2,-.24,-.16],['U',-1.4,-.22,-.24],['U',-.7,-.17,-.26],['R',-.14,-.12,-.27,.25],['X',.08,-.08,-.28,.5],['H',.38,-.07,-.3]], r:0.115, w:1.25, t0:.02, t1:.6, peak:.38, rt:.028 } ],
+    label:.4 },
+  { id:'apl', name:'Abductor pollicis longus', short:'APL', group:'thumb', fx:.1, dv:.6,
+    plain:'A deep muscle on the back of the forearm whose tendon wraps round to the base of the thumb. It moves the thumb out to the side and helps tip the wrist to the thumb side.',
+    where:'Starts deep on the back of the forearm, then crosses the thumb-side wrist muscles to reach the base of the thumb.',
+    everyday:'Opening your hand around a large jar, lifting a baby under the arms, thumb-side wrist movements.',
+    feel:'Stretch your thumb out to the side. The tendon at the front edge of the hollow at the base of your thumb is APL.',
+    origin:['Posterior surfaces of the ulna and radius','Interosseous membrane'],
+    insertion:['Radial side of the base of the 1st metacarpal'],
+    nerve:'Posterior interosseous nerve', roots:'C7–C8', blood:'Posterior interosseous artery',
+    actions:['Abducts and extends the thumb at the CMC joint','Assists radial deviation'],
+    palpation:'Palmar border of the anatomical snuffbox, at the radial styloid, during thumb abduction.',
+    clinical:['Shares the 1st dorsal compartment with EPB: De Quervain\'s tenosynovitis.','Finkelstein / Eichhoff test: thumb in the palm, then ulnar deviation, reproduces pain over the radial styloid.'],
+    tubes:[ { pts:[['U',-1.6,-.18,-.08],['R',-1.0,-.24,.06,.6],['R',-.5,-.17,.24,.9],['R',-.15,-.04,.35,1],['X',.08,.03,.38,.5],['H',.27,.06,.4]], r:0.09, w:1.2, t0:.02, t1:.55, peak:.4, rt:.024 } ],
+    label:.35 },
+  { id:'epb', name:'Extensor pollicis brevis', short:'EPB', group:'thumb', fx:0, dv:.45,
+    plain:'Runs beside APL to the thumb. It straightens the thumb and helps tip the wrist to the thumb side.',
+    where:'Deep on the back of the forearm, next to APL, ending on the first bone of the thumb.',
+    everyday:'Straightening your thumb to hitch a lift, pressing a spray button, texting.',
+    feel:'Stretch your thumb out and back. The tendon along the front edge of the hollow at the base of your thumb, next to APL, is EPB.',
+    origin:['Posterior surface of the radius','Interosseous membrane'],
+    insertion:['Dorsal base of the proximal phalanx of the thumb'],
+    nerve:'Posterior interosseous nerve', roots:'C7–C8', blood:'Posterior interosseous artery',
+    actions:['Extends the thumb at the MCP (and CMC) joint','Assists radial deviation'],
+    palpation:'Next to APL at the palmar border of the anatomical snuffbox.',
+    clinical:['1st dorsal compartment with APL: De Quervain\'s tenosynovitis, common in new parents and with repeated thumb and wrist effort.','Sometimes runs in its own sub-compartment, which can matter when injecting or releasing.'],
+    tubes:[ { pts:[['R',-1.15,-.2,.04,.55],['R',-.65,-.2,.2,.85],['R',-.2,-.08,.34,1],['X',.08,0,.4,.5],['H',.35,.0,.48],['H',.62,.08,.58]], r:0.08, w:1.2, t0:.02, t1:.5, peak:.4, rt:.022 } ],
+    label:.35 },
+];
+
+const JOINT = {
+  patient: [
+    ['Two rows of small bones','Your wrist is where the forearm meets eight small wrist bones. Most bending happens between the forearm and the first row; the rest happens between the two rows.'],
+    ['How far it moves',{ head:['Movement','Usual range'], rows:[['Bending forward','about 80°'],['Bending back','about 70°'],['Towards the thumb','about 20°'],['Towards the little finger','about 30°']] }],
+    ['Why sideways is uneven','Towards the thumb, the wrist bones soon bump into the end of the forearm bone, so it stops early. Towards the little finger there is a soft cushion of cartilage instead, so it goes further.'],
+    ['Fingers change wrist range','Making a fist stretches the muscles on the back of the forearm, so the wrist bends forward less. Bend it back with straight fingers and the palm-side muscles limit it.'],
+    ['Grip and the wrist','You grip strongest with the wrist bent back a little. That is why the muscles on the back of the forearm work every time you hold something firmly.'],
+  ],
+  learner: [
+    ['Articulations','Radiocarpal (distal radius and TFCC with scaphoid, lunate and triquetrum) and midcarpal joints; the distal radioulnar joint sits next to it but belongs to forearm rotation'],
+    ['Classification','Radiocarpal: synovial condyloid (ellipsoid), 2 degrees of freedom. Midcarpal: functionally a modified hinge'],
+    ['Normal ROM and end feel',{ head:['Movement','ROM','End feel'], rows:[['Flexion','0–80°','Firm'],['Extension','0–70°','Firm (can be hard)'],['Radial deviation','0–20°','Hard (scaphoid on radial styloid)'],['Ulnar deviation','0–30°','Firm']] }],
+    ['Contribution','Flexion more at the midcarpal joint, extension more at the radiocarpal joint (roughly, and it varies between people)'],
+    ['Capsular pattern','Flexion and extension equally limited'],
+    ['Resting position','Neutral with slight ulnar deviation'],
+    ['Close-packed position','Full extension with radial deviation'],
+    ['Functional range','About 40° flexion, 40° extension and 40° of radioulnar deviation in total cover most daily tasks'],
+    ['Ligaments','Palmar radiocarpal (strongest), dorsal radiocarpal, radial and ulnar collateral, scapholunate and lunotriquetral interosseous ligaments, TFCC on the ulnar side'],
+    ['Nerves nearby','Median n. in the carpal tunnel under the flexor retinaculum; ulnar n. in Guyon\'s canal; superficial radial n. over the 1st dorsal compartment'],
+    ['Tenodesis','Wrist extension passively flexes the fingers and wrist flexion opens them: used for grip in C6 tetraplegia'],
+  ],
+};
+
+// conditions: [title simple, title clinical], [text simple, text clinical], optional link
+const CONDITIONS = [
+  { title:['Carpal tunnel syndrome','Carpal tunnel syndrome'],
+    text:['The nerve to the thumb, index and middle fingers is squeezed in a tunnel at the front of the wrist. It often tingles at night. Holding the wrist straight, for example in a night splint, usually helps.',
+      'Median nerve compression under the flexor retinaculum, shared with the FDS, FDP and FPL tendons. Paraesthesia in the radial 3½ digits, worse at night; thenar weakness when advanced. Provocation: Phalen\'s, Tinel\'s, carpal compression. Pressure in the tunnel is lowest near neutral, hence neutral night splints.'] },
+  { title:['De Quervain\'s','De Quervain\'s tenosynovitis'],
+    text:['The two tendons that move the thumb out to the side (APL and EPB) get irritated where they pass the bony bump on the thumb side of the wrist. Lifting a baby or wringing a cloth hurts. Tap APL or EPB in the muscle list to see them.',
+      'Stenosing tenosynovitis of APL and EPB in the 1st dorsal compartment over the radial styloid. Pain with thumb use and ulnar deviation; Finkelstein / Eichhoff test positive. Common postpartum and with repetitive thumb–wrist loading. Thumb spica splint, load modification, then graded loading.'] },
+  { title:['Tennis elbow','Lateral epicondylalgia'],
+    text:['Pain on the outside of the elbow from the tendon of the muscles that lift the wrist back, mostly ECRB. Gripping hurts because those muscles work every time you grip. Reverse wrist curls, built up slowly, are often part of rehab.',
+      'Tendinopathy of the common extensor origin, mainly ECRB. Pain with gripping and resisted wrist or middle-finger extension (Cozen\'s, Maudsley\'s); Mill\'s stretch. Graded loading of the wrist extensors (isometric, then isotonic such as reverse wrist curls) is central to management.'],
+    link:['elbow.html','See the elbow page'] },
+  { title:['Golfer\'s elbow','Medial epicondylalgia'],
+    text:['The same problem on the inside of the elbow, from the tendon of the muscles that bend the wrist forward. Wrist curls, built up slowly, help here.',
+      'Tendinopathy of the common flexor–pronator origin (FCR, pronator teres). Pain with resisted wrist flexion and pronation. Rule out ulnar neuropathy and UCL injury. Graded loading of the wrist flexors and pronators, such as wrist curls.'],
+    link:['elbow.html','See the elbow page'] },
+];
+
+const WORDS = {
+  patient:{ prime:'Main mover', syn:'Helper', ant:'Opposite side', stab:'Gripping', con:'Shortening', ecc:'Lengthening to control', iso:'Holding', rel:'Resting',
+    coact:'Lightly on, steadying', flexor:'Palm side of forearm', extensor:'Back of forearm', thumb:'Thumb-side tendons',
+    hold:'Holding', rest:'Resting', lift:'Lifting', lower:'Lowering' },
+  learner:{ prime:'Prime mover', syn:'Synergist', ant:'Antagonist', stab:'Grip', con:'Concentric', ecc:'Eccentric', iso:'Isometric', rel:'Relaxed',
+    coact:'Low-level co-activation', flexor:'Wrist and finger flexors', extensor:'Wrist and finger extensors', thumb:'1st dorsal compartment',
+    hold:'Isometric hold', rest:'At rest', lift:'Lifting', lower:'Lowering' },
+};
+
+// each exercise: which way lifts the weight (+1 = flexion / radial, −1 = extension / ulnar), the group it trains, and its words
+const EX = {
+  curl:  { move:'fe',  phi:0,   stand:0, lift:1,  side:'flex', loop:[-50, 65], load:'dumbbell', title:['Wrist curl','Wrist curl (flexors)'],
+    names:{ lift:['Curling up','Flexion'], lower:['Lowering','Extension'] } },
+  rev:   { move:'fe',  phi:165, stand:0, lift:-1, side:'ext',  loop:[55, -45], load:'dumbbell', title:['Reverse wrist curl','Reverse wrist curl (extensors)'],
+    names:{ lift:['Lifting back','Extension'], lower:['Lowering','Flexion'] } },
+  radial:{ move:'dev', phi:85,  stand:0, lift:1,  side:'rad',  loop:[-25, 12], load:'hammerUp', title:['Thumb-side lift','Radial deviation (hammer)'],
+    names:{ lift:['Lifting the hammer','Radial deviation'], lower:['Lowering forward','Ulnar deviation'] } },
+  ulnar: { move:'dev', phi:85,  stand:1, lift:-1, side:'uln',  loop:[15, -25], load:'hammerBack', title:['Little-finger lift','Ulnar deviation (hammer)'],
+    names:{ lift:['Lifting the hammer','Ulnar deviation'], lower:['Lowering','Radial deviation'] } },
+};
+const SIDE_WORDS = {   // who works, for the headline: [simple, clinical]
+  flex:['palm-side muscles','wrist flexors'], ext:['back-of-forearm muscles','wrist extensors'],
+  rad:['thumb-side muscles','radial deviators'], uln:['little-finger-side muscles','ulnar deviators'],
+};
+const CAPTIONS = {
+  curl:{
+    rest:['Forearm resting on your thigh, palm up, the weight off.','At rest.'],
+    lift:['Curling the weight up: the muscles on the palm side of your forearm shorten. Your finger muscles help, and grip the weight.','Wrist flexion against gravity: FCR and FCU contract concentrically (their sideways pulls cancel), assisted by FDS, FDP and palmaris longus.'],
+    lower:['Lowering the weight: the same palm-side muscles lengthen slowly to control it.','Wrist extension with gravity: the flexors control the descent eccentrically.'],
+    hold:['Holding still: the palm-side muscles work without moving.','Isometric wrist flexor contraction.'],
+  },
+  rev:{
+    rest:['Forearm resting on your thigh, palm down.','At rest.'],
+    lift:['Lifting the back of your hand: the muscles on the back of your forearm shorten.','Wrist extension against gravity: ECRB, ECRL and ECU contract concentrically, assisted by extensor digitorum.'],
+    lower:['Lowering: the back-of-forearm muscles lengthen to control it.','Wrist flexion with gravity: the extensors work eccentrically.'],
+    hold:['Holding still: the back-of-forearm muscles work without moving.','Isometric wrist extensor contraction.'],
+  },
+  radial:{
+    rest:['Forearm on your thigh, thumb up, hammer held upright.','At rest.'],
+    lift:['Lifting the hammer head: the muscles on the thumb side shorten. A palm-side and a back-side muscle pull together, so the wrist tips sideways instead of forward or back.','Radial deviation against gravity: ECRL and FCR co-contract concentrically, so their flexion and extension moments cancel. ECRB, APL and EPB assist.'],
+    lower:['Lowering the hammer forward: the thumb-side muscles lengthen to control it.','Ulnar deviation with gravity: the radial deviators work eccentrically.'],
+    hold:['Holding still: the thumb-side muscles work without moving. It is hardest with the hammer tipped forward.','Isometric radial deviators. The moment arm is largest in ulnar deviation.'],
+  },
+  ulnar:{
+    rest:['Standing, arm hanging by your side, thumb forward, hammer head behind you.','At rest.'],
+    lift:['Lifting the hammer head behind you: the muscles on the little-finger side shorten, one on the palm side and one on the back.','Ulnar deviation against gravity: ECU and FCU co-contract concentrically; their flexion and extension moments cancel.'],
+    lower:['Lowering: the little-finger-side muscles lengthen to control it.','Radial deviation with gravity: the ulnar deviators work eccentrically.'],
+    hold:['Holding still: the little-finger-side muscles work without moving.','Isometric ulnar deviators.'],
+  },
+  takeover:['Past upright, the hammer head tips back over your wrist and pulls the other way, so the muscles on the other side take over.','Past the balance point the load\'s moment reverses, so the opposite group takes over.'],
+};
+const WHY = {
+  curl:['It is hardest with your wrist straight or bent back and easiest at the top, where the weight sits over your wrist. Keep your forearm on your thigh so only the wrist moves.',
+    'Torque peaks near neutral and in extension, and falls towards full flexion as the load passes over the joint. The extrinsic finger flexors assist and also maintain the grip.'],
+  rev:['This feels harder than the wrist curl: the back-of-forearm muscles are smaller. Your grip muscles also try to bend the wrist forward, so the back muscles hold against them too. That is why gripping can hurt with tennis elbow.',
+    'The extensors are weaker than the flexors. The grip adds a flexion moment from FDS and FDP that the extensors must balance, which loads the ECRB origin: relevant to lateral epicondylalgia.'],
+  radial:['It is hardest with the hammer tipped forward and gets easier as it comes upright. Hold the handle closer to the head to make it easier.',
+    'The moment arm is the horizontal distance from the wrist to the hammer head: largest in ulnar deviation, near zero as the head passes over the wrist. Grip position along the handle scales the load.'],
+  ulnar:['Keep your elbow straight and your arm still, so only the wrist moves. Hold the handle closer to the head to make it easier.',
+    'Standing with the arm by the side puts the load behind the wrist, so the ulnar deviators lift it. Elbow extension and a still shoulder isolate the wrist.'],
+};
+
+/* ------------------------------------------------------------------ state */
+const state = {
+  move:'fe', ex:'curl', mode:'patient',
+  ang:{ fe:0, dev:0 }, goal:{ fe:0, dev:0 }, vel:0,
+  phi:0, stand:0, anim:null, loop:false, hold:0, loopDir:1,
+  phase:'rest', demand:0, selected:null, hovered:null, workSide:'flex', workType:'con', tau:0,
+};
+
+/* ------------------------------------------------------------------ renderer */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+stage.appendChild(renderer.domElement);
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.domElement.className = 'labels';
+stage.appendChild(labelRenderer.domElement);
+document.getElementById('loading').remove();
+
+const scene = new THREE.Scene();
+const SIDE = new URLSearchParams(location.search).get('side') === 'left' ? 'left' : 'right';
+document.getElementById('sideTxt').textContent = `(${SIDE})`;
+const mirror = new THREE.Group(); mirror.scale.z = SIDE === 'left' ? -1 : 1; scene.add(mirror);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa8b2, 0.9));
+const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(5, 7, 9 * mirror.scale.z); scene.add(key);
+const rim = new THREE.DirectionalLight(0xdfefff, 0.9); rim.position.set(-6, 3, -6 * mirror.scale.z); scene.add(rim);
+
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .08;
+controls.minDistance = 2.5; controls.maxDistance = 24;
+let homeDist = 9;
+
+/* ------------------------------------------------------------------ colors from tokens */
+const C = {};
+function readTokens(){
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ['con','ecc','iso','rest','bone','skin','accent','fg-3']) C[k] = new THREE.Color(cs.getPropertyValue('--'+k).trim());
+  boneMat.color.copy(C.bone); ghostMat.color.copy(C.bone); for (const m of silMats) m.color.copy(C.skin); benchMat.color.copy(C['fg-3']);
+  arcMat.color.copy(C.accent); arcLineMat.color.copy(C['fg-3']);
+  loadArrow.setColor(C['fg-3']);
+}
+
+/* ------------------------------------------------------------------ materials */
+const boneMat = new THREE.MeshPhysicalMaterial({ roughness:.55, clearcoat:.15, clearcoatRoughness:.6, envMapIntensity:.6, side:THREE.DoubleSide });
+const ghostMat = new THREE.MeshPhysicalMaterial({ roughness:.6, transparent:true, opacity:.28, depthWrite:false, envMapIntensity:.5 });
+const metalMat = new THREE.MeshStandardMaterial({ color:0x3b434c, metalness:.6, roughness:.35 });
+const woodMat = new THREE.MeshStandardMaterial({ color:0x9a6b43, metalness:0, roughness:.7 });
+const arcMat = new THREE.MeshBasicMaterial({ transparent:true, opacity:.14, side:THREE.DoubleSide, depthWrite:false });
+const arcLineMat = new THREE.LineDashedMaterial({ dashSize:.06, gapSize:.045, transparent:true, opacity:.6 });
+
+function muscleMaterial(){
+  const m = new THREE.MeshPhysicalMaterial({ roughness:.42, clearcoat:.35, clearcoatRoughness:.35, sheen:.4, envMapIntensity:.55, transparent:true });
+  m.userData.u = { uTime:{value:0}, uFlow:{value:0}, uActive:{value:0}, uStripe:{value:new THREE.Color()} };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, m.userData.u);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', 'attribute float along;\nvarying float vAlong;\n#include <common>')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlong = along;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', 'uniform float uTime; uniform float uFlow; uniform float uActive; uniform vec3 uStripe;\nvarying float vAlong;\n#include <common>')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float dC = abs(vAlong - 0.5);
+        float stripe = smoothstep(0.35, 0.95, 0.5 + 0.5 * sin(dC * 46.0 + uTime * uFlow * 5.0));
+        float pulse = 0.5 + 0.5 * sin(uTime * 3.5);
+        float glow = (abs(uFlow) < 0.5) ? (0.18 + 0.22 * pulse) : (0.12 + 0.5 * stripe);
+        totalEmissiveRadiance += uStripe * uActive * glow;`);
+  };
+  return m;
+}
+
+/* ------------------------------------------------------------------ geometry helpers */
+function capsule(a, b, r, mat){
+  const A = new V3(...a), B = new V3(...b);
+  const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, A.distanceTo(B), 8, 18), mat);
+  m.position.copy(A).add(B).multiplyScalar(.5);
+  m.quaternion.setFromUnitVectors(new V3(0,1,0), B.clone().sub(A).normalize());
+  return m;
+}
+function ellip(c, s, mat, seg=28){ const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg, Math.round(seg*.75)), mat); m.position.set(...c); m.scale.set(...s); return m; }
+function lathe(profile, mat, pos=[0,0,0]){ const m = new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r,y]) => new THREE.Vector2(r,y)), 40), mat); m.position.set(...pos); return m; }
+function makeTubeGeometry(segs, radial){
+  const g = new THREE.BufferGeometry(), n = (segs+1)*(radial+1);
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n*3), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n*3), 3));
+  const along = new Float32Array(n), idx = [];
+  for (let i=0;i<=segs;i++) for (let j=0;j<=radial;j++) along[i*(radial+1)+j] = i/segs;
+  for (let i=0;i<segs;i++) for (let j=0;j<radial;j++){
+    const a = i*(radial+1)+j, b = a+radial+1, c = b+1, d = a+1;
+    idx.push(a,d,b, d,c,b);
+  }
+  g.setAttribute('along', new THREE.BufferAttribute(along, 1));
+  g.setIndex(idx);
+  return g;
+}
+const _T = new V3(), _N = new V3(), _B = new V3(), _ref2 = new V3(1,0,0);
+// sections stay flat across the forearm: the wide axis follows the tube's own "thumb side" (ref), so they turn with the radius
+function updateTube(g, curve, segs, radial, rFn, w = 1, ref){
+  const pos = g.attributes.position.array, nor = g.attributes.normal.array;
+  const pts = curve.getSpacedPoints(segs);
+  let k = 0;
+  for (let i=0;i<=segs;i++){
+    const u = i/segs; curve.getTangentAt(u, _T);
+    _N.crossVectors(ref(u), _T); if (_N.lengthSq() < 1e-6) _N.crossVectors(_ref2, _T); _N.normalize();
+    _B.crossVectors(_T, _N);
+    const r = rFn(u), P = pts[i];
+    for (let j=0;j<=radial;j++){
+      const a = j/radial*Math.PI*2, c = Math.cos(a), s = Math.sin(a);
+      const px = c*_N.x+s*w*_B.x, py = c*_N.y+s*w*_B.y, pz = c*_N.z+s*w*_B.z, mx = c*_N.x+s/w*_B.x, my = c*_N.y+s/w*_B.y, mz = c*_N.z+s/w*_B.z, ml = Math.hypot(mx, my, mz);
+      pos[k*3] = P.x+r*px; pos[k*3+1] = P.y+r*py; pos[k*3+2] = P.z+r*pz;
+      nor[k*3] = mx/ml; nor[k*3+1] = my/ml; nor[k*3+2] = mz/ml; k++;
+    }
+  }
+  g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true;
+  g.computeBoundingSphere();
+}
+// a smooth body along a path with oval sections [u, a, b] (a = across the path's bend, b = sideways)
+function loftGeometry(path, secs, cap = .12, radial = 22, segs = 36, refAxis = new V3(0,0,1)){
+  const curve = new THREE.CatmullRomCurve3(path.map(p => new V3(...p)), false, 'centripetal');
+  const rad = u => { let i = 0; while (i < secs.length - 2 && u > secs[i+1][0]) i++;
+    const [u0, a0, b0] = secs[i], [u1, a1, b1] = secs[i+1], t = clamp((u - u0) / ((u1 - u0) || 1), 0, 1), s = t*t*(3 - 2*t);
+    let f = 1; if (u < cap) f = Math.sqrt(1 - (1 - u/cap)**2); else if (u > 1 - cap) f = Math.sqrt(1 - (1 - (1-u)/cap)**2);
+    return [lerp(a0, a1, s) * f, lerp(b0, b1, s) * f]; };
+  const pos = [], idx = [], T = new V3(), N = new V3(), B = new V3();
+  for (let i = 0; i <= segs; i++){
+    const u = i / segs, P = curve.getPointAt(u); curve.getTangentAt(u, T);
+    N.crossVectors(Math.abs(T.dot(refAxis)) > .9 ? _ref2 : refAxis, T).normalize(); B.crossVectors(T, N);
+    const [a, b] = rad(u);
+    for (let j = 0; j < radial; j++){ const q = j / radial * Math.PI * 2, c = Math.cos(q), s = Math.sin(q);
+      pos.push(P.x + a*c*N.x + b*s*B.x, P.y + a*c*N.y + b*s*B.y, P.z + a*c*N.z + b*s*B.z); }
+  }
+  for (let i = 0; i < segs; i++) for (let j = 0; j < radial; j++){ const a = i*radial + j, b = i*radial + (j+1)%radial, c = a + radial, d = b + radial; idx.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+const loft = (path, secs, mat, cap, ref) => new THREE.Mesh(loftGeometry(path, secs, cap, 22, 36, ref), mat);
+function profile(u, t, belly){
+  if (u <= t.t0 || u >= t.t1) return t.rt;
+  let s = (u - t.t0) / (t.t1 - t.t0);
+  s = Math.pow(s, Math.log(.5) / Math.log(t.peak));
+  return t.rt + (belly - t.rt) * Math.pow(Math.sin(Math.PI * s), .5);
+}
+
+/* ------------------------------------------------------------------ skeleton
+   Units: 1 = 10 cm. Right forearm, wrist at the origin.
+   Forearm frame (limb): x toward the fingers, y palm side, z thumb side, drawn supinated.
+   The radius and hand turn about the axis from the ulnar head to the radial head (pronation);
+   the hand bends at the wrist; the upper arm hinges at the elbow. Seated, the limb frame is the world frame
+   (x forward, y up, z out to the side); standing, it turns 90° so the forearm hangs.                      */
+const ELBOW = new V3(-2.55, 0, 0), UH = new V3(-.03, -.02, -.2), RH = new V3(-2.5, 0, .2), WRIST = new V3(0, 0, .04);
+const PRON_AXIS = RH.clone().sub(UH).normalize();
+const limb = new THREE.Group(); mirror.add(limb);
+const humerus = new THREE.Group(); humerus.position.copy(ELBOW); limb.add(humerus);
+const radiusPivot = new THREE.Group(); radiusPivot.position.copy(UH); limb.add(radiusPivot);
+const radiusInner = new THREE.Group(); radiusInner.position.copy(UH).negate(); radiusPivot.add(radiusInner);
+const hand = new THREE.Group(); hand.position.copy(WRIST); radiusInner.add(hand);
+
+const boneParts = [], handParts = [];
+const addBone = (group, mesh, list) => { group.add(mesh); boneParts.push(mesh); if (list) list.push(mesh); return mesh; };
+
+// distal humerus (elbow frame: shaft runs along −x when the elbow is straight)
+addBone(humerus, loft([[-2.4,0,-.02],[-1.4,0,-.01],[-.5,0,0],[-.18,0,0]], [[0,.13,.13],[.5,.12,.12],[.85,.22,.12],[1,.34,.12]], boneMat, .06, new V3(0,1,0)));
+addBone(humerus, ellip([0,0,-.06],[.15,.15,.3], boneMat));                     // trochlea and capitulum
+addBone(humerus, ellip([-.06,0,-.44],[.09,.08,.11], boneMat));                  // medial epicondyle
+addBone(humerus, ellip([-.06,-.01,.33],[.07,.07,.07], boneMat));                // lateral epicondyle
+// ulna (fixed forearm frame)
+addBone(limb, loft([[-2.78,-.13,-.16],[-2.6,-.06,-.15],[-2.3,-.04,-.17],[-1.4,-.04,-.19],[-.15,-.03,-.2]], [[0,.11,.1],[.08,.12,.11],[.2,.09,.09],[.55,.065,.065],[1,.055,.055]], boneMat, .05));
+addBone(limb, ellip([-2.45,.07,-.14],[.09,.06,.08], boneMat));                  // coronoid
+addBone(limb, ellip([-.06,-.02,-.2],[.08,.085,.085], boneMat));                 // ulnar head
+addBone(limb, capsule([-.06,-.07,-.25],[.03,-.07,-.27], .026, boneMat));         // ulnar styloid
+// radius (turns with the forearm)
+{ const head = new THREE.Mesh(new THREE.CylinderGeometry(.11,.1,.1,30), boneMat); head.position.copy(RH); head.quaternion.setFromUnitVectors(new V3(0,1,0), PRON_AXIS); addBone(radiusInner, head); }
+addBone(radiusInner, loft([[-2.45,0,.2],[-2.1,.02,.2],[-1.2,.02,.27],[-.4,0,.24],[-.12,0,.16]], [[0,.06,.06],[.15,.065,.065],[.6,.07,.08],[.85,.1,.14],[1,.12,.22]], boneMat, .04));
+addBone(radiusInner, ellip([-.09,0,.13],[.08,.13,.22], boneMat));               // distal radius
+addBone(radiusInner, capsule([-.1,0,.3],[0,0,.36], .035, boneMat));             // radial styloid
+
+// hand (palm +y, thumb +z), wrapped round a handle that runs across the palm
+const GRIP = new V3(.88, .31, 0);
+const carpals = [[.1,.02,.24,.09,.07,.1],[.08,0,.07,.075,.075,.08],[.1,-.02,-.12,.07,.06,.07],[.13,.11,-.18,.05,.05,.05],
+  [.28,.05,.3,.07,.07,.075],[.29,0,.16,.06,.065,.06],[.27,0,.03,.1,.075,.075],[.27,-.01,-.13,.09,.07,.075],[.3,.1,-.17,.035,.05,.035]];
+carpals.forEach(([x,y,z,a,b,c]) => addBone(hand, ellip([x,y,z],[a*.8,b*.8,c*.8], boneMat, 18), handParts));
+[[.19,.25,1.02],[.05,.08,1.06],[-.08,-.08,.99],[-.18,-.22,.92]].forEach(([z0, z1, L], i) => {
+  addBone(hand, loft([[.36,0,z0],[.65,-.02,(z0+z1)/2],[L,0,z1]], [[0,.045,.045],[.5,.032,.034],[1,.05,.05]], boneMat, .12), handParts);   // metacarpal
+  const s = 1 - i*.06, R = .2*s, cx = GRIP.x + .04, cy = GRIP.y;
+  const pts = [[L+.03, .01, z1]]; for (let a = -45; a <= 160; a += 41) pts.push([cx + R*1.05*Math.cos(a*DEG), cy + R*Math.sin(a*DEG), z1*.92]);
+  addBone(hand, loft(pts, [[0,.04,.042],[.45,.034,.036],[1,.026,.028]], boneMat, .06), handParts);                                            // finger, curled
+});
+addBone(hand, loft([[.3,.06,.33],[.45,.13,.47],[.62,.22,.5],[.8,.37,.42],[.9,.47,.26],[.88,.5,.14]], [[0,.05,.05],[.35,.04,.04],[1,.028,.03]], boneMat, .06), handParts);   // thumb
+
+// loads, held at the grip
+const loads = {};
+const loadGroup = new THREE.Group(); loadGroup.position.copy(GRIP); hand.add(loadGroup);
+{ const g = new THREE.Group(); loads.dumbbell = g; loadGroup.add(g);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.25,20), metalMat); bar.rotation.x = Math.PI/2; g.add(bar);
+  for (const z of [-.55,.55]){ const p = new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.12,32), metalMat); p.rotation.x = Math.PI/2; p.position.z = z; g.add(p); }
+  g.userData.c = new V3(0,0,0); }
+for (const [k, s] of [['hammerUp', 1], ['hammerBack', -1]]){
+  const g = new THREE.Group(); loads[k] = g; loadGroup.add(g);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(.055,.06,2.75,20), woodMat); handle.rotation.x = Math.PI/2; handle.position.z = s*1.05; g.add(handle);
+  const head = new THREE.Mesh(new RoundedBoxGeometry(.95,.26,.26,3,.05), metalMat); head.position.set(.08, 0, s*2.45); g.add(head);
+  const claw = new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.2,24), metalMat); claw.rotation.z = Math.PI/2; claw.position.set(.6, 0, s*2.45); g.add(claw);
+  g.userData.c = new V3(.1, 0, s*2.45);       // centre of mass, near the head
+}
+Object.values(loads).forEach(g => g.traverse(o => { if (o.isMesh) handParts.push(o); }));
+
+const loadArrow = new THREE.ArrowHelper(new V3(0,-1,0), new V3(), 1, 0x888888, .16, .1);
+scene.add(loadArrow);
+
+/* ------------------------------------------------------------------ body outlines, seated and standing (context only) */
+const silMats = [], benchMat = new THREE.MeshStandardMaterial({ roughness:.8, transparent:true, opacity:0, depthWrite:false });
+function silMaterial(){ const m = new THREE.MeshPhysicalMaterial({ roughness:.6, transparent:true, opacity:0, depthWrite:false, envMapIntensity:.4 }); silMats.push(m); return m; }
+const SIL = { seat:new THREE.Group(), stand:new THREE.Group() };
+mirror.add(SIL.seat, SIL.stand);
+const TZ = -1.9;       // the trunk's midline, behind the right arm
+{ // seated: forearm on the right thigh, wrist just past the knee, trunk leaning forward
+  const m = silMaterial(), g = SIL.seat;
+  for (const [z0, z1] of [[-.6, -.15], [2*TZ + .6, 2*TZ + .15]]){
+    g.add(capsule([-4.6,-.75,z0],[-.15,-.7,z1], .5, m));                                           // thigh
+    g.add(capsule([-.1,-.75,z1],[-.35,-4.9,z1], .36, m));                                          // shank
+  }
+  const torso = lathe([[.001,-2.4],[.9,-2.35],[1.0,-2.0],[.86,-.9],[.95,.4],[1.06,1.5],[1.08,2.3],[.9,2.85],[.42,3.1],[.001,3.12]], m, [0,0,0]);
+  torso.scale.set(.7, 1, 1.32); const tg = new THREE.Group(); tg.add(torso); tg.position.set(-4.1, .85, TZ); tg.rotation.z = -.42; g.add(tg);
+  g.add(capsule([-2.8,3.65,TZ],[-2.5,4.25,TZ], .36, m)); g.add(ellip([-2.25,5.0,TZ],[.82,.98,.7], m));   // neck and head
+  g.add(capsule([-3.0,3.1,-.25],[-2.6,.1,-.05], .38, m));                                           // right upper arm
+  g.add(capsule([-3.0,3.1,2*TZ+.25],[-2.6,.1,2*TZ+.05], .38, m)); g.add(capsule([-2.55,0,2*TZ+.05],[0,0,2*TZ+.1], .3, m));   // left arm on the left thigh
+  const seat = new THREE.Mesh(new RoundedBoxGeometry(3.4, .35, 4.6, 3, .08), benchMat); seat.position.set(-4.7, -1.45, TZ); g.add(seat);
+}
+{ // standing: arm hanging by the side, thumb forward
+  const m = silMaterial(), g = SIL.stand;
+  const torso = lathe([[.001,-2.55],[.95,-2.5],[1.05,-2.1],[.9,-.9],[1.0,.4],[1.12,1.6],[1.15,2.5],[.95,3.05],[.45,3.3],[.001,3.32]], m, [0,0,0]);
+  torso.scale.set(.72, 1, 1.38); torso.position.set(0, 2.75, TZ); g.add(torso);
+  g.add(capsule([0,5.72,TZ],[.08,6.37,TZ], .4, m)); g.add(ellip([.12,7.27,TZ],[.88,1.05,.74], m));
+  g.add(capsule([0,5.6,-.15],[0,2.7,-.02], .38, m));                                                                // right upper arm
+  g.add(capsule([0,5.6,2*TZ+.15],[0,2.7,2*TZ+.02], .38, m)); g.add(capsule([0,2.55,2*TZ],[.05,.15,2*TZ], .3, m)); // left arm
+  for (const z of [TZ+.75, TZ-.75]) g.add(capsule([0,-.1,z],[.1,-4.4,z*.98], .52, m));                              // thighs
+}
+
+/* ------------------------------------------------------------------ angle arc, drawn in the plane of the current movement */
+const ARC_R = 1.25;
+const arcGroup = new THREE.Group(); hand.parent.add(arcGroup); arcGroup.position.copy(WRIST);
+let arcKey = '';
+const sector = new THREE.Mesh(new THREE.BufferGeometry(), arcMat);
+const degEl = document.createElement('div'); degEl.className = 'deglabel';
+const degLabel = new CSS2DObject(degEl);
+// unit direction for a wrist angle, in the arc's own plane (x along the forearm, y toward + angle)
+const arcDir = a => new V3(Math.cos(a*DEG), Math.sin(a*DEG), 0);
+function buildArc(){
+  const k = state.move + SIDE; if (k === arcKey) return; arcKey = k;
+  for (const o of [...arcGroup.children]){ arcGroup.remove(o); o.geometry?.dispose(); }
+  // flexion turns x toward +y (palm); radial deviation turns x toward +z (thumb): lay the arc in that plane
+  arcGroup.rotation.set(state.move === 'dev' ? Math.PI/2 : 0, 0, 0);
+  const [lo, hi] = RANGE[state.move], pts = [];
+  for (let a = lo; a <= hi; a += 2.5) pts.push(arcDir(a).multiplyScalar(ARC_R));
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), arcLineMat); l.computeLineDistances(); arcGroup.add(l);
+  for (const a of [lo, 0, hi]){
+    const d = arcDir(a);
+    arcGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([d.clone().multiplyScalar(ARC_R-.06), d.clone().multiplyScalar(ARC_R+.06)]), arcLineMat));
+    const el = document.createElement('div'); el.className = 'ticklabel'; el.textContent = Math.abs(a) + '°';
+    const o = new CSS2DObject(el); o.position.copy(d.multiplyScalar(ARC_R + .22)); arcGroup.add(o);
+  }
+  arcGroup.add(sector, degLabel); sectorTheta = NaN;
+}
+let sectorTheta = NaN;
+function updateArc(){
+  buildArc();
+  const th = state.ang[state.move];
+  if (Math.abs(sectorTheta - th) < .2) return;
+  sectorTheta = th;
+  sector.geometry.dispose();
+  const a0 = Math.min(0, th), a1 = Math.max(0, th);
+  sector.geometry = new THREE.CircleGeometry(ARC_R, 40, a0*DEG, Math.max(.001, (a1 - a0)*DEG));
+  degLabel.position.copy(arcDir(th/2 || .001).multiplyScalar(ARC_R*.62));
+  degEl.textContent = Math.round(Math.abs(th)) + '°';
+}
+
+/* ------------------------------------------------------------------ transforms */
+const Z_AXIS = new V3(0,0,1), NEG_Y = new V3(0,-1,0);
+const _qF = new THREE.Quaternion(), _qD = new THREE.Quaternion();
+// flexion turns the hand toward the palm (about z); radial deviation toward the thumb (about −y)
+function handQuat(fe, dev, out){ _qF.setFromAxisAngle(Z_AXIS, fe*DEG); _qD.setFromAxisAngle(NEG_Y, dev*DEG); return out.copy(_qF).multiply(_qD); }
+const mE = new THREE.Matrix4(), mR = new THREE.Matrix4(), mH = new THREE.Matrix4(), _tmp = new V3();
+function updateTransforms(){
+  limb.rotation.z = -state.stand * Math.PI/2;
+  humerus.rotation.z = -(1 - state.stand) * Math.PI/2;          // elbow bent 90° when seated, straight when standing
+  radiusPivot.quaternion.setFromAxisAngle(PRON_AXIS, state.phi*DEG);
+  handQuat(state.ang.fe, state.ang.dev, hand.quaternion);
+  humerus.updateMatrix(); radiusPivot.updateMatrix(); radiusInner.updateMatrix(); hand.updateMatrix();
+  mE.copy(humerus.matrix); mR.copy(radiusPivot.matrix).multiply(radiusInner.matrix); mH.copy(mR).multiply(hand.matrix);
+}
+
+/* ------------------------------------------------------------------ muscles */
+const SEGS = 64, RAD = 18;
+const muscleMeshes = [];
+function resolve(p, out){
+  switch (p[0]){
+    case 'U': return out.set(p[1],p[2],p[3]);
+    case 'E': return out.set(p[1],p[2],p[3]).applyMatrix4(mE);
+    case 'H': return out.set(p[1],p[2],p[3]).applyMatrix4(mH);
+    case 'R': { out.set(p[1],p[2],p[3]).applyMatrix4(mR); if (p[4] < 1){ _tmp.set(p[1],p[2],p[3]); out.lerp(_tmp, 1-p[4]); } return out; }
+    case 'X': { out.set(p[1],p[2],p[3]).applyMatrix4(mR); _tmp.set(p[1],p[2],p[3]).applyMatrix4(mH); return out.lerp(_tmp, p[4]); }
+  }
+}
+for (const m of MUSCLES){
+  m.act = 0; m.contraction = 'rel'; m.role = null;
+  m.tubeObjs = m.tubes.map(t => {
+    const mat = muscleMaterial(), geo = makeTubeGeometry(SEGS, RAD), mesh = new THREE.Mesh(geo, mat);
+    mesh.userData.muscle = m; limb.add(mesh); muscleMeshes.push(mesh);
+    return { t, mat, geo, mesh, pts: t.pts.map(() => new V3()), curve:null, L0:1, len:1, act:0 };
+  });
+  const el = document.createElement('button'); el.className = 'tag'; el.textContent = m.short;
+  el.addEventListener('click', e => { e.stopPropagation(); select(m); });
+  m.labelEl = el; m.label3d = new CSS2DObject(el); limb.add(m.label3d);
+}
+// the flat side of each muscle turns with the radius toward the wrist
+const _r0 = new V3(), _r1 = new V3(), _rr = new V3();
+const refAt = u => _rr.copy(_r0).lerp(_r1, clamp(u*1.3 - .15, 0, 1)).normalize();
+function updateMuscleGeometry(){
+  _r0.set(0,0,1); _r1.set(0,0,1).transformDirection(mR);
+  for (const m of MUSCLES){
+    for (const o of m.tubeObjs){
+      o.t.pts.forEach((p,i) => resolve(p, o.pts[i]));
+      o.curve = new THREE.CatmullRomCurve3(o.pts, false, 'centripetal');
+      const L = o.curve.getLength();
+      o.len = L / o.L0;
+      const passive = Math.pow(o.L0 / L, .8);
+      const active = 1 + .16 * o.act * (m.contraction === 'rel' ? 0 : 1);
+      const belly = o.t.r * clamp(passive, .8, 1.4) * active;
+      updateTube(o.geo, o.curve, SEGS, RAD, u => profile(u, o.t, belly), o.t.w || 1, refAt);
+    }
+    m.label3d.position.copy(m.tubeObjs[0].curve.getPointAt(m.label));
+  }
+}
+// rest lengths: wrist straight, palm up, seated
+updateTransforms();
+for (const m of MUSCLES) for (const o of m.tubeObjs){ o.t.pts.forEach((p,i) => resolve(p, o.pts[i])); o.L0 = new THREE.CatmullRomCurve3(o.pts,false,'centripetal').getLength(); }
+
+/* ------------------------------------------------------------------ physiology model (simplified, for teaching) */
+const OPPOSITE = { con:'ecc', ecc:'con', iso:'iso' };
+const _mA = new THREE.Matrix4(), _mB = new THREE.Matrix4(), _mC = new THREE.Matrix4(), _q = new THREE.Quaternion(), _one = new V3(1,1,1);
+const _p = new V3(), _w = new V3(), _ax = new V3(), _g = new V3(), _lc = new V3();
+// gravity's torque about the wrist for the load in the hand, as a share of its largest possible value.
+// > 0 pushes the wrist toward + (flexion / radial deviation), < 0 toward − (extension / ulnar deviation).
+function gravityTorque(move, fe, dev, phi, stand, load){
+  _mA.makeTranslation(UH.x, UH.y, UH.z).multiply(_mB.makeRotationAxis(PRON_AXIS, phi*DEG)).multiply(_mC.makeTranslation(-UH.x, -UH.y, -UH.z));
+  _mB.compose(WRIST, handQuat(fe, dev, _q), _one).premultiply(_mA);
+  _lc.copy(GRIP).add(loads[load].userData.c);
+  _p.copy(_lc).applyMatrix4(_mB); _w.copy(WRIST).applyMatrix4(_mA);
+  _ax.copy(move === 'fe' ? Z_AXIS : NEG_Y).transformDirection(_mA);
+  const a = stand * Math.PI/2; _g.set(Math.sin(a), -Math.cos(a), 0);
+  return _p.sub(_w).cross(_g).dot(_ax) / _lc.length();
+}
+const exTorque = (ex, ang) => { const E = EX[ex]; return gravityTorque(E.move, E.move === 'fe' ? ang : 0, E.move === 'dev' ? ang : 0, E.phi, E.stand, E.load); };
+const posSide = () => state.move === 'fe' ? 'flex' : 'rad';
+const negSide = () => state.move === 'fe' ? 'ext' : 'uln';
+function plan(){
+  const k = state.move, v = state.vel, moving = Math.abs(v) > 4, E = EX[state.ex];
+  const tau = gravityTorque(k, state.ang.fe, state.ang.dev, state.phi, state.stand, E.load); state.tau = tau;
+  const s = tau > 0 ? -1 : 1;                 // the side that works pulls against gravity
+  state.workSide = s > 0 ? posSide() : negSide();
+  let phase = moving ? (Math.sign(v) === E.lift ? 'lift' : 'lower') : 'hold';
+  let demand = .15 + .85*Math.min(1, Math.abs(tau)*1.1);
+  if (phase === 'hold' && Math.abs(tau) < .03) phase = 'rest';
+  const type = phase === 'hold' || phase === 'rest' ? 'iso' : Math.sign(v) === s ? 'con' : 'ecc';
+  state.phase = phase; state.workType = type;
+  const out = new Map();
+  if (phase !== 'rest'){
+    if (type === 'ecc') demand *= .72;          // eccentric work needs fewer motor units for the same load
+    const coact = .06 + .05*Math.min(1, Math.abs(v)/120) + .04*demand;
+    for (const m of MUSCLES){
+      const share = (k === 'fe' ? m.fx : m.dv) * s;
+      if (share > .15) out.set(m, [demand*share, type, share >= .7 ? 'prime' : 'syn']);
+      else if (share < -.15) out.set(m, [coact, OPPOSITE[type], 'ant']);
+    }
+  } else demand = 0;
+  // the finger flexors keep hold of the weight whenever they are not already doing the lifting
+  for (const m of MUSCLES) if (m.grip && !(out.get(m)?.[2] === 'prime' || out.get(m)?.[2] === 'syn')) out.set(m, [.32, 'iso', 'stab']);
+  return [out, demand];
+}
+function updatePhysiology(dt){
+  const [p, demand] = plan();
+  state.demand += (demand - state.demand) * (1 - Math.exp(-dt*8));
+  for (const m of MUSCLES){
+    const [target, type, role] = p.get(m) || [.02, 'rel', null];
+    m.act += (target - m.act) * (1 - Math.exp(-dt*8));
+    m.contraction = type; m.role = role;
+    for (const o of m.tubeObjs) o.act = m.act;
+  }
+}
+
+/* ------------------------------------------------------------------ appearance */
+const _col = new THREE.Color();
+function updateAppearance(time){
+  const sel = state.selected;
+  for (const m of MUSCLES){
+    const sc = m.contraction === 'rel' ? C.rest : C[m.contraction];
+    const faded = sel && sel !== m;
+    for (const o of m.tubeObjs){
+      const mat = o.mat, u = mat.userData.u;
+      mat.color.copy(_col.copy(C.rest).lerp(sc, Math.min(1, o.act*1.25) * .9));
+      u.uTime.value = reduceMotion ? 0 : time;
+      u.uFlow.value = m.contraction === 'con' ? 1 : m.contraction === 'ecc' ? -1 : 0;
+      u.uActive.value = m.contraction === 'rel' ? 0 : Math.min(1, o.act*1.2);
+      u.uStripe.value.copy(sc);
+      mat.opacity = faded ? .16 : 1; mat.depthWrite = !faded;
+      mat.emissive.setScalar(state.hovered === m && !faded ? .07 : 0);
+    }
+    m.labelEl.classList.toggle('dim', !!faded);
+    m.labelEl.classList.toggle('on', sel === m);
+    m.label3d.visible = showLabels || sel === m;
+  }
+  const cur = EX[state.ex].load;
+  for (const [k, g] of Object.entries(loads)) g.visible = showLoad && k === cur;
+  // outlines fade between sitting and standing
+  silMats[0].opacity = showBody ? .13*(1 - state.stand) : 0; silMats[1].opacity = showBody ? .13*state.stand : 0;
+  benchMat.opacity = silMats[0].opacity * 1.1;
+  SIL.seat.visible = silMats[0].opacity > .01; SIL.stand.visible = silMats[1].opacity > .01;
+  scene.updateMatrixWorld(true);
+  loadArrow.visible = showLoad;
+  if (showLoad){
+    loads[cur].localToWorld(_tmp.copy(loads[cur].userData.c));
+    loadArrow.position.copy(_tmp).add(new V3(0,-.3,0)); loadArrow.setLength(.55 + .45*state.demand, .16, .1);
+  }
+}
+
+/* ------------------------------------------------------------------ motion: playback + smoothing */
+function stopAnim(){ state.anim = null; state.loop = false; syncButtons(); }
+function playTo(to){ state.anim = { to }; state.hold = 0; }
+function stepMotion(dt){
+  const k = state.move, other = k === 'fe' ? 'dev' : 'fe';
+  if (state.hold > 0){ state.hold -= dt; }
+  else if (state.anim){
+    const d = state.anim.to - state.goal[k];
+    const s = 46 * clamp(.3 + Math.abs(d)/30, .3, 1) * dt;
+    if (Math.abs(d) <= s){
+      state.goal[k] = state.anim.to;
+      if (state.loop){ const [a, b] = EX[state.ex].loop; state.loopDir *= -1; state.anim = { to: state.loopDir > 0 ? b : a }; state.hold = .8; }
+      else { state.anim = null; syncButtons(); }
+    } else state.goal[k] += Math.sign(d) * s;
+  }
+  state.goal[other] = 0;
+  const prev = state.ang[k];
+  for (const a of ['fe','dev']) state.ang[a] += (state.goal[a] - state.ang[a]) * (1 - Math.exp(-dt*12));
+  const raw = (state.ang[k] - prev) / Math.max(dt, 1e-3);
+  state.vel += (raw - state.vel) * (1 - Math.exp(-dt*12));
+  const E = EX[state.ex], kp = 1 - Math.exp(-dt*3.4);
+  state.phi += (E.phi - state.phi) * kp; state.stand += (E.stand - state.stand) * kp;
+}
+
+/* ------------------------------------------------------------------ picking + dragging the hand */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), dragPlane = new THREE.Plane();
+let dragging = false, down = null;
+function setRay(e){
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left)/r.width)*2 - 1, -((e.clientY - r.top)/r.height)*2 + 1);
+  ray.setFromCamera(ndc, camera);
+}
+function pick(){
+  const objs = [...muscleMeshes.filter(m => !state.selected || m.userData.muscle === state.selected), ...(showBones ? boneParts : []), ...handParts.filter(m => m.visible && (!m.parent || m.parent.visible))];
+  return ray.intersectObjects(objs, false)[0] || null;
+}
+const onHand = hit => !!hit && handParts.includes(hit.object);
+const _inv = new THREE.Matrix4();
+function angleFromRay(){
+  radiusInner.updateWorldMatrix(true, false);
+  const w = radiusInner.localToWorld(WRIST.clone());
+  const n = (state.move === 'fe' ? Z_AXIS : NEG_Y).clone().transformDirection(radiusInner.matrixWorld);
+  dragPlane.setFromNormalAndCoplanarPoint(n, w);
+  const p = new V3(); if (!ray.ray.intersectPlane(dragPlane, p)) return null;
+  p.applyMatrix4(_inv.copy(radiusInner.matrixWorld).invert()).sub(WRIST);
+  const a = Math.atan2(state.move === 'fe' ? p.y : p.z, p.x) / DEG;
+  const [lo, hi] = RANGE[state.move]; return clamp(a, lo, hi);
+}
+stage.addEventListener('pointerdown', e => {
+  if (e.target !== renderer.domElement) return;
+  setRay(e); const hit = pick();
+  down = { x:e.clientX, y:e.clientY, hit };
+  if (onHand(hit)){ dragging = true; controls.enabled = false; stopAnim(); renderer.domElement.setPointerCapture(e.pointerId); renderer.domElement.style.cursor = 'grabbing'; }
+}, true);
+renderer.domElement.addEventListener('pointermove', e => {
+  setRay(e);
+  if (dragging){ const a = angleFromRay(); if (a !== null) state.goal[state.move] = a; return; }
+  if (e.buttons) return;
+  const hit = pick(), m = hit?.object.userData.muscle || null;
+  state.hovered = m;
+  renderer.domElement.style.cursor = onHand(hit) ? 'grab' : m ? 'pointer' : '';
+});
+renderer.domElement.addEventListener('pointerup', e => {
+  const moved = down ? Math.hypot(e.clientX - down.x, e.clientY - down.y) : 99;
+  if (moved < 5 && down){ const m = down.hit?.object.userData.muscle; if (m) select(m); else if (!down.hit) select(null); }
+  if (dragging){ dragging = false; controls.enabled = true; renderer.domElement.style.cursor = ''; }
+  down = null;
+});
+
+/* ------------------------------------------------------------------ camera */
+// side-on to the movement: seated exercises from the outer side, standing from the outer side too
+const VIEWS = {
+  curl:  { target:new V3(-.7, .15, 0), dir:new V3(.1, .42, 1), zoom:1 },
+  rev:   { target:new V3(-.7, .05, 0), dir:new V3(.1, .42, 1), zoom:1 },
+  radial:{ target:new V3(-.3, 1.0, 0), dir:new V3(.05, .25, 1), zoom:1.4 },
+  ulnar: { target:new V3(-1.05, .55, 0), dir:new V3(.12, .15, 1), zoom:1.45 },
+};
+if (SIDE === 'left') for (const v of Object.values(VIEWS)){ v.target.z *= -1; v.dir.z *= -1; }
+let tween = null;
+function flyTo(target, dist, dur=.9){
+  tween = { t:0, dur, t0:controls.target.clone(), t1:target.clone(), dir:camera.position.clone().sub(controls.target).normalize(), d0:camera.position.distanceTo(controls.target), d1:dist };
+}
+function zoom(f){
+  const d = clamp((tween ? tween.d1 : camera.position.distanceTo(controls.target)) * f, controls.minDistance, controls.maxDistance);
+  flyTo(tween ? tween.t1 : controls.target, d, .35);
+}
+const homeTarget = () => VIEWS[state.ex].target;
+const homeDistance = () => homeDist * VIEWS[state.ex].zoom;
+const homeDir = () => VIEWS[state.ex].dir.clone().normalize();
+function flyHome(){ tween = { t:0, dur:1.1, t0:controls.target.clone(), t1:homeTarget().clone(), dir:camera.position.clone().sub(controls.target).normalize(), dir1:homeDir(), d0:camera.position.distanceTo(controls.target), d1:homeDistance() }; }
+function stepTween(dt){
+  if (!tween) return;
+  tween.t = Math.min(1, tween.t + dt/(tween.dur || .9));
+  const e = tween.t < .5 ? 4*tween.t**3 : 1 - Math.pow(-2*tween.t + 2, 3)/2;
+  controls.target.lerpVectors(tween.t0, tween.t1, e);
+  const dir = tween.dir1 ? tween.dir.clone().lerp(tween.dir1, e).normalize() : tween.dir;
+  camera.position.copy(controls.target).addScaledVector(dir, lerp(tween.d0, tween.d1, e));
+  if (tween.t >= 1) tween = null;
+}
+
+/* ------------------------------------------------------------------ UI */
+const $ = id => document.getElementById(id);
+const words = () => WORDS[state.mode];
+const Li = () => state.mode === 'learner' ? 1 : 0;
+let showBones = true, showLoad = true, showBody = true, showLabels = true;
+
+function select(m){
+  state.selected = m;
+  if (m){
+    const p = limb.localToWorld(m.tubeObjs[0].curve.getPointAt(m.label));
+    flyTo(p.lerp(homeTarget(), .45), Math.min(camera.position.distanceTo(controls.target), 7));
+    showTab('detail');
+  } else if (activeTab === 'detail') showTab('muscles');
+  renderDetail();
+}
+
+let activeTab = 'muscles';
+function showTab(t){
+  activeTab = t;
+  $('paneMuscles').hidden = t !== 'muscles'; $('paneDetail').hidden = t !== 'detail'; $('paneJoint').hidden = t !== 'joint';
+  $('tabMuscles').setAttribute('aria-selected', t !== 'joint'); $('tabJoint').setAttribute('aria-selected', t === 'joint');
+}
+$('tabMuscles').onclick = () => { showTab(state.selected ? 'detail' : 'muscles'); };
+$('tabJoint').onclick = () => showTab('joint');
+
+function stateColorVar(m){ return m.contraction === 'rel' || (m.role === 'ant' && m.act <= .04) ? 'var(--rest)' : `var(--${m.contraction})`; }
+function statusText(m){
+  const w = words();
+  if (!m.role) return w.rel;
+  if (m.role === 'ant') return m.act > .04 ? w.coact : w.rel;
+  return w[m.contraction];
+}
+
+function renderMuscleList(){
+  const w = words(), pane = $('paneMuscles');
+  const grp = g => `
+    <div class="group-h"><h3>${w[g]}</h3></div>
+    <div class="mlist">${MUSCLES.filter(m => m.group === g).map(m => `
+      <button class="mrow" data-id="${m.id}">
+        <i class="dot"></i><span class="nm">${m.name}</span><span class="role"></span>
+        <span class="st"></span><span class="bar"><span></span></span>
+      </button>`).join('')}</div>`;
+  pane.innerHTML = `
+    <div>
+      <h3 style="margin-bottom:4px">Working right now</h3>
+      <p class="note">${state.mode === 'patient' ? 'Tap a muscle to learn about it.' : 'Select a muscle for attachments, innervation and clinical notes.'}</p>
+    </div>
+    ${grp('flexor')}${grp('extensor')}${grp('thumb')}
+    <div class="legend" aria-label="Colour key">
+      <span><i style="background:var(--con)"></i>${w.con}</span>
+      <span><i style="background:var(--ecc)"></i>${w.ecc}</span>
+      <span><i style="background:var(--iso)"></i>${w.iso}</span>
+      <span><i style="background:var(--rest)"></i>${w.rel}</span>
+    </div>
+    <p class="note">${state.mode === 'patient' ? 'Moving stripes show the direction: inward when a muscle shortens, outward when it lengthens.' : 'Stripe flow: inward for concentric, outward for eccentric, pulsing for isometric. Activation levels are illustrative, not EMG data.'}</p>`;
+  pane.querySelectorAll('.mrow').forEach(b => b.onclick = () => select(MUSCLES.find(m => m.id === b.dataset.id)));
+}
+function updateMuscleList(){
+  const w = words();
+  for (const m of MUSCLES){
+    const row = document.querySelector(`.mrow[data-id="${m.id}"]`); if (!row) continue;
+    row.querySelector('.dot').style.background = stateColorVar(m);
+    row.querySelector('.role').textContent = m.role ? w[m.role] : '';
+    row.querySelector('.st').textContent = statusText(m);
+    const bar = row.querySelector('.bar span');
+    bar.style.width = Math.round(Math.min(1, m.act) * 100) + '%';
+    bar.style.background = stateColorVar(m);
+  }
+}
+
+// what a muscle does to the wrist, in words, from its fx / dv shares
+function wristNote(m){
+  const L = Li(), parts = [];
+  if (Math.abs(m.fx) >= .3) parts.push(m.fx > 0 ? ['bends it forward','flexion'][L] : ['bends it back','extension'][L]);
+  if (Math.abs(m.dv) >= .3) parts.push(m.dv > 0 ? ['tips it to the thumb side','radial deviation'][L] : ['tips it to the little-finger side','ulnar deviation'][L]);
+  if (!parts.length) return L ? 'Little direct effect on the wrist.' : 'It does little to the wrist itself.';
+  return L ? 'At the wrist: ' + parts.join(' and ') + (m.grip ? '; also maintains grip.' : '.') : 'At the wrist it ' + parts.join(' and ') + (m.grip ? ', and it grips.' : '.');
+}
+function renderDetail(){
+  const m = state.selected, pane = $('paneDetail');
+  if (!m){ pane.innerHTML = ''; return; }
+  const L = state.mode === 'learner';
+  const list = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  pane.innerHTML = `
+    <button class="linkbtn back" id="backBtn">← All muscles</button>
+    <div class="detail" style="display:grid;gap:8px">
+      <h2>${m.name}</h2>
+      <p class="lede">${m.plain}</p>
+    </div>
+    <div class="statusbox" id="detailStatus"><i></i><span></span></div>
+    <dl class="kv">
+      ${L ? `
+      <div><dt>Origin</dt><dd>${list(m.origin)}</dd></div>
+      <div><dt>Insertion</dt><dd>${list(m.insertion)}</dd></div>
+      <div><dt>Innervation</dt><dd>${m.nerve} <span class="roots">${m.roots}</span></dd></div>
+      <div><dt>Blood supply</dt><dd>${m.blood}</dd></div>
+      <div><dt>Actions</dt><dd>${list(m.actions)}</dd></div>
+      <div><dt>Palpation</dt><dd>${m.palpation}</dd></div>
+      <div><dt>Clinical notes</dt><dd>${list(m.clinical)}</dd></div>` : `
+      <div><dt>Where it is</dt><dd>${m.where}</dd></div>
+      <div><dt>You use it for</dt><dd>${m.everyday}</dd></div>
+      <div><dt>Feel it yourself</dt><dd>${m.feel}</dd></div>
+      <div><dt>At the wrist</dt><dd>${wristNote(m).replace(/^At the wrist it /, 'It ')}</dd></div>`}
+    </dl>
+    <p class="note">Draft content for physiotherapist review.</p>`;
+  $('backBtn').onclick = () => select(null);
+  updateDetailStatus();
+}
+function updateDetailStatus(){
+  const m = state.selected, box = $('detailStatus'); if (!m || !box) return;
+  const w = words();
+  box.querySelector('i').style.background = stateColorVar(m);
+  box.querySelector('span').textContent = `Right now: ${m.role ? w[m.role].toLowerCase() + ', ' : ''}${statusText(m).toLowerCase()}`;
+}
+
+// a value is either text or a small table: { head:[...], rows:[[...]] }
+function kvValue(v){
+  if (typeof v === 'string') return v;
+  return `<table class="kvt"><thead><tr>${v.head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+    <tbody>${v.rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function renderJoint(){
+  const L = state.mode === 'learner', i = L ? 1 : 0;
+  $('paneJoint').innerHTML = `
+    <div class="detail" style="display:grid;gap:6px"><h2>The wrist</h2>
+      <p class="lede">${L ? 'The radiocarpal and midcarpal joints between the distal radius, the TFCC and the two rows of carpal bones.' : 'Where your forearm meets the small bones at the base of your hand.'}</p></div>
+    <dl class="kv">${JOINT[L ? 'learner' : 'patient'].map(([k,v]) => `<div><dt>${k}</dt><dd>${kvValue(v)}</dd></div>`).join('')}</dl>
+    <div style="border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px">
+      <h3 style="margin:0">${L ? 'Common conditions' : 'Common problems'}</h3>
+      <div class="conds">${CONDITIONS.map(c => `<div class="special"><b>${c.title[i]}</b><p>${c.text[i]}</p>${c.link ? `<p><a href="${c.link[0]}">${c.link[1]} →</a></p>` : ''}</div>`).join('')}</div>
+    </div>
+    <p class="note">Draft content for physiotherapist review.</p>`;
+}
+
+/* ------------------------------------------------------------------ effort chart (learner): gravity torque vs wrist angle */
+const CH = { w:258, h:132, l:8, r:8, t:16, b:22 };
+const rangeOf = () => RANGE[state.move];
+const cx = th => { const [lo, hi] = rangeOf(); return CH.l + (th - lo) / (hi - lo) * (CH.w - CH.l - CH.r); };
+const cy = v => CH.t + (1 - clamp(v, -1, 1)) / 2 * (CH.h - CH.t - CH.b);
+const movesEx = () => Object.keys(EX).filter(k => EX[k].move === state.move);
+const CHART_NAME = { curl:'Wrist curl', rev:'Reverse curl', radial:'Thumb-side lift', ulnar:'Little-finger lift' };
+function drawChart(){
+  const svg = $('echartSvg'); if (!svg || $('echart').hidden) return;
+  const [lo, hi] = rangeOf(), cur = state.ex;
+  const series = movesEx().map(k => { let d = ''; for (let th = lo; th <= hi; th += 2) d += (th === lo ? 'M' : 'L') + cx(th).toFixed(1) + ' ' + cy(exTorque(k, th)).toFixed(1); return { k, d, on:k === cur }; }).sort((a, b) => a.on - b.on);
+  svg.innerHTML = `
+    <line class="grid" x1="${cx(0)}" x2="${cx(0)}" y1="${CH.t}" y2="${CH.h - CH.b}"/>
+    <line class="zero" x1="${CH.l}" x2="${CH.w - CH.r}" y1="${cy(0)}" y2="${cy(0)}"/>
+    ${[lo, 0, hi].map(a => `<text class="tick" x="${cx(a)}" y="${CH.h - 6}" text-anchor="${a === lo ? 'start' : a === hi ? 'end' : 'middle'}">${a > 0 ? '+' : ''}${a}°</text>`).join('')}
+    ${series.map(sr => `<path class="ser${sr.on ? ' on' : ''}" d="${sr.d}"/>`).join('')}
+    ${series.map(sr => { const a = (EX[sr.k].loop[0] + EX[sr.k].loop[1]) / 2, v = exTorque(sr.k, a), side = v >= 0 ? -1 : 1;
+      return `<text class="lbl${sr.on ? ' on' : ''}" x="${cx(a)}" y="${cy(v) + side*10 + (side > 0 ? 4 : 0)}" text-anchor="middle">${CHART_NAME[sr.k]}</text>`; }).join('')}
+    <line class="guide" id="chGuide" y1="${CH.t}" y2="${CH.h - CH.b}" visibility="hidden"/>
+    <circle class="dot" id="chDot" r="4.5"/>`;
+  const fe = state.move === 'fe';
+  $('keyUp').textContent = fe ? 'Above the line: extensors working' : 'Above: ulnar deviators working';
+  $('keyDown').textContent = fe ? 'Below: flexors' : 'Below: radial deviators';
+  updateChartDot();
+}
+function updateChartDot(){
+  const dot = $('chDot'); if (!dot || $('echart').hidden) return;
+  const th = state.ang[state.move];
+  dot.setAttribute('cx', cx(th)); dot.setAttribute('cy', cy(exTorque(state.ex, th)));
+  if (!chartHover) $('echartRead').textContent = chartText(th, 'Now');
+}
+function chartText(th, prefix){
+  const v = exTorque(state.ex, th), pct = Math.round(Math.abs(v) * 100), fe = state.move === 'fe';
+  const who = v > 0 ? (fe ? 'extensors' : 'ulnar deviators') : (fe ? 'flexors' : 'radial deviators');
+  if (pct < 4) return `${prefix} at ${Math.round(th)}°: almost no load on the wrist`;
+  return `${prefix} at ${Math.round(th)}°: ${pct}% of the largest possible load, ${who} working`;
+}
+let chartHover = false;
+function chartAngle(e){
+  const r = $('echartSvg').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * CH.w, [lo, hi] = rangeOf();
+  return clamp(lo + (x - CH.l) / (CH.w - CH.l - CH.r) * (hi - lo), lo, hi);
+}
+$('echartSvg').addEventListener('pointermove', e => {
+  const th = chartAngle(e), g = $('chGuide'); chartHover = true;
+  g.setAttribute('x1', cx(th)); g.setAttribute('x2', cx(th)); g.setAttribute('visibility', 'visible');
+  $('echartRead').textContent = chartText(th, 'Hover');
+  if (e.buttons){ stopAnim(); state.goal[state.move] = th; }
+});
+$('echartSvg').addEventListener('pointerdown', e => { stopAnim(); state.goal[state.move] = chartAngle(e); });
+$('echartSvg').addEventListener('pointerleave', () => { chartHover = false; $('chGuide')?.setAttribute('visibility', 'hidden'); });
+
+/* ------------------------------------------------------------------ caption: short live headline + "More" with every phase */
+const trainedSide = () => EX[state.ex].side;
+function phaseList(){
+  const L = Li(), w = words(), E = EX[state.ex], c = CAPTIONS[state.ex];
+  const list = [
+    { k:'rest', t:w.rest, type:'rel', text:c.rest[L] },
+    { k:'lift', t:E.names.lift[L], type:'con', text:c.lift[L] },
+    { k:'hold', t:w.hold, type:'iso', text:c.hold[L] },
+    { k:'lower', t:E.names.lower[L], type:'ecc', text:c.lower[L] },
+  ];
+  if (state.ex === 'radial') list.push({ k:'takeover', t: L ? 'Past the balance point' : 'Past upright', type:'con', text:CAPTIONS.takeover[L] });
+  return list;
+}
+const liveKey = () => state.phase !== 'rest' && state.workSide !== trainedSide() ? 'takeover' : state.phase;
+const whyText = () => WHY[state.ex][Li()];
+const exTitle = () => EX[state.ex].title[Li()];
+let moreKey = '';
+function updateCaption(){
+  const list = phaseList(), now = liveKey(), L = Li(), w = words();
+  const cur = list.find(p => p.k === now);
+  let short = w.rest;
+  if (now === 'takeover') short = (L ? 'Load reversed · ' : 'Past upright · ') + SIDE_WORDS[state.workSide][L] + ' take over';
+  else if (cur && now !== 'rest') short = `${cur.t} · ${SIDE_WORDS[state.workSide][L]} ${w[state.workType].toLowerCase()}`;
+  if ($('headTxt').textContent !== short) $('headTxt').textContent = short;
+  if (!$('moreBox').hidden) renderMore(list, now);
+}
+function renderMore(list = phaseList(), now = liveKey()){
+  const key = state.mode + '|' + state.ex;
+  if (key !== moreKey){
+    moreKey = key;
+    $('moreTitle').textContent = exTitle();
+    $('morePhases').innerHTML = list.map(p => `<li data-k="${p.k}"><b><i style="background:var(--${p.type === 'rel' ? 'rest' : p.type})"></i>${p.t}</b>${p.text}</li>`).join('');
+    $('moreWhy').textContent = whyText();
+  }
+  $('morePhases').querySelectorAll('li').forEach(li => li.classList.toggle('on', li.dataset.k === now));
+}
+function openMore(){ moreKey = ''; $('moreBox').hidden = false; renderMore(); $('moreBtn').setAttribute('aria-expanded', true); }
+function closeMore(){ $('moreBox').hidden = true; $('moreBtn').setAttribute('aria-expanded', false); }
+$('moreBtn').onclick = () => $('moreBox').hidden ? openMore() : closeMore();
+$('moreClose').onclick = closeMore;
+
+// hide labels that collide with a more important one (selected first, then the most active muscle)
+function declutterLabels(){
+  const placed = [];
+  const order = [...MUSCLES].sort((a,b) => (b === state.selected) - (a === state.selected) || b.act - a.act);
+  for (const m of order){
+    const el = m.labelEl;
+    if (!m.label3d.visible){ continue; }
+    const r = el.getBoundingClientRect();
+    const hit = placed.some(q => r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 2 && r.bottom > q.top - 2);
+    el.classList.toggle('clash', hit);
+    if (!hit) placed.push(r);
+  }
+}
+function dirText(th){
+  const L = Li(), fe = state.move === 'fe';
+  if (Math.abs(th) < 2) return L ? 'neutral' : 'straight';
+  if (fe) return th > 0 ? (L ? 'flexion' : 'bent forward') : (L ? 'extension' : 'bent back');
+  return th > 0 ? (L ? 'radial' : 'to the thumb side') : (L ? 'ulnar' : 'to the little finger');
+}
+function updateHUD(){
+  const w = words(), th = state.ang[state.move];
+  $('angleVal').textContent = Math.abs(Math.round(th));
+  $('dirLbl').textContent = dirText(th);
+  if (document.activeElement !== $('angle')) $('angle').value = Math.round(state.goal[state.move]);
+  const pill = $('phasePill');
+  pill.querySelector('i').style.background = state.phase === 'rest' ? 'var(--rest)' : `var(--${state.workType})`;
+  pill.querySelector('span').textContent = state.phase === 'lift' || state.phase === 'lower' ? EX[state.ex].names[state.phase][Li()] : w[state.phase];
+  updateCaption();
+  $('effortBar').style.width = Math.round(Math.min(1, state.demand) * 100) + '%';
+  updateMuscleList(); updateDetailStatus(); declutterLabels(); updateChartDot();
+}
+
+function syncButtons(){ $('btnLoop').setAttribute('aria-pressed', state.loop); }
+function setPressed(ids, on){ ids.forEach(id => $(id).setAttribute('aria-pressed', id === on)); }
+
+$('angle').addEventListener('input', e => { stopAnim(); state.goal[state.move] = +e.target.value; });
+$('btnPos').onclick = () => { state.loop = false; syncButtons(); playTo(RANGE[state.move][1]); };
+$('btnNeg').onclick = () => { state.loop = false; syncButtons(); playTo(RANGE[state.move][0]); };
+$('go0').onclick = () => { state.loop = false; syncButtons(); playTo(0); };
+function startLoop(){
+  const [a, b] = EX[state.ex].loop;
+  state.loop = true; state.loopDir = Math.abs(state.goal[state.move] - a) < Math.abs(state.goal[state.move] - b) ? 1 : -1;
+  playTo(state.loopDir > 0 ? b : a); syncButtons();
+}
+$('btnLoop').onclick = () => state.loop ? stopAnim() : startLoop();
+
+function syncControls(){
+  const fe = state.move === 'fe', L = state.mode === 'learner', [lo, hi] = RANGE[state.move];
+  setPressed(['mvFe','mvDev'], fe ? 'mvFe' : 'mvDev');
+  $('subFe').hidden = !fe; $('subDev').hidden = fe;
+  document.querySelectorAll('[data-ex]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ex === state.ex));
+  const sl = $('angle'); sl.min = lo; sl.max = hi;
+  $('go0').style.setProperty('--at', (0 - lo) / (hi - lo));
+  $('scaleL').textContent = fe ? (L ? '70° extension' : '70° bent back') : (L ? '30° ulnar' : '30° little finger');
+  $('scaleR').textContent = fe ? (L ? '80° flexion' : '80° bent forward') : (L ? '20° radial' : '20° thumb side');
+  $('posTxt').textContent = fe ? (L ? 'Flex' : 'Bend forward') : (L ? 'Radial' : 'Thumb side');
+  $('negTxt').textContent = fe ? (L ? 'Extend' : 'Bend back') : (L ? 'Ulnar' : 'Little finger');
+  $('hint').textContent = state.ex === 'ulnar' ? (L ? 'Standing, elbow extended. You can also drag the hand in the 3D view.' : 'Standing with your arm by your side. You can also drag the hand in the 3D view.') : 'You can also drag the hand in the 3D view.';
+  $('echart').hidden = !L;
+  drawChart();
+}
+function setExercise(ex){
+  const changed = ex !== state.ex;
+  state.ex = ex; state.move = EX[ex].move;
+  select(null); syncControls(); closeMore();
+  if (changed) flyHome();
+  stopAnim(); startLoop();
+}
+$('mvFe').onclick = () => { if (state.move !== 'fe') setExercise(state.lastFe || 'curl'); };
+$('mvDev').onclick = () => { if (state.move !== 'dev') setExercise(state.lastDev || 'radial'); };
+document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { const ex = b.dataset.ex; state[EX[ex].move === 'fe' ? 'lastFe' : 'lastDev'] = ex; setExercise(ex); });
+$('zoomIn').onclick = () => zoom(.8);
+$('zoomOut').onclick = () => zoom(1.25);
+addEventListener('keydown', e => {
+  if (e.target.closest('input')) return;
+  if (e.key === '+' || e.key === '=') zoom(.8);
+  else if (e.key === '-' || e.key === '_') zoom(1.25);
+});
+const TOGGLES = {
+  labels: on => { showLabels = on; },
+  bones:  on => { showBones = on; boneParts.forEach(b => b.visible = on); },
+  load:   on => { showLoad = on; },
+  arc:    on => arcGroup.traverse(o => { if (o === arcGroup || o.isCSS2DObject) o.visible = on; }),   // CSS2D labels ignore a hidden parent
+  body:   on => { showBody = on; },
+};
+document.querySelectorAll('input[data-t]').forEach(inp => inp.onchange = () => TOGGLES[inp.dataset.t](inp.checked));
+function setViewMenu(open){ $('viewMenu').hidden = !open; $('viewMenuBtn').setAttribute('aria-expanded', open); }
+$('viewMenuBtn').onclick = e => { e.stopPropagation(); setViewMenu($('viewMenu').hidden); };
+addEventListener('pointerdown', e => { if (!e.target.closest('.viewmenu')) setViewMenu(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape'){ setViewMenu(false); closeMore(); } });
+$('resetView').onclick = () => { select(null); flyHome(); };
+
+function setMode(mode){
+  state.mode = mode;
+  setPressed(['modePatient','modeLearner'], mode === 'patient' ? 'modePatient' : 'modeLearner');
+  const L = mode === 'learner';
+  document.querySelectorAll('small[data-l]').forEach(s => { s.dataset.p ??= s.textContent; s.textContent = L ? s.dataset.l : s.dataset.p; });
+  moreKey = '';
+  renderMuscleList(); renderDetail(); renderJoint(); syncControls();
+  if (!$('moreBox').hidden) renderMore();
+}
+$('modePatient').onclick = () => setMode('patient');
+$('modeLearner').onclick = () => setMode('learner');
+
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('myotrek-theme', t); } catch {}
+  readTokens();
+}
+$('themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+let savedTheme = null; try { savedTheme = localStorage.getItem('myotrek-theme'); } catch {}
+applyTheme(savedTheme || 'light');
+
+/* ------------------------------------------------------------------ resize + loop */
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); labelRenderer.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  const wide = innerWidth > 900;
+  homeDist = (wide ? 9.5 : 11) * Math.max(1, (wide ? 1.1 : .85) / camera.aspect);
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+const startEx = EX[new URLSearchParams(location.search).get('ex')] ? new URLSearchParams(location.search).get('ex') : 'curl';
+state.ex = startEx; state.move = EX[startEx].move; state.phi = EX[startEx].phi; state.stand = EX[startEx].stand;
+camera.position.copy(homeTarget()).addScaledVector(homeDir(), homeDistance());
+controls.target.copy(homeTarget());
+
+setMode('patient');
+if (reduceMotion){ state.goal[state.move] = state.ang[state.move] = EX[startEx].loop[1]; }
+else { state.goal[state.move] = state.ang[state.move] = EX[startEx].loop[0]; startLoop(); }
+
+// handle for automated rendering checks
+window.myotrek = { state, MUSCLES, camera, controls, limb, EX, exTorque };
+const clock = new THREE.Clock();
+let hudT = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  stepMotion(dt);
+  updateTransforms();
+  updatePhysiology(dt);
+  updateMuscleGeometry();
+  updateAppearance(t);
+  updateArc();
+  stepTween(dt);
+  controls.update();
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+  if ((hudT += dt) > .08){ hudT = 0; updateHUD(); }
+});
+</script>
+
+</body></html>
