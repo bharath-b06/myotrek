@@ -791,21 +791,83 @@ both(s => {
   add('C1', capsule([0,1.27,s*.25],[0,1.27,s*.38], .038, boneMat));
 });
 add('C1', ellip([-.33,1.28,0],[.045,.04,.07], boneMat, 14));
-// skull
-add('S', ellip([.12,2.33,0],[.92,.86,.76], boneMat, 40));                // cranium
-add('S', ellip([-.3,1.88,0],[.48,.38,.56], boneMat, 28));               // occiput
-add('S', ellip([-.72,1.92,0],[.06,.06,.08], boneMat, 12));              // external occipital protuberance
-add('S', ellip([.78,1.96,0],[.38,.48,.44], boneMat, 28));                // face
-add('S', ellip([.98,1.6,0],[.2,.13,.3], boneMat, 20));                  // upper jaw
-add('S', capsule([1.03,2.24,-.3],[1.03,2.24,.3], .07, boneMat));         // brow
-add('S', capsule([1.13,2.05,0],[1.2,1.82,0], .06, boneMat));             // nose
-const socketMat = new THREE.MeshStandardMaterial({ color:0x5d554e, roughness:.9 });
-both(s => add('S', ellip([1.0,2.06,s*.19],[.1,.11,.12], socketMat, 18)));   // eye sockets
-add('S', loft([[.42,1.55,-.44],[.8,1.38,-.32],[1.07,1.3,0],[.8,1.38,.32],[.42,1.55,.44]], [[0,.06,.06],[.5,.075,.07],[1,.06,.06]], boneMat, .05, new V3(0,1,0)));   // jaw
+// skull: one sculpted surface (signed distance field projected onto a sphere), plus the lower jaw
+const skullMat = boneMat.clone(); skullMat.vertexColors = true;
+{
+  const sminP = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h*h*k*.25; };
+  const smaxP = (a, b, k) => -sminP(-a, -b, k);
+  const E = (x, y, z, cx, cy, cz, rx, ry, rz) => {   // approximate ellipsoid distance
+    const px = (x-cx)/rx, py = (y-cy)/ry, pz = (z-cz)/rz, k0 = Math.hypot(px, py, pz), k1 = Math.hypot(px/rx, py/ry, pz/rz);
+    return k1 < 1e-6 ? -Math.min(rx, ry, rz) : k0*(k0 - 1)/k1; };
+  const Cap = (x, y, z, ax, ay, az, bx, by, bz, r) => {
+    const px = x-ax, py = y-ay, pz = z-az, dx = bx-ax, dy = by-ay, dz = bz-az;
+    const h = clamp((px*dx + py*dy + pz*dz)/(dx*dx + dy*dy + dz*dz), 0, 1);
+    return Math.hypot(px - dx*h, py - dy*h, pz - dz*h) - r; };
+  const Line = (x, y, z, pts, r) => { let d = 1e9; for (let i = 0; i < pts.length - 1; i++) d = Math.min(d, Cap(x, y, z, ...pts[i], ...pts[i+1], r)); return d; };
+  const NUCHAL_SUP = [[-.75,1.93,0],[-.67,1.88,.28],[-.48,1.78,.48],[-.2,1.68,.56]], NUCHAL_INF = [[-.64,1.7,0],[-.57,1.65,.26],[-.4,1.6,.42]];
+  const sdf = (x, y, Z) => {
+    const z = Math.abs(Z);
+    let d = E(x,y,z, .14,2.38,0, .84,.8,.72);                                  // vault
+    d = sminP(d, E(x,y,z, -.27,1.98,0, .47,.5,.58), .25);                      // back of the skull
+    d = sminP(d, E(x,y,z, .55,2.24,0, .5,.55,.62), .2);                       // forehead
+    d = sminP(d, E(x,y,z, .76,1.87,0, .36,.36,.42), .15);                     // midface
+    d = sminP(d, E(x,y,z, .87,1.55,0, .26,.19,.3), .12);                      // upper jaw
+    d = sminP(d, E(x,y,z, .79,1.9,.4, .17,.13,.12), .08);                     // cheekbone
+    d = sminP(d, Cap(x,y,z, 1.0,2.17,0, .92,2.16,.37, .065), .07);             // brow ridge
+    d = sminP(d, E(x,y,z, -.02,1.6,.47, .08,.13,.08), .1);                   // mastoid
+    d = sminP(d, E(x,y,z, -.75,1.94,0, .07,.065,.1), .04);                     // external occipital protuberance
+    d = sminP(d, Line(x,y,z, NUCHAL_SUP, .036), .03);                           // superior nuchal line
+    d = sminP(d, Line(x,y,z, NUCHAL_INF, .028), .03);                         // inferior nuchal line
+    d = smaxP(d, -E(x,y,z, .3,2.0,.84, .42,.28,.16), .15);                    // temple hollow
+    d = smaxP(d, -E(x,y,z, 1.07,2.02,.21, .2,.135,.15), .05);                  // eye socket
+    d = smaxP(d, -E(x,y,z, 1.13,1.76,0, .11,.14,.08), .035);                   // nose opening
+    d = sminP(d, Cap(x,y,z, 1.06,2.07,0, 1.13,1.92,0, .035), .04);             // nasal bones
+    return d;
+  };
+  const geo = new THREE.SphereGeometry(1, 180, 120), P = geo.attributes.position, n = P.count;
+  const nor = new Float32Array(n*3), col = new Float32Array(n*3), C0 = new V3(.15, 2.02, 0), d = new V3(), q = new V3();
+  for (let i = 0; i < n; i++){
+    d.fromBufferAttribute(P, i).normalize();
+    let r = 1.7, prev = r;
+    while (r > 0){ q.copy(C0).addScaledVector(d, r); const v = sdf(q.x, q.y, q.z); if (v < 0) break; prev = r; r -= Math.max(v*.6, .003); }
+    let lo = r, hi = prev; for (let k = 0; k < 14; k++){ const m = (lo + hi)/2; q.copy(C0).addScaledVector(d, m); sdf(q.x, q.y, q.z) < 0 ? lo = m : hi = m; }
+    q.copy(C0).addScaledVector(d, (lo + hi)/2); P.setXYZ(i, q.x, q.y, q.z);
+    const e = .004, gx = sdf(q.x+e,q.y,q.z) - sdf(q.x-e,q.y,q.z), gy = sdf(q.x,q.y+e,q.z) - sdf(q.x,q.y-e,q.z), gz = sdf(q.x,q.y,q.z+e) - sdf(q.x,q.y,q.z-e), gl = Math.hypot(gx, gy, gz) || 1;
+    nor[i*3] = gx/gl; nor[i*3+1] = gy/gl; nor[i*3+2] = gz/gl;
+    let ao = 0; for (const h of [.04, .1]) ao += clamp(sdf(q.x + gx/gl*h, q.y + gy/gl*h, q.z + gz/gl*h)/h, 0, 1);
+    const c = .5 + .5*ao/2; col[i*3] = col[i*3+1] = col[i*3+2] = c;
+  }
+  geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  boneParts.push(add('S', new THREE.Mesh(geo, skullMat)));
+}
+// lower jaw: one flat-sided bone from jaw joint to jaw joint, round the angle and the chin
+function jawGeometry(path, secs, pw = .6, radial = 32, segs = 140){
+  const curve = new THREE.CatmullRomCurve3(path.map(p => new V3(...p)), false, 'centripetal');
+  const size = u => { let i = 0; while (i < secs.length - 2 && u > secs[i+1][0]) i++;
+    const [u0, a0, b0] = secs[i], [u1, a1, b1] = secs[i+1], t = clamp((u - u0)/((u1 - u0) || 1), 0, 1), k = t*t*(3 - 2*t);
+    return [lerp(a0, a1, k), lerp(b0, b1, k)]; };
+  const pos = [], idx = [], T = new V3(), thin = new V3(), wide = new V3(), n = 2/pw;
+  for (let i = 0; i <= segs; i++){
+    const u = i/segs, P = curve.getPointAt(u); curve.getTangentAt(u, T);
+    thin.set(P.x - .2, 0, P.z).normalize();                     // outward from the middle of the U
+    wide.crossVectors(T, thin).normalize(); thin.crossVectors(wide, T).normalize();
+    let [w, h] = size(u); const e = Math.min(u, 1 - u); if (e < .02){ const f = Math.sqrt(1 - (1 - e/.02)**2); w *= f; h *= f; }
+    for (let j = 0; j < radial; j++){ const q = j/radial*Math.PI*2, c = Math.cos(q), sn = Math.sin(q), f = Math.pow(Math.abs(c)**n + Math.abs(sn)**n, -1/n);
+      pos.push(P.x + (w*c*wide.x + h*sn*thin.x)*f, P.y + (w*c*wide.y + h*sn*thin.y)*f, P.z + (w*c*wide.z + h*sn*thin.z)*f); }
+  }
+  for (let i = 0; i < segs; i++) for (let j = 0; j < radial; j++){ const a = i*radial + j, b = i*radial + (j+1)%radial, c = a + radial, d = b + radial; idx.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+{ const half = [[.27,1.8,.46],[.29,1.62,.455],[.3,1.45,.445],[.33,1.33,.435],[.42,1.27,.42],[.62,1.25,.39],[.84,1.24,.27],[.98,1.23,.12]];
+  const path = [...half, [1.01,1.23,0], ...[...half].reverse().map(([x,y,z]) => [x,y,-z])];
+  // [u, half-width in the bone's plane, half-thickness]: ramus wide, angle narrower, body tall, chin thicker
+  const secs = [[0,.06,.04],[.06,.1,.035],[.15,.09,.035],[.22,.1,.038],[.35,.105,.042],[.5,.115,.06],[.65,.105,.042],[.78,.1,.038],[.85,.09,.035],[.94,.1,.035],[1,.06,.04]];
+  add('S', new THREE.Mesh(jawGeometry(path, secs), boneMat)); }
+add('S', ellip([1.0,1.16,0],[.06,.05,.12], boneMat, 20));                // chin point
 both(s => {
-  add('S', ellip([.68,2.0,s*.42],[.22,.12,.13], boneMat, 18));          // cheekbone
-  add('S', capsule([.42,1.55,s*.44],[.38,1.86,s*.47], .05, boneMat));    // jaw ramus
-  add('S', ellip([-.01,1.63,s*.46],[.06,.11,.06], boneMat, 14));         // mastoid
+  add('S', ellip([.27,1.85,s*.46],[.05,.04,.08], boneMat, 14));         // jaw joint head
+  add('S', capsule([.4,1.56,s*.445],[.47,1.78,s*.44], .03, boneMat));    // coronoid process
   add('S', ellip([.05,1.4,s*.15],[.07,.04,.06], boneMat, 14));           // occipital condyle
 });
 // upper back, ribs, collarbones and shoulder blades (fixed)
@@ -1398,7 +1460,7 @@ $('modeLearner').onclick = () => setMode('learner');
 function applyTheme(t){
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem('myotrek-theme', t); } catch {}
-  readTokens();
+  readTokens(); skullMat.color.copy(boneMat.color);
 }
 $('themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 let savedTheme = null; try { savedTheme = localStorage.getItem('myotrek-theme'); } catch {}
